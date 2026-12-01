@@ -1,0 +1,1046 @@
+code_ins,commune,indicateur,libelle,annee,faits
+21001,Anderlecht,total,Tous les faits criminels enregistrés,2021,14838
+21001,Anderlecht,total,Tous les faits criminels enregistrés,2022,13531
+21001,Anderlecht,total,Tous les faits criminels enregistrés,2023,15267
+21001,Anderlecht,total,Tous les faits criminels enregistrés,2024,14697
+21001,Anderlecht,total,Tous les faits criminels enregistrés,2025,14406
+21002,Auderghem,total,Tous les faits criminels enregistrés,2021,2902
+21002,Auderghem,total,Tous les faits criminels enregistrés,2022,3302
+21002,Auderghem,total,Tous les faits criminels enregistrés,2023,3122
+21002,Auderghem,total,Tous les faits criminels enregistrés,2024,3220
+21002,Auderghem,total,Tous les faits criminels enregistrés,2025,2951
+21003,Berchem-Sainte-Agathe,total,Tous les faits criminels enregistrés,2021,2139
+21003,Berchem-Sainte-Agathe,total,Tous les faits criminels enregistrés,2022,1861
+21003,Berchem-Sainte-Agathe,total,Tous les faits criminels enregistrés,2023,2026
+21003,Berchem-Sainte-Agathe,total,Tous les faits criminels enregistrés,2024,2083
+21003,Berchem-Sainte-Agathe,total,Tous les faits criminels enregistrés,2025,2009
+21004,Bruxelles,total,Tous les faits criminels enregistrés,2021,45671
+21004,Bruxelles,total,Tous les faits criminels enregistrés,2022,48063
+21004,Bruxelles,total,Tous les faits criminels enregistrés,2023,54907
+21004,Bruxelles,total,Tous les faits criminels enregistrés,2024,54491
+21004,Bruxelles,total,Tous les faits criminels enregistrés,2025,47888
+21005,Etterbeek,total,Tous les faits criminels enregistrés,2021,4978
+21005,Etterbeek,total,Tous les faits criminels enregistrés,2022,4329
+21005,Etterbeek,total,Tous les faits criminels enregistrés,2023,4187
+21005,Etterbeek,total,Tous les faits criminels enregistrés,2024,4241
+21005,Etterbeek,total,Tous les faits criminels enregistrés,2025,4030
+21006,Evere,total,Tous les faits criminels enregistrés,2021,3469
+21006,Evere,total,Tous les faits criminels enregistrés,2022,3405
+21006,Evere,total,Tous les faits criminels enregistrés,2023,3355
+21006,Evere,total,Tous les faits criminels enregistrés,2024,3112
+21006,Evere,total,Tous les faits criminels enregistrés,2025,2828
+21007,Forest,total,Tous les faits criminels enregistrés,2021,4806
+21007,Forest,total,Tous les faits criminels enregistrés,2022,4578
+21007,Forest,total,Tous les faits criminels enregistrés,2023,4743
+21007,Forest,total,Tous les faits criminels enregistrés,2024,5437
+21007,Forest,total,Tous les faits criminels enregistrés,2025,4919
+21008,Ganshoren,total,Tous les faits criminels enregistrés,2021,2032
+21008,Ganshoren,total,Tous les faits criminels enregistrés,2022,1695
+21008,Ganshoren,total,Tous les faits criminels enregistrés,2023,1701
+21008,Ganshoren,total,Tous les faits criminels enregistrés,2024,1767
+21008,Ganshoren,total,Tous les faits criminels enregistrés,2025,1583
+21009,Ixelles,total,Tous les faits criminels enregistrés,2021,13935
+21009,Ixelles,total,Tous les faits criminels enregistrés,2022,14223
+21009,Ixelles,total,Tous les faits criminels enregistrés,2023,14184
+21009,Ixelles,total,Tous les faits criminels enregistrés,2024,14672
+21009,Ixelles,total,Tous les faits criminels enregistrés,2025,12693
+21010,Jette,total,Tous les faits criminels enregistrés,2021,4122
+21010,Jette,total,Tous les faits criminels enregistrés,2022,3855
+21010,Jette,total,Tous les faits criminels enregistrés,2023,4261
+21010,Jette,total,Tous les faits criminels enregistrés,2024,4390
+21010,Jette,total,Tous les faits criminels enregistrés,2025,3923
+21011,Koekelberg,total,Tous les faits criminels enregistrés,2021,1812
+21011,Koekelberg,total,Tous les faits criminels enregistrés,2022,1886
+21011,Koekelberg,total,Tous les faits criminels enregistrés,2023,1952
+21011,Koekelberg,total,Tous les faits criminels enregistrés,2024,1737
+21011,Koekelberg,total,Tous les faits criminels enregistrés,2025,1707
+21012,Molenbeek-Saint-Jean,total,Tous les faits criminels enregistrés,2021,9953
+21012,Molenbeek-Saint-Jean,total,Tous les faits criminels enregistrés,2022,9867
+21012,Molenbeek-Saint-Jean,total,Tous les faits criminels enregistrés,2023,10100
+21012,Molenbeek-Saint-Jean,total,Tous les faits criminels enregistrés,2024,9581
+21012,Molenbeek-Saint-Jean,total,Tous les faits criminels enregistrés,2025,9915
+21013,Saint-Gilles,total,Tous les faits criminels enregistrés,2021,11883
+21013,Saint-Gilles,total,Tous les faits criminels enregistrés,2022,12651
+21013,Saint-Gilles,total,Tous les faits criminels enregistrés,2023,16452
+21013,Saint-Gilles,total,Tous les faits criminels enregistrés,2024,15337
+21013,Saint-Gilles,total,Tous les faits criminels enregistrés,2025,11114
+21014,Saint-Josse-ten-Noode,total,Tous les faits criminels enregistrés,2021,3867
+21014,Saint-Josse-ten-Noode,total,Tous les faits criminels enregistrés,2022,4720
+21014,Saint-Josse-ten-Noode,total,Tous les faits criminels enregistrés,2023,5103
+21014,Saint-Josse-ten-Noode,total,Tous les faits criminels enregistrés,2024,4851
+21014,Saint-Josse-ten-Noode,total,Tous les faits criminels enregistrés,2025,3862
+21015,Schaerbeek,total,Tous les faits criminels enregistrés,2021,13486
+21015,Schaerbeek,total,Tous les faits criminels enregistrés,2022,14714
+21015,Schaerbeek,total,Tous les faits criminels enregistrés,2023,14642
+21015,Schaerbeek,total,Tous les faits criminels enregistrés,2024,14597
+21015,Schaerbeek,total,Tous les faits criminels enregistrés,2025,13110
+21016,Uccle,total,Tous les faits criminels enregistrés,2021,7138
+21016,Uccle,total,Tous les faits criminels enregistrés,2022,7101
+21016,Uccle,total,Tous les faits criminels enregistrés,2023,7109
+21016,Uccle,total,Tous les faits criminels enregistrés,2024,7580
+21016,Uccle,total,Tous les faits criminels enregistrés,2025,6724
+21017,Watermael-Boitsfort,total,Tous les faits criminels enregistrés,2021,2101
+21017,Watermael-Boitsfort,total,Tous les faits criminels enregistrés,2022,2078
+21017,Watermael-Boitsfort,total,Tous les faits criminels enregistrés,2023,1989
+21017,Watermael-Boitsfort,total,Tous les faits criminels enregistrés,2024,2016
+21017,Watermael-Boitsfort,total,Tous les faits criminels enregistrés,2025,2089
+21018,Woluwe-Saint-Lambert,total,Tous les faits criminels enregistrés,2021,4406
+21018,Woluwe-Saint-Lambert,total,Tous les faits criminels enregistrés,2022,4372
+21018,Woluwe-Saint-Lambert,total,Tous les faits criminels enregistrés,2023,4216
+21018,Woluwe-Saint-Lambert,total,Tous les faits criminels enregistrés,2024,4178
+21018,Woluwe-Saint-Lambert,total,Tous les faits criminels enregistrés,2025,4076
+21019,Woluwe-Saint-Pierre,total,Tous les faits criminels enregistrés,2021,2845
+21019,Woluwe-Saint-Pierre,total,Tous les faits criminels enregistrés,2022,2410
+21019,Woluwe-Saint-Pierre,total,Tous les faits criminels enregistrés,2023,2421
+21019,Woluwe-Saint-Pierre,total,Tous les faits criminels enregistrés,2024,2329
+21019,Woluwe-Saint-Pierre,total,Tous les faits criminels enregistrés,2025,2215
+21001,Anderlecht,cambriolage_habitation,Cambriolages dans les habitations,2021,485
+21001,Anderlecht,cambriolage_habitation,Cambriolages dans les habitations,2022,468
+21001,Anderlecht,cambriolage_habitation,Cambriolages dans les habitations,2023,464
+21001,Anderlecht,cambriolage_habitation,Cambriolages dans les habitations,2024,488
+21001,Anderlecht,cambriolage_habitation,Cambriolages dans les habitations,2025,409
+21002,Auderghem,cambriolage_habitation,Cambriolages dans les habitations,2021,253
+21002,Auderghem,cambriolage_habitation,Cambriolages dans les habitations,2022,306
+21002,Auderghem,cambriolage_habitation,Cambriolages dans les habitations,2023,242
+21002,Auderghem,cambriolage_habitation,Cambriolages dans les habitations,2024,261
+21002,Auderghem,cambriolage_habitation,Cambriolages dans les habitations,2025,228
+21003,Berchem-Sainte-Agathe,cambriolage_habitation,Cambriolages dans les habitations,2021,121
+21003,Berchem-Sainte-Agathe,cambriolage_habitation,Cambriolages dans les habitations,2022,147
+21003,Berchem-Sainte-Agathe,cambriolage_habitation,Cambriolages dans les habitations,2023,127
+21003,Berchem-Sainte-Agathe,cambriolage_habitation,Cambriolages dans les habitations,2024,127
+21003,Berchem-Sainte-Agathe,cambriolage_habitation,Cambriolages dans les habitations,2025,92
+21004,Bruxelles,cambriolage_habitation,Cambriolages dans les habitations,2021,885
+21004,Bruxelles,cambriolage_habitation,Cambriolages dans les habitations,2022,1070
+21004,Bruxelles,cambriolage_habitation,Cambriolages dans les habitations,2023,1124
+21004,Bruxelles,cambriolage_habitation,Cambriolages dans les habitations,2024,855
+21004,Bruxelles,cambriolage_habitation,Cambriolages dans les habitations,2025,800
+21005,Etterbeek,cambriolage_habitation,Cambriolages dans les habitations,2021,192
+21005,Etterbeek,cambriolage_habitation,Cambriolages dans les habitations,2022,208
+21005,Etterbeek,cambriolage_habitation,Cambriolages dans les habitations,2023,186
+21005,Etterbeek,cambriolage_habitation,Cambriolages dans les habitations,2024,206
+21005,Etterbeek,cambriolage_habitation,Cambriolages dans les habitations,2025,175
+21006,Evere,cambriolage_habitation,Cambriolages dans les habitations,2021,214
+21006,Evere,cambriolage_habitation,Cambriolages dans les habitations,2022,188
+21006,Evere,cambriolage_habitation,Cambriolages dans les habitations,2023,217
+21006,Evere,cambriolage_habitation,Cambriolages dans les habitations,2024,171
+21006,Evere,cambriolage_habitation,Cambriolages dans les habitations,2025,122
+21007,Forest,cambriolage_habitation,Cambriolages dans les habitations,2021,313
+21007,Forest,cambriolage_habitation,Cambriolages dans les habitations,2022,360
+21007,Forest,cambriolage_habitation,Cambriolages dans les habitations,2023,352
+21007,Forest,cambriolage_habitation,Cambriolages dans les habitations,2024,350
+21007,Forest,cambriolage_habitation,Cambriolages dans les habitations,2025,330
+21008,Ganshoren,cambriolage_habitation,Cambriolages dans les habitations,2021,96
+21008,Ganshoren,cambriolage_habitation,Cambriolages dans les habitations,2022,100
+21008,Ganshoren,cambriolage_habitation,Cambriolages dans les habitations,2023,105
+21008,Ganshoren,cambriolage_habitation,Cambriolages dans les habitations,2024,107
+21008,Ganshoren,cambriolage_habitation,Cambriolages dans les habitations,2025,109
+21009,Ixelles,cambriolage_habitation,Cambriolages dans les habitations,2021,716
+21009,Ixelles,cambriolage_habitation,Cambriolages dans les habitations,2022,772
+21009,Ixelles,cambriolage_habitation,Cambriolages dans les habitations,2023,759
+21009,Ixelles,cambriolage_habitation,Cambriolages dans les habitations,2024,683
+21009,Ixelles,cambriolage_habitation,Cambriolages dans les habitations,2025,499
+21010,Jette,cambriolage_habitation,Cambriolages dans les habitations,2021,214
+21010,Jette,cambriolage_habitation,Cambriolages dans les habitations,2022,237
+21010,Jette,cambriolage_habitation,Cambriolages dans les habitations,2023,253
+21010,Jette,cambriolage_habitation,Cambriolages dans les habitations,2024,188
+21010,Jette,cambriolage_habitation,Cambriolages dans les habitations,2025,172
+21011,Koekelberg,cambriolage_habitation,Cambriolages dans les habitations,2021,59
+21011,Koekelberg,cambriolage_habitation,Cambriolages dans les habitations,2022,131
+21011,Koekelberg,cambriolage_habitation,Cambriolages dans les habitations,2023,91
+21011,Koekelberg,cambriolage_habitation,Cambriolages dans les habitations,2024,89
+21011,Koekelberg,cambriolage_habitation,Cambriolages dans les habitations,2025,63
+21012,Molenbeek-Saint-Jean,cambriolage_habitation,Cambriolages dans les habitations,2021,273
+21012,Molenbeek-Saint-Jean,cambriolage_habitation,Cambriolages dans les habitations,2022,343
+21012,Molenbeek-Saint-Jean,cambriolage_habitation,Cambriolages dans les habitations,2023,320
+21012,Molenbeek-Saint-Jean,cambriolage_habitation,Cambriolages dans les habitations,2024,338
+21012,Molenbeek-Saint-Jean,cambriolage_habitation,Cambriolages dans les habitations,2025,310
+21013,Saint-Gilles,cambriolage_habitation,Cambriolages dans les habitations,2021,239
+21013,Saint-Gilles,cambriolage_habitation,Cambriolages dans les habitations,2022,311
+21013,Saint-Gilles,cambriolage_habitation,Cambriolages dans les habitations,2023,258
+21013,Saint-Gilles,cambriolage_habitation,Cambriolages dans les habitations,2024,262
+21013,Saint-Gilles,cambriolage_habitation,Cambriolages dans les habitations,2025,194
+21014,Saint-Josse-ten-Noode,cambriolage_habitation,Cambriolages dans les habitations,2021,48
+21014,Saint-Josse-ten-Noode,cambriolage_habitation,Cambriolages dans les habitations,2022,115
+21014,Saint-Josse-ten-Noode,cambriolage_habitation,Cambriolages dans les habitations,2023,116
+21014,Saint-Josse-ten-Noode,cambriolage_habitation,Cambriolages dans les habitations,2024,96
+21014,Saint-Josse-ten-Noode,cambriolage_habitation,Cambriolages dans les habitations,2025,59
+21015,Schaerbeek,cambriolage_habitation,Cambriolages dans les habitations,2021,501
+21015,Schaerbeek,cambriolage_habitation,Cambriolages dans les habitations,2022,537
+21015,Schaerbeek,cambriolage_habitation,Cambriolages dans les habitations,2023,575
+21015,Schaerbeek,cambriolage_habitation,Cambriolages dans les habitations,2024,428
+21015,Schaerbeek,cambriolage_habitation,Cambriolages dans les habitations,2025,371
+21016,Uccle,cambriolage_habitation,Cambriolages dans les habitations,2021,805
+21016,Uccle,cambriolage_habitation,Cambriolages dans les habitations,2022,929
+21016,Uccle,cambriolage_habitation,Cambriolages dans les habitations,2023,694
+21016,Uccle,cambriolage_habitation,Cambriolages dans les habitations,2024,650
+21016,Uccle,cambriolage_habitation,Cambriolages dans les habitations,2025,553
+21017,Watermael-Boitsfort,cambriolage_habitation,Cambriolages dans les habitations,2021,220
+21017,Watermael-Boitsfort,cambriolage_habitation,Cambriolages dans les habitations,2022,226
+21017,Watermael-Boitsfort,cambriolage_habitation,Cambriolages dans les habitations,2023,218
+21017,Watermael-Boitsfort,cambriolage_habitation,Cambriolages dans les habitations,2024,156
+21017,Watermael-Boitsfort,cambriolage_habitation,Cambriolages dans les habitations,2025,154
+21018,Woluwe-Saint-Lambert,cambriolage_habitation,Cambriolages dans les habitations,2021,391
+21018,Woluwe-Saint-Lambert,cambriolage_habitation,Cambriolages dans les habitations,2022,399
+21018,Woluwe-Saint-Lambert,cambriolage_habitation,Cambriolages dans les habitations,2023,337
+21018,Woluwe-Saint-Lambert,cambriolage_habitation,Cambriolages dans les habitations,2024,351
+21018,Woluwe-Saint-Lambert,cambriolage_habitation,Cambriolages dans les habitations,2025,305
+21019,Woluwe-Saint-Pierre,cambriolage_habitation,Cambriolages dans les habitations,2021,289
+21019,Woluwe-Saint-Pierre,cambriolage_habitation,Cambriolages dans les habitations,2022,325
+21019,Woluwe-Saint-Pierre,cambriolage_habitation,Cambriolages dans les habitations,2023,329
+21019,Woluwe-Saint-Pierre,cambriolage_habitation,Cambriolages dans les habitations,2024,244
+21019,Woluwe-Saint-Pierre,cambriolage_habitation,Cambriolages dans les habitations,2025,248
+21001,Anderlecht,vol_a_la_tire,Vols à la tire,2021,882
+21001,Anderlecht,vol_a_la_tire,Vols à la tire,2022,908
+21001,Anderlecht,vol_a_la_tire,Vols à la tire,2023,966
+21001,Anderlecht,vol_a_la_tire,Vols à la tire,2024,969
+21001,Anderlecht,vol_a_la_tire,Vols à la tire,2025,970
+21002,Auderghem,vol_a_la_tire,Vols à la tire,2021,67
+21002,Auderghem,vol_a_la_tire,Vols à la tire,2022,123
+21002,Auderghem,vol_a_la_tire,Vols à la tire,2023,116
+21002,Auderghem,vol_a_la_tire,Vols à la tire,2024,67
+21002,Auderghem,vol_a_la_tire,Vols à la tire,2025,96
+21003,Berchem-Sainte-Agathe,vol_a_la_tire,Vols à la tire,2021,49
+21003,Berchem-Sainte-Agathe,vol_a_la_tire,Vols à la tire,2022,41
+21003,Berchem-Sainte-Agathe,vol_a_la_tire,Vols à la tire,2023,58
+21003,Berchem-Sainte-Agathe,vol_a_la_tire,Vols à la tire,2024,45
+21003,Berchem-Sainte-Agathe,vol_a_la_tire,Vols à la tire,2025,50
+21004,Bruxelles,vol_a_la_tire,Vols à la tire,2021,3726
+21004,Bruxelles,vol_a_la_tire,Vols à la tire,2022,6378
+21004,Bruxelles,vol_a_la_tire,Vols à la tire,2023,8069
+21004,Bruxelles,vol_a_la_tire,Vols à la tire,2024,8511
+21004,Bruxelles,vol_a_la_tire,Vols à la tire,2025,6080
+21005,Etterbeek,vol_a_la_tire,Vols à la tire,2021,138
+21005,Etterbeek,vol_a_la_tire,Vols à la tire,2022,235
+21005,Etterbeek,vol_a_la_tire,Vols à la tire,2023,301
+21005,Etterbeek,vol_a_la_tire,Vols à la tire,2024,232
+21005,Etterbeek,vol_a_la_tire,Vols à la tire,2025,155
+21006,Evere,vol_a_la_tire,Vols à la tire,2021,97
+21006,Evere,vol_a_la_tire,Vols à la tire,2022,81
+21006,Evere,vol_a_la_tire,Vols à la tire,2023,116
+21006,Evere,vol_a_la_tire,Vols à la tire,2024,89
+21006,Evere,vol_a_la_tire,Vols à la tire,2025,63
+21007,Forest,vol_a_la_tire,Vols à la tire,2021,135
+21007,Forest,vol_a_la_tire,Vols à la tire,2022,160
+21007,Forest,vol_a_la_tire,Vols à la tire,2023,202
+21007,Forest,vol_a_la_tire,Vols à la tire,2024,217
+21007,Forest,vol_a_la_tire,Vols à la tire,2025,190
+21008,Ganshoren,vol_a_la_tire,Vols à la tire,2021,35
+21008,Ganshoren,vol_a_la_tire,Vols à la tire,2022,36
+21008,Ganshoren,vol_a_la_tire,Vols à la tire,2023,37
+21008,Ganshoren,vol_a_la_tire,Vols à la tire,2024,34
+21008,Ganshoren,vol_a_la_tire,Vols à la tire,2025,27
+21009,Ixelles,vol_a_la_tire,Vols à la tire,2021,1244
+21009,Ixelles,vol_a_la_tire,Vols à la tire,2022,1553
+21009,Ixelles,vol_a_la_tire,Vols à la tire,2023,1625
+21009,Ixelles,vol_a_la_tire,Vols à la tire,2024,1553
+21009,Ixelles,vol_a_la_tire,Vols à la tire,2025,1276
+21010,Jette,vol_a_la_tire,Vols à la tire,2021,218
+21010,Jette,vol_a_la_tire,Vols à la tire,2022,199
+21010,Jette,vol_a_la_tire,Vols à la tire,2023,207
+21010,Jette,vol_a_la_tire,Vols à la tire,2024,229
+21010,Jette,vol_a_la_tire,Vols à la tire,2025,259
+21011,Koekelberg,vol_a_la_tire,Vols à la tire,2021,128
+21011,Koekelberg,vol_a_la_tire,Vols à la tire,2022,107
+21011,Koekelberg,vol_a_la_tire,Vols à la tire,2023,111
+21011,Koekelberg,vol_a_la_tire,Vols à la tire,2024,133
+21011,Koekelberg,vol_a_la_tire,Vols à la tire,2025,104
+21012,Molenbeek-Saint-Jean,vol_a_la_tire,Vols à la tire,2021,461
+21012,Molenbeek-Saint-Jean,vol_a_la_tire,Vols à la tire,2022,594
+21012,Molenbeek-Saint-Jean,vol_a_la_tire,Vols à la tire,2023,615
+21012,Molenbeek-Saint-Jean,vol_a_la_tire,Vols à la tire,2024,689
+21012,Molenbeek-Saint-Jean,vol_a_la_tire,Vols à la tire,2025,617
+21013,Saint-Gilles,vol_a_la_tire,Vols à la tire,2021,1042
+21013,Saint-Gilles,vol_a_la_tire,Vols à la tire,2022,1793
+21013,Saint-Gilles,vol_a_la_tire,Vols à la tire,2023,2542
+21013,Saint-Gilles,vol_a_la_tire,Vols à la tire,2024,2064
+21013,Saint-Gilles,vol_a_la_tire,Vols à la tire,2025,1167
+21014,Saint-Josse-ten-Noode,vol_a_la_tire,Vols à la tire,2021,320
+21014,Saint-Josse-ten-Noode,vol_a_la_tire,Vols à la tire,2022,507
+21014,Saint-Josse-ten-Noode,vol_a_la_tire,Vols à la tire,2023,576
+21014,Saint-Josse-ten-Noode,vol_a_la_tire,Vols à la tire,2024,616
+21014,Saint-Josse-ten-Noode,vol_a_la_tire,Vols à la tire,2025,333
+21015,Schaerbeek,vol_a_la_tire,Vols à la tire,2021,1029
+21015,Schaerbeek,vol_a_la_tire,Vols à la tire,2022,1157
+21015,Schaerbeek,vol_a_la_tire,Vols à la tire,2023,1347
+21015,Schaerbeek,vol_a_la_tire,Vols à la tire,2024,1364
+21015,Schaerbeek,vol_a_la_tire,Vols à la tire,2025,931
+21016,Uccle,vol_a_la_tire,Vols à la tire,2021,187
+21016,Uccle,vol_a_la_tire,Vols à la tire,2022,179
+21016,Uccle,vol_a_la_tire,Vols à la tire,2023,235
+21016,Uccle,vol_a_la_tire,Vols à la tire,2024,224
+21016,Uccle,vol_a_la_tire,Vols à la tire,2025,254
+21017,Watermael-Boitsfort,vol_a_la_tire,Vols à la tire,2021,33
+21017,Watermael-Boitsfort,vol_a_la_tire,Vols à la tire,2022,36
+21017,Watermael-Boitsfort,vol_a_la_tire,Vols à la tire,2023,28
+21017,Watermael-Boitsfort,vol_a_la_tire,Vols à la tire,2024,39
+21017,Watermael-Boitsfort,vol_a_la_tire,Vols à la tire,2025,45
+21018,Woluwe-Saint-Lambert,vol_a_la_tire,Vols à la tire,2021,102
+21018,Woluwe-Saint-Lambert,vol_a_la_tire,Vols à la tire,2022,146
+21018,Woluwe-Saint-Lambert,vol_a_la_tire,Vols à la tire,2023,158
+21018,Woluwe-Saint-Lambert,vol_a_la_tire,Vols à la tire,2024,132
+21018,Woluwe-Saint-Lambert,vol_a_la_tire,Vols à la tire,2025,166
+21019,Woluwe-Saint-Pierre,vol_a_la_tire,Vols à la tire,2021,53
+21019,Woluwe-Saint-Pierre,vol_a_la_tire,Vols à la tire,2022,99
+21019,Woluwe-Saint-Pierre,vol_a_la_tire,Vols à la tire,2023,100
+21019,Woluwe-Saint-Pierre,vol_a_la_tire,Vols à la tire,2024,98
+21019,Woluwe-Saint-Pierre,vol_a_la_tire,Vols à la tire,2025,94
+21001,Anderlecht,vol_violence_sans_arme,Vols avec violence sans arme,2021,387
+21001,Anderlecht,vol_violence_sans_arme,Vols avec violence sans arme,2022,386
+21001,Anderlecht,vol_violence_sans_arme,Vols avec violence sans arme,2023,539
+21001,Anderlecht,vol_violence_sans_arme,Vols avec violence sans arme,2024,431
+21001,Anderlecht,vol_violence_sans_arme,Vols avec violence sans arme,2025,412
+21002,Auderghem,vol_violence_sans_arme,Vols avec violence sans arme,2021,46
+21002,Auderghem,vol_violence_sans_arme,Vols avec violence sans arme,2022,52
+21002,Auderghem,vol_violence_sans_arme,Vols avec violence sans arme,2023,64
+21002,Auderghem,vol_violence_sans_arme,Vols avec violence sans arme,2024,63
+21002,Auderghem,vol_violence_sans_arme,Vols avec violence sans arme,2025,53
+21003,Berchem-Sainte-Agathe,vol_violence_sans_arme,Vols avec violence sans arme,2021,31
+21003,Berchem-Sainte-Agathe,vol_violence_sans_arme,Vols avec violence sans arme,2022,24
+21003,Berchem-Sainte-Agathe,vol_violence_sans_arme,Vols avec violence sans arme,2023,30
+21003,Berchem-Sainte-Agathe,vol_violence_sans_arme,Vols avec violence sans arme,2024,26
+21003,Berchem-Sainte-Agathe,vol_violence_sans_arme,Vols avec violence sans arme,2025,39
+21004,Bruxelles,vol_violence_sans_arme,Vols avec violence sans arme,2021,1543
+21004,Bruxelles,vol_violence_sans_arme,Vols avec violence sans arme,2022,2006
+21004,Bruxelles,vol_violence_sans_arme,Vols avec violence sans arme,2023,2366
+21004,Bruxelles,vol_violence_sans_arme,Vols avec violence sans arme,2024,2406
+21004,Bruxelles,vol_violence_sans_arme,Vols avec violence sans arme,2025,1704
+21005,Etterbeek,vol_violence_sans_arme,Vols avec violence sans arme,2021,79
+21005,Etterbeek,vol_violence_sans_arme,Vols avec violence sans arme,2022,87
+21005,Etterbeek,vol_violence_sans_arme,Vols avec violence sans arme,2023,81
+21005,Etterbeek,vol_violence_sans_arme,Vols avec violence sans arme,2024,90
+21005,Etterbeek,vol_violence_sans_arme,Vols avec violence sans arme,2025,80
+21006,Evere,vol_violence_sans_arme,Vols avec violence sans arme,2021,46
+21006,Evere,vol_violence_sans_arme,Vols avec violence sans arme,2022,78
+21006,Evere,vol_violence_sans_arme,Vols avec violence sans arme,2023,57
+21006,Evere,vol_violence_sans_arme,Vols avec violence sans arme,2024,61
+21006,Evere,vol_violence_sans_arme,Vols avec violence sans arme,2025,57
+21007,Forest,vol_violence_sans_arme,Vols avec violence sans arme,2021,106
+21007,Forest,vol_violence_sans_arme,Vols avec violence sans arme,2022,97
+21007,Forest,vol_violence_sans_arme,Vols avec violence sans arme,2023,120
+21007,Forest,vol_violence_sans_arme,Vols avec violence sans arme,2024,106
+21007,Forest,vol_violence_sans_arme,Vols avec violence sans arme,2025,84
+21008,Ganshoren,vol_violence_sans_arme,Vols avec violence sans arme,2021,46
+21008,Ganshoren,vol_violence_sans_arme,Vols avec violence sans arme,2022,42
+21008,Ganshoren,vol_violence_sans_arme,Vols avec violence sans arme,2023,42
+21008,Ganshoren,vol_violence_sans_arme,Vols avec violence sans arme,2024,34
+21008,Ganshoren,vol_violence_sans_arme,Vols avec violence sans arme,2025,24
+21009,Ixelles,vol_violence_sans_arme,Vols avec violence sans arme,2021,365
+21009,Ixelles,vol_violence_sans_arme,Vols avec violence sans arme,2022,400
+21009,Ixelles,vol_violence_sans_arme,Vols avec violence sans arme,2023,404
+21009,Ixelles,vol_violence_sans_arme,Vols avec violence sans arme,2024,345
+21009,Ixelles,vol_violence_sans_arme,Vols avec violence sans arme,2025,244
+21010,Jette,vol_violence_sans_arme,Vols avec violence sans arme,2021,96
+21010,Jette,vol_violence_sans_arme,Vols avec violence sans arme,2022,91
+21010,Jette,vol_violence_sans_arme,Vols avec violence sans arme,2023,94
+21010,Jette,vol_violence_sans_arme,Vols avec violence sans arme,2024,82
+21010,Jette,vol_violence_sans_arme,Vols avec violence sans arme,2025,88
+21011,Koekelberg,vol_violence_sans_arme,Vols avec violence sans arme,2021,43
+21011,Koekelberg,vol_violence_sans_arme,Vols avec violence sans arme,2022,62
+21011,Koekelberg,vol_violence_sans_arme,Vols avec violence sans arme,2023,70
+21011,Koekelberg,vol_violence_sans_arme,Vols avec violence sans arme,2024,54
+21011,Koekelberg,vol_violence_sans_arme,Vols avec violence sans arme,2025,46
+21012,Molenbeek-Saint-Jean,vol_violence_sans_arme,Vols avec violence sans arme,2021,224
+21012,Molenbeek-Saint-Jean,vol_violence_sans_arme,Vols avec violence sans arme,2022,246
+21012,Molenbeek-Saint-Jean,vol_violence_sans_arme,Vols avec violence sans arme,2023,252
+21012,Molenbeek-Saint-Jean,vol_violence_sans_arme,Vols avec violence sans arme,2024,226
+21012,Molenbeek-Saint-Jean,vol_violence_sans_arme,Vols avec violence sans arme,2025,239
+21013,Saint-Gilles,vol_violence_sans_arme,Vols avec violence sans arme,2021,435
+21013,Saint-Gilles,vol_violence_sans_arme,Vols avec violence sans arme,2022,507
+21013,Saint-Gilles,vol_violence_sans_arme,Vols avec violence sans arme,2023,735
+21013,Saint-Gilles,vol_violence_sans_arme,Vols avec violence sans arme,2024,522
+21013,Saint-Gilles,vol_violence_sans_arme,Vols avec violence sans arme,2025,465
+21014,Saint-Josse-ten-Noode,vol_violence_sans_arme,Vols avec violence sans arme,2021,168
+21014,Saint-Josse-ten-Noode,vol_violence_sans_arme,Vols avec violence sans arme,2022,199
+21014,Saint-Josse-ten-Noode,vol_violence_sans_arme,Vols avec violence sans arme,2023,256
+21014,Saint-Josse-ten-Noode,vol_violence_sans_arme,Vols avec violence sans arme,2024,222
+21014,Saint-Josse-ten-Noode,vol_violence_sans_arme,Vols avec violence sans arme,2025,212
+21015,Schaerbeek,vol_violence_sans_arme,Vols avec violence sans arme,2021,365
+21015,Schaerbeek,vol_violence_sans_arme,Vols avec violence sans arme,2022,512
+21015,Schaerbeek,vol_violence_sans_arme,Vols avec violence sans arme,2023,442
+21015,Schaerbeek,vol_violence_sans_arme,Vols avec violence sans arme,2024,463
+21015,Schaerbeek,vol_violence_sans_arme,Vols avec violence sans arme,2025,532
+21016,Uccle,vol_violence_sans_arme,Vols avec violence sans arme,2021,125
+21016,Uccle,vol_violence_sans_arme,Vols avec violence sans arme,2022,97
+21016,Uccle,vol_violence_sans_arme,Vols avec violence sans arme,2023,154
+21016,Uccle,vol_violence_sans_arme,Vols avec violence sans arme,2024,155
+21016,Uccle,vol_violence_sans_arme,Vols avec violence sans arme,2025,125
+21017,Watermael-Boitsfort,vol_violence_sans_arme,Vols avec violence sans arme,2021,37
+21017,Watermael-Boitsfort,vol_violence_sans_arme,Vols avec violence sans arme,2022,41
+21017,Watermael-Boitsfort,vol_violence_sans_arme,Vols avec violence sans arme,2023,26
+21017,Watermael-Boitsfort,vol_violence_sans_arme,Vols avec violence sans arme,2024,19
+21017,Watermael-Boitsfort,vol_violence_sans_arme,Vols avec violence sans arme,2025,29
+21018,Woluwe-Saint-Lambert,vol_violence_sans_arme,Vols avec violence sans arme,2021,55
+21018,Woluwe-Saint-Lambert,vol_violence_sans_arme,Vols avec violence sans arme,2022,73
+21018,Woluwe-Saint-Lambert,vol_violence_sans_arme,Vols avec violence sans arme,2023,74
+21018,Woluwe-Saint-Lambert,vol_violence_sans_arme,Vols avec violence sans arme,2024,96
+21018,Woluwe-Saint-Lambert,vol_violence_sans_arme,Vols avec violence sans arme,2025,83
+21019,Woluwe-Saint-Pierre,vol_violence_sans_arme,Vols avec violence sans arme,2021,46
+21019,Woluwe-Saint-Pierre,vol_violence_sans_arme,Vols avec violence sans arme,2022,38
+21019,Woluwe-Saint-Pierre,vol_violence_sans_arme,Vols avec violence sans arme,2023,32
+21019,Woluwe-Saint-Pierre,vol_violence_sans_arme,Vols avec violence sans arme,2024,53
+21019,Woluwe-Saint-Pierre,vol_violence_sans_arme,Vols avec violence sans arme,2025,43
+21001,Anderlecht,vol_main_armee,Vols à main armée,2021,67
+21001,Anderlecht,vol_main_armee,Vols à main armée,2022,67
+21001,Anderlecht,vol_main_armee,Vols à main armée,2023,112
+21001,Anderlecht,vol_main_armee,Vols à main armée,2024,144
+21001,Anderlecht,vol_main_armee,Vols à main armée,2025,113
+21002,Auderghem,vol_main_armee,Vols à main armée,2021,9
+21002,Auderghem,vol_main_armee,Vols à main armée,2022,7
+21002,Auderghem,vol_main_armee,Vols à main armée,2023,16
+21002,Auderghem,vol_main_armee,Vols à main armée,2024,14
+21002,Auderghem,vol_main_armee,Vols à main armée,2025,5
+21003,Berchem-Sainte-Agathe,vol_main_armee,Vols à main armée,2021,13
+21003,Berchem-Sainte-Agathe,vol_main_armee,Vols à main armée,2022,7
+21003,Berchem-Sainte-Agathe,vol_main_armee,Vols à main armée,2023,9
+21003,Berchem-Sainte-Agathe,vol_main_armee,Vols à main armée,2024,11
+21003,Berchem-Sainte-Agathe,vol_main_armee,Vols à main armée,2025,10
+21004,Bruxelles,vol_main_armee,Vols à main armée,2021,222
+21004,Bruxelles,vol_main_armee,Vols à main armée,2022,248
+21004,Bruxelles,vol_main_armee,Vols à main armée,2023,310
+21004,Bruxelles,vol_main_armee,Vols à main armée,2024,376
+21004,Bruxelles,vol_main_armee,Vols à main armée,2025,286
+21005,Etterbeek,vol_main_armee,Vols à main armée,2021,10
+21005,Etterbeek,vol_main_armee,Vols à main armée,2022,7
+21005,Etterbeek,vol_main_armee,Vols à main armée,2023,11
+21005,Etterbeek,vol_main_armee,Vols à main armée,2024,12
+21005,Etterbeek,vol_main_armee,Vols à main armée,2025,19
+21006,Evere,vol_main_armee,Vols à main armée,2021,13
+21006,Evere,vol_main_armee,Vols à main armée,2022,12
+21006,Evere,vol_main_armee,Vols à main armée,2023,15
+21006,Evere,vol_main_armee,Vols à main armée,2024,14
+21006,Evere,vol_main_armee,Vols à main armée,2025,14
+21007,Forest,vol_main_armee,Vols à main armée,2021,23
+21007,Forest,vol_main_armee,Vols à main armée,2022,24
+21007,Forest,vol_main_armee,Vols à main armée,2023,23
+21007,Forest,vol_main_armee,Vols à main armée,2024,71
+21007,Forest,vol_main_armee,Vols à main armée,2025,40
+21008,Ganshoren,vol_main_armee,Vols à main armée,2021,11
+21008,Ganshoren,vol_main_armee,Vols à main armée,2022,10
+21008,Ganshoren,vol_main_armee,Vols à main armée,2023,10
+21008,Ganshoren,vol_main_armee,Vols à main armée,2024,6
+21008,Ganshoren,vol_main_armee,Vols à main armée,2025,1
+21009,Ixelles,vol_main_armee,Vols à main armée,2021,50
+21009,Ixelles,vol_main_armee,Vols à main armée,2022,41
+21009,Ixelles,vol_main_armee,Vols à main armée,2023,58
+21009,Ixelles,vol_main_armee,Vols à main armée,2024,62
+21009,Ixelles,vol_main_armee,Vols à main armée,2025,37
+21010,Jette,vol_main_armee,Vols à main armée,2021,24
+21010,Jette,vol_main_armee,Vols à main armée,2022,19
+21010,Jette,vol_main_armee,Vols à main armée,2023,19
+21010,Jette,vol_main_armee,Vols à main armée,2024,16
+21010,Jette,vol_main_armee,Vols à main armée,2025,26
+21011,Koekelberg,vol_main_armee,Vols à main armée,2021,17
+21011,Koekelberg,vol_main_armee,Vols à main armée,2022,20
+21011,Koekelberg,vol_main_armee,Vols à main armée,2023,3
+21011,Koekelberg,vol_main_armee,Vols à main armée,2024,13
+21011,Koekelberg,vol_main_armee,Vols à main armée,2025,8
+21012,Molenbeek-Saint-Jean,vol_main_armee,Vols à main armée,2021,38
+21012,Molenbeek-Saint-Jean,vol_main_armee,Vols à main armée,2022,47
+21012,Molenbeek-Saint-Jean,vol_main_armee,Vols à main armée,2023,43
+21012,Molenbeek-Saint-Jean,vol_main_armee,Vols à main armée,2024,52
+21012,Molenbeek-Saint-Jean,vol_main_armee,Vols à main armée,2025,56
+21013,Saint-Gilles,vol_main_armee,Vols à main armée,2021,68
+21013,Saint-Gilles,vol_main_armee,Vols à main armée,2022,54
+21013,Saint-Gilles,vol_main_armee,Vols à main armée,2023,94
+21013,Saint-Gilles,vol_main_armee,Vols à main armée,2024,101
+21013,Saint-Gilles,vol_main_armee,Vols à main armée,2025,95
+21014,Saint-Josse-ten-Noode,vol_main_armee,Vols à main armée,2021,32
+21014,Saint-Josse-ten-Noode,vol_main_armee,Vols à main armée,2022,44
+21014,Saint-Josse-ten-Noode,vol_main_armee,Vols à main armée,2023,54
+21014,Saint-Josse-ten-Noode,vol_main_armee,Vols à main armée,2024,54
+21014,Saint-Josse-ten-Noode,vol_main_armee,Vols à main armée,2025,54
+21015,Schaerbeek,vol_main_armee,Vols à main armée,2021,89
+21015,Schaerbeek,vol_main_armee,Vols à main armée,2022,95
+21015,Schaerbeek,vol_main_armee,Vols à main armée,2023,121
+21015,Schaerbeek,vol_main_armee,Vols à main armée,2024,123
+21015,Schaerbeek,vol_main_armee,Vols à main armée,2025,110
+21016,Uccle,vol_main_armee,Vols à main armée,2021,27
+21016,Uccle,vol_main_armee,Vols à main armée,2022,30
+21016,Uccle,vol_main_armee,Vols à main armée,2023,27
+21016,Uccle,vol_main_armee,Vols à main armée,2024,36
+21016,Uccle,vol_main_armee,Vols à main armée,2025,22
+21017,Watermael-Boitsfort,vol_main_armee,Vols à main armée,2021,9
+21017,Watermael-Boitsfort,vol_main_armee,Vols à main armée,2022,8
+21017,Watermael-Boitsfort,vol_main_armee,Vols à main armée,2023,6
+21017,Watermael-Boitsfort,vol_main_armee,Vols à main armée,2024,7
+21017,Watermael-Boitsfort,vol_main_armee,Vols à main armée,2025,9
+21018,Woluwe-Saint-Lambert,vol_main_armee,Vols à main armée,2021,10
+21018,Woluwe-Saint-Lambert,vol_main_armee,Vols à main armée,2022,13
+21018,Woluwe-Saint-Lambert,vol_main_armee,Vols à main armée,2023,18
+21018,Woluwe-Saint-Lambert,vol_main_armee,Vols à main armée,2024,16
+21018,Woluwe-Saint-Lambert,vol_main_armee,Vols à main armée,2025,14
+21019,Woluwe-Saint-Pierre,vol_main_armee,Vols à main armée,2021,8
+21019,Woluwe-Saint-Pierre,vol_main_armee,Vols à main armée,2022,8
+21019,Woluwe-Saint-Pierre,vol_main_armee,Vols à main armée,2023,6
+21019,Woluwe-Saint-Pierre,vol_main_armee,Vols à main armée,2024,7
+21019,Woluwe-Saint-Pierre,vol_main_armee,Vols à main armée,2025,12
+21001,Anderlecht,vol_voiture,Vols de voiture,2021,123
+21001,Anderlecht,vol_voiture,Vols de voiture,2022,156
+21001,Anderlecht,vol_voiture,Vols de voiture,2023,145
+21001,Anderlecht,vol_voiture,Vols de voiture,2024,123
+21001,Anderlecht,vol_voiture,Vols de voiture,2025,218
+21002,Auderghem,vol_voiture,Vols de voiture,2021,18
+21002,Auderghem,vol_voiture,Vols de voiture,2022,26
+21002,Auderghem,vol_voiture,Vols de voiture,2023,26
+21002,Auderghem,vol_voiture,Vols de voiture,2024,21
+21002,Auderghem,vol_voiture,Vols de voiture,2025,32
+21003,Berchem-Sainte-Agathe,vol_voiture,Vols de voiture,2021,10
+21003,Berchem-Sainte-Agathe,vol_voiture,Vols de voiture,2022,20
+21003,Berchem-Sainte-Agathe,vol_voiture,Vols de voiture,2023,20
+21003,Berchem-Sainte-Agathe,vol_voiture,Vols de voiture,2024,23
+21003,Berchem-Sainte-Agathe,vol_voiture,Vols de voiture,2025,16
+21004,Bruxelles,vol_voiture,Vols de voiture,2021,154
+21004,Bruxelles,vol_voiture,Vols de voiture,2022,211
+21004,Bruxelles,vol_voiture,Vols de voiture,2023,231
+21004,Bruxelles,vol_voiture,Vols de voiture,2024,175
+21004,Bruxelles,vol_voiture,Vols de voiture,2025,201
+21005,Etterbeek,vol_voiture,Vols de voiture,2021,24
+21005,Etterbeek,vol_voiture,Vols de voiture,2022,25
+21005,Etterbeek,vol_voiture,Vols de voiture,2023,33
+21005,Etterbeek,vol_voiture,Vols de voiture,2024,31
+21005,Etterbeek,vol_voiture,Vols de voiture,2025,31
+21006,Evere,vol_voiture,Vols de voiture,2021,33
+21006,Evere,vol_voiture,Vols de voiture,2022,17
+21006,Evere,vol_voiture,Vols de voiture,2023,31
+21006,Evere,vol_voiture,Vols de voiture,2024,49
+21006,Evere,vol_voiture,Vols de voiture,2025,42
+21007,Forest,vol_voiture,Vols de voiture,2021,36
+21007,Forest,vol_voiture,Vols de voiture,2022,60
+21007,Forest,vol_voiture,Vols de voiture,2023,69
+21007,Forest,vol_voiture,Vols de voiture,2024,92
+21007,Forest,vol_voiture,Vols de voiture,2025,42
+21008,Ganshoren,vol_voiture,Vols de voiture,2021,25
+21008,Ganshoren,vol_voiture,Vols de voiture,2022,14
+21008,Ganshoren,vol_voiture,Vols de voiture,2023,18
+21008,Ganshoren,vol_voiture,Vols de voiture,2024,18
+21008,Ganshoren,vol_voiture,Vols de voiture,2025,24
+21009,Ixelles,vol_voiture,Vols de voiture,2021,67
+21009,Ixelles,vol_voiture,Vols de voiture,2022,75
+21009,Ixelles,vol_voiture,Vols de voiture,2023,102
+21009,Ixelles,vol_voiture,Vols de voiture,2024,119
+21009,Ixelles,vol_voiture,Vols de voiture,2025,90
+21010,Jette,vol_voiture,Vols de voiture,2021,45
+21010,Jette,vol_voiture,Vols de voiture,2022,38
+21010,Jette,vol_voiture,Vols de voiture,2023,46
+21010,Jette,vol_voiture,Vols de voiture,2024,42
+21010,Jette,vol_voiture,Vols de voiture,2025,56
+21011,Koekelberg,vol_voiture,Vols de voiture,2021,11
+21011,Koekelberg,vol_voiture,Vols de voiture,2022,14
+21011,Koekelberg,vol_voiture,Vols de voiture,2023,10
+21011,Koekelberg,vol_voiture,Vols de voiture,2024,19
+21011,Koekelberg,vol_voiture,Vols de voiture,2025,27
+21012,Molenbeek-Saint-Jean,vol_voiture,Vols de voiture,2021,75
+21012,Molenbeek-Saint-Jean,vol_voiture,Vols de voiture,2022,70
+21012,Molenbeek-Saint-Jean,vol_voiture,Vols de voiture,2023,78
+21012,Molenbeek-Saint-Jean,vol_voiture,Vols de voiture,2024,79
+21012,Molenbeek-Saint-Jean,vol_voiture,Vols de voiture,2025,77
+21013,Saint-Gilles,vol_voiture,Vols de voiture,2021,42
+21013,Saint-Gilles,vol_voiture,Vols de voiture,2022,48
+21013,Saint-Gilles,vol_voiture,Vols de voiture,2023,59
+21013,Saint-Gilles,vol_voiture,Vols de voiture,2024,82
+21013,Saint-Gilles,vol_voiture,Vols de voiture,2025,67
+21014,Saint-Josse-ten-Noode,vol_voiture,Vols de voiture,2021,14
+21014,Saint-Josse-ten-Noode,vol_voiture,Vols de voiture,2022,15
+21014,Saint-Josse-ten-Noode,vol_voiture,Vols de voiture,2023,22
+21014,Saint-Josse-ten-Noode,vol_voiture,Vols de voiture,2024,22
+21014,Saint-Josse-ten-Noode,vol_voiture,Vols de voiture,2025,18
+21015,Schaerbeek,vol_voiture,Vols de voiture,2021,85
+21015,Schaerbeek,vol_voiture,Vols de voiture,2022,79
+21015,Schaerbeek,vol_voiture,Vols de voiture,2023,130
+21015,Schaerbeek,vol_voiture,Vols de voiture,2024,131
+21015,Schaerbeek,vol_voiture,Vols de voiture,2025,158
+21016,Uccle,vol_voiture,Vols de voiture,2021,62
+21016,Uccle,vol_voiture,Vols de voiture,2022,63
+21016,Uccle,vol_voiture,Vols de voiture,2023,66
+21016,Uccle,vol_voiture,Vols de voiture,2024,77
+21016,Uccle,vol_voiture,Vols de voiture,2025,67
+21017,Watermael-Boitsfort,vol_voiture,Vols de voiture,2021,19
+21017,Watermael-Boitsfort,vol_voiture,Vols de voiture,2022,21
+21017,Watermael-Boitsfort,vol_voiture,Vols de voiture,2023,26
+21017,Watermael-Boitsfort,vol_voiture,Vols de voiture,2024,15
+21017,Watermael-Boitsfort,vol_voiture,Vols de voiture,2025,28
+21018,Woluwe-Saint-Lambert,vol_voiture,Vols de voiture,2021,45
+21018,Woluwe-Saint-Lambert,vol_voiture,Vols de voiture,2022,42
+21018,Woluwe-Saint-Lambert,vol_voiture,Vols de voiture,2023,59
+21018,Woluwe-Saint-Lambert,vol_voiture,Vols de voiture,2024,54
+21018,Woluwe-Saint-Lambert,vol_voiture,Vols de voiture,2025,49
+21019,Woluwe-Saint-Pierre,vol_voiture,Vols de voiture,2021,29
+21019,Woluwe-Saint-Pierre,vol_voiture,Vols de voiture,2022,35
+21019,Woluwe-Saint-Pierre,vol_voiture,Vols de voiture,2023,31
+21019,Woluwe-Saint-Pierre,vol_voiture,Vols de voiture,2024,29
+21019,Woluwe-Saint-Pierre,vol_voiture,Vols de voiture,2025,30
+21001,Anderlecht,vol_velo,Vols de vélo,2021,296
+21001,Anderlecht,vol_velo,Vols de vélo,2022,260
+21001,Anderlecht,vol_velo,Vols de vélo,2023,249
+21001,Anderlecht,vol_velo,Vols de vélo,2024,270
+21001,Anderlecht,vol_velo,Vols de vélo,2025,274
+21002,Auderghem,vol_velo,Vols de vélo,2021,125
+21002,Auderghem,vol_velo,Vols de vélo,2022,139
+21002,Auderghem,vol_velo,Vols de vélo,2023,111
+21002,Auderghem,vol_velo,Vols de vélo,2024,188
+21002,Auderghem,vol_velo,Vols de vélo,2025,65
+21003,Berchem-Sainte-Agathe,vol_velo,Vols de vélo,2021,36
+21003,Berchem-Sainte-Agathe,vol_velo,Vols de vélo,2022,48
+21003,Berchem-Sainte-Agathe,vol_velo,Vols de vélo,2023,30
+21003,Berchem-Sainte-Agathe,vol_velo,Vols de vélo,2024,19
+21003,Berchem-Sainte-Agathe,vol_velo,Vols de vélo,2025,23
+21004,Bruxelles,vol_velo,Vols de vélo,2021,1083
+21004,Bruxelles,vol_velo,Vols de vélo,2022,1487
+21004,Bruxelles,vol_velo,Vols de vélo,2023,1508
+21004,Bruxelles,vol_velo,Vols de vélo,2024,1317
+21004,Bruxelles,vol_velo,Vols de vélo,2025,1206
+21005,Etterbeek,vol_velo,Vols de vélo,2021,196
+21005,Etterbeek,vol_velo,Vols de vélo,2022,200
+21005,Etterbeek,vol_velo,Vols de vélo,2023,206
+21005,Etterbeek,vol_velo,Vols de vélo,2024,240
+21005,Etterbeek,vol_velo,Vols de vélo,2025,134
+21006,Evere,vol_velo,Vols de vélo,2021,92
+21006,Evere,vol_velo,Vols de vélo,2022,63
+21006,Evere,vol_velo,Vols de vélo,2023,56
+21006,Evere,vol_velo,Vols de vélo,2024,42
+21006,Evere,vol_velo,Vols de vélo,2025,23
+21007,Forest,vol_velo,Vols de vélo,2021,172
+21007,Forest,vol_velo,Vols de vélo,2022,195
+21007,Forest,vol_velo,Vols de vélo,2023,219
+21007,Forest,vol_velo,Vols de vélo,2024,265
+21007,Forest,vol_velo,Vols de vélo,2025,235
+21008,Ganshoren,vol_velo,Vols de vélo,2021,30
+21008,Ganshoren,vol_velo,Vols de vélo,2022,29
+21008,Ganshoren,vol_velo,Vols de vélo,2023,24
+21008,Ganshoren,vol_velo,Vols de vélo,2024,27
+21008,Ganshoren,vol_velo,Vols de vélo,2025,13
+21009,Ixelles,vol_velo,Vols de vélo,2021,697
+21009,Ixelles,vol_velo,Vols de vélo,2022,696
+21009,Ixelles,vol_velo,Vols de vélo,2023,682
+21009,Ixelles,vol_velo,Vols de vélo,2024,785
+21009,Ixelles,vol_velo,Vols de vélo,2025,549
+21010,Jette,vol_velo,Vols de vélo,2021,83
+21010,Jette,vol_velo,Vols de vélo,2022,139
+21010,Jette,vol_velo,Vols de vélo,2023,166
+21010,Jette,vol_velo,Vols de vélo,2024,110
+21010,Jette,vol_velo,Vols de vélo,2025,92
+21011,Koekelberg,vol_velo,Vols de vélo,2021,34
+21011,Koekelberg,vol_velo,Vols de vélo,2022,51
+21011,Koekelberg,vol_velo,Vols de vélo,2023,43
+21011,Koekelberg,vol_velo,Vols de vélo,2024,42
+21011,Koekelberg,vol_velo,Vols de vélo,2025,38
+21012,Molenbeek-Saint-Jean,vol_velo,Vols de vélo,2021,200
+21012,Molenbeek-Saint-Jean,vol_velo,Vols de vélo,2022,168
+21012,Molenbeek-Saint-Jean,vol_velo,Vols de vélo,2023,192
+21012,Molenbeek-Saint-Jean,vol_velo,Vols de vélo,2024,161
+21012,Molenbeek-Saint-Jean,vol_velo,Vols de vélo,2025,155
+21013,Saint-Gilles,vol_velo,Vols de vélo,2021,321
+21013,Saint-Gilles,vol_velo,Vols de vélo,2022,365
+21013,Saint-Gilles,vol_velo,Vols de vélo,2023,430
+21013,Saint-Gilles,vol_velo,Vols de vélo,2024,344
+21013,Saint-Gilles,vol_velo,Vols de vélo,2025,248
+21014,Saint-Josse-ten-Noode,vol_velo,Vols de vélo,2021,72
+21014,Saint-Josse-ten-Noode,vol_velo,Vols de vélo,2022,118
+21014,Saint-Josse-ten-Noode,vol_velo,Vols de vélo,2023,119
+21014,Saint-Josse-ten-Noode,vol_velo,Vols de vélo,2024,85
+21014,Saint-Josse-ten-Noode,vol_velo,Vols de vélo,2025,70
+21015,Schaerbeek,vol_velo,Vols de vélo,2021,301
+21015,Schaerbeek,vol_velo,Vols de vélo,2022,466
+21015,Schaerbeek,vol_velo,Vols de vélo,2023,379
+21015,Schaerbeek,vol_velo,Vols de vélo,2024,243
+21015,Schaerbeek,vol_velo,Vols de vélo,2025,221
+21016,Uccle,vol_velo,Vols de vélo,2021,273
+21016,Uccle,vol_velo,Vols de vélo,2022,269
+21016,Uccle,vol_velo,Vols de vélo,2023,240
+21016,Uccle,vol_velo,Vols de vélo,2024,259
+21016,Uccle,vol_velo,Vols de vélo,2025,210
+21017,Watermael-Boitsfort,vol_velo,Vols de vélo,2021,88
+21017,Watermael-Boitsfort,vol_velo,Vols de vélo,2022,82
+21017,Watermael-Boitsfort,vol_velo,Vols de vélo,2023,67
+21017,Watermael-Boitsfort,vol_velo,Vols de vélo,2024,73
+21017,Watermael-Boitsfort,vol_velo,Vols de vélo,2025,49
+21018,Woluwe-Saint-Lambert,vol_velo,Vols de vélo,2021,181
+21018,Woluwe-Saint-Lambert,vol_velo,Vols de vélo,2022,218
+21018,Woluwe-Saint-Lambert,vol_velo,Vols de vélo,2023,150
+21018,Woluwe-Saint-Lambert,vol_velo,Vols de vélo,2024,147
+21018,Woluwe-Saint-Lambert,vol_velo,Vols de vélo,2025,83
+21019,Woluwe-Saint-Pierre,vol_velo,Vols de vélo,2021,91
+21019,Woluwe-Saint-Pierre,vol_velo,Vols de vélo,2022,115
+21019,Woluwe-Saint-Pierre,vol_velo,Vols de vélo,2023,108
+21019,Woluwe-Saint-Pierre,vol_velo,Vols de vélo,2024,121
+21019,Woluwe-Saint-Pierre,vol_velo,Vols de vélo,2025,45
+21001,Anderlecht,vols_extorsions,Vols et extorsions (tous),2021,5554
+21001,Anderlecht,vols_extorsions,Vols et extorsions (tous),2022,5435
+21001,Anderlecht,vols_extorsions,Vols et extorsions (tous),2023,6186
+21001,Anderlecht,vols_extorsions,Vols et extorsions (tous),2024,5599
+21001,Anderlecht,vols_extorsions,Vols et extorsions (tous),2025,5173
+21002,Auderghem,vols_extorsions,Vols et extorsions (tous),2021,1055
+21002,Auderghem,vols_extorsions,Vols et extorsions (tous),2022,1290
+21002,Auderghem,vols_extorsions,Vols et extorsions (tous),2023,1175
+21002,Auderghem,vols_extorsions,Vols et extorsions (tous),2024,1166
+21002,Auderghem,vols_extorsions,Vols et extorsions (tous),2025,896
+21003,Berchem-Sainte-Agathe,vols_extorsions,Vols et extorsions (tous),2021,628
+21003,Berchem-Sainte-Agathe,vols_extorsions,Vols et extorsions (tous),2022,614
+21003,Berchem-Sainte-Agathe,vols_extorsions,Vols et extorsions (tous),2023,647
+21003,Berchem-Sainte-Agathe,vols_extorsions,Vols et extorsions (tous),2024,623
+21003,Berchem-Sainte-Agathe,vols_extorsions,Vols et extorsions (tous),2025,535
+21004,Bruxelles,vols_extorsions,Vols et extorsions (tous),2021,16303
+21004,Bruxelles,vols_extorsions,Vols et extorsions (tous),2022,23165
+21004,Bruxelles,vols_extorsions,Vols et extorsions (tous),2023,28116
+21004,Bruxelles,vols_extorsions,Vols et extorsions (tous),2024,27487
+21004,Bruxelles,vols_extorsions,Vols et extorsions (tous),2025,21454
+21005,Etterbeek,vols_extorsions,Vols et extorsions (tous),2021,1449
+21005,Etterbeek,vols_extorsions,Vols et extorsions (tous),2022,1606
+21005,Etterbeek,vols_extorsions,Vols et extorsions (tous),2023,1592
+21005,Etterbeek,vols_extorsions,Vols et extorsions (tous),2024,1587
+21005,Etterbeek,vols_extorsions,Vols et extorsions (tous),2025,1254
+21006,Evere,vols_extorsions,Vols et extorsions (tous),2021,1190
+21006,Evere,vols_extorsions,Vols et extorsions (tous),2022,1188
+21006,Evere,vols_extorsions,Vols et extorsions (tous),2023,1121
+21006,Evere,vols_extorsions,Vols et extorsions (tous),2024,935
+21006,Evere,vols_extorsions,Vols et extorsions (tous),2025,749
+21007,Forest,vols_extorsions,Vols et extorsions (tous),2021,1662
+21007,Forest,vols_extorsions,Vols et extorsions (tous),2022,1668
+21007,Forest,vols_extorsions,Vols et extorsions (tous),2023,1886
+21007,Forest,vols_extorsions,Vols et extorsions (tous),2024,2500
+21007,Forest,vols_extorsions,Vols et extorsions (tous),2025,1930
+21008,Ganshoren,vols_extorsions,Vols et extorsions (tous),2021,612
+21008,Ganshoren,vols_extorsions,Vols et extorsions (tous),2022,529
+21008,Ganshoren,vols_extorsions,Vols et extorsions (tous),2023,534
+21008,Ganshoren,vols_extorsions,Vols et extorsions (tous),2024,532
+21008,Ganshoren,vols_extorsions,Vols et extorsions (tous),2025,464
+21009,Ixelles,vols_extorsions,Vols et extorsions (tous),2021,6329
+21009,Ixelles,vols_extorsions,Vols et extorsions (tous),2022,7078
+21009,Ixelles,vols_extorsions,Vols et extorsions (tous),2023,7191
+21009,Ixelles,vols_extorsions,Vols et extorsions (tous),2024,7770
+21009,Ixelles,vols_extorsions,Vols et extorsions (tous),2025,5762
+21010,Jette,vols_extorsions,Vols et extorsions (tous),2021,1409
+21010,Jette,vols_extorsions,Vols et extorsions (tous),2022,1516
+21010,Jette,vols_extorsions,Vols et extorsions (tous),2023,1818
+21010,Jette,vols_extorsions,Vols et extorsions (tous),2024,1645
+21010,Jette,vols_extorsions,Vols et extorsions (tous),2025,1422
+21011,Koekelberg,vols_extorsions,Vols et extorsions (tous),2021,617
+21011,Koekelberg,vols_extorsions,Vols et extorsions (tous),2022,699
+21011,Koekelberg,vols_extorsions,Vols et extorsions (tous),2023,665
+21011,Koekelberg,vols_extorsions,Vols et extorsions (tous),2024,621
+21011,Koekelberg,vols_extorsions,Vols et extorsions (tous),2025,547
+21012,Molenbeek-Saint-Jean,vols_extorsions,Vols et extorsions (tous),2021,2843
+21012,Molenbeek-Saint-Jean,vols_extorsions,Vols et extorsions (tous),2022,3135
+21012,Molenbeek-Saint-Jean,vols_extorsions,Vols et extorsions (tous),2023,3363
+21012,Molenbeek-Saint-Jean,vols_extorsions,Vols et extorsions (tous),2024,3113
+21012,Molenbeek-Saint-Jean,vols_extorsions,Vols et extorsions (tous),2025,3122
+21013,Saint-Gilles,vols_extorsions,Vols et extorsions (tous),2021,4515
+21013,Saint-Gilles,vols_extorsions,Vols et extorsions (tous),2022,6245
+21013,Saint-Gilles,vols_extorsions,Vols et extorsions (tous),2023,8958
+21013,Saint-Gilles,vols_extorsions,Vols et extorsions (tous),2024,7811
+21013,Saint-Gilles,vols_extorsions,Vols et extorsions (tous),2025,5212
+21014,Saint-Josse-ten-Noode,vols_extorsions,Vols et extorsions (tous),2021,1171
+21014,Saint-Josse-ten-Noode,vols_extorsions,Vols et extorsions (tous),2022,1874
+21014,Saint-Josse-ten-Noode,vols_extorsions,Vols et extorsions (tous),2023,2217
+21014,Saint-Josse-ten-Noode,vols_extorsions,Vols et extorsions (tous),2024,2021
+21014,Saint-Josse-ten-Noode,vols_extorsions,Vols et extorsions (tous),2025,1358
+21015,Schaerbeek,vols_extorsions,Vols et extorsions (tous),2021,4523
+21015,Schaerbeek,vols_extorsions,Vols et extorsions (tous),2022,5464
+21015,Schaerbeek,vols_extorsions,Vols et extorsions (tous),2023,5844
+21015,Schaerbeek,vols_extorsions,Vols et extorsions (tous),2024,5326
+21015,Schaerbeek,vols_extorsions,Vols et extorsions (tous),2025,4363
+21016,Uccle,vols_extorsions,Vols et extorsions (tous),2021,2790
+21016,Uccle,vols_extorsions,Vols et extorsions (tous),2022,2818
+21016,Uccle,vols_extorsions,Vols et extorsions (tous),2023,2783
+21016,Uccle,vols_extorsions,Vols et extorsions (tous),2024,3124
+21016,Uccle,vols_extorsions,Vols et extorsions (tous),2025,2517
+21017,Watermael-Boitsfort,vols_extorsions,Vols et extorsions (tous),2021,757
+21017,Watermael-Boitsfort,vols_extorsions,Vols et extorsions (tous),2022,801
+21017,Watermael-Boitsfort,vols_extorsions,Vols et extorsions (tous),2023,728
+21017,Watermael-Boitsfort,vols_extorsions,Vols et extorsions (tous),2024,621
+21017,Watermael-Boitsfort,vols_extorsions,Vols et extorsions (tous),2025,584
+21018,Woluwe-Saint-Lambert,vols_extorsions,Vols et extorsions (tous),2021,1414
+21018,Woluwe-Saint-Lambert,vols_extorsions,Vols et extorsions (tous),2022,1690
+21018,Woluwe-Saint-Lambert,vols_extorsions,Vols et extorsions (tous),2023,1583
+21018,Woluwe-Saint-Lambert,vols_extorsions,Vols et extorsions (tous),2024,1614
+21018,Woluwe-Saint-Lambert,vols_extorsions,Vols et extorsions (tous),2025,1453
+21019,Woluwe-Saint-Pierre,vols_extorsions,Vols et extorsions (tous),2021,841
+21019,Woluwe-Saint-Pierre,vols_extorsions,Vols et extorsions (tous),2022,970
+21019,Woluwe-Saint-Pierre,vols_extorsions,Vols et extorsions (tous),2023,941
+21019,Woluwe-Saint-Pierre,vols_extorsions,Vols et extorsions (tous),2024,863
+21019,Woluwe-Saint-Pierre,vols_extorsions,Vols et extorsions (tous),2025,761
+21001,Anderlecht,violence,Infractions contre l'intégrité physique,2021,1062
+21001,Anderlecht,violence,Infractions contre l'intégrité physique,2022,1085
+21001,Anderlecht,violence,Infractions contre l'intégrité physique,2023,1263
+21001,Anderlecht,violence,Infractions contre l'intégrité physique,2024,1324
+21001,Anderlecht,violence,Infractions contre l'intégrité physique,2025,1279
+21002,Auderghem,violence,Infractions contre l'intégrité physique,2021,207
+21002,Auderghem,violence,Infractions contre l'intégrité physique,2022,213
+21002,Auderghem,violence,Infractions contre l'intégrité physique,2023,240
+21002,Auderghem,violence,Infractions contre l'intégrité physique,2024,237
+21002,Auderghem,violence,Infractions contre l'intégrité physique,2025,213
+21003,Berchem-Sainte-Agathe,violence,Infractions contre l'intégrité physique,2021,147
+21003,Berchem-Sainte-Agathe,violence,Infractions contre l'intégrité physique,2022,150
+21003,Berchem-Sainte-Agathe,violence,Infractions contre l'intégrité physique,2023,167
+21003,Berchem-Sainte-Agathe,violence,Infractions contre l'intégrité physique,2024,156
+21003,Berchem-Sainte-Agathe,violence,Infractions contre l'intégrité physique,2025,149
+21004,Bruxelles,violence,Infractions contre l'intégrité physique,2021,3093
+21004,Bruxelles,violence,Infractions contre l'intégrité physique,2022,3453
+21004,Bruxelles,violence,Infractions contre l'intégrité physique,2023,3483
+21004,Bruxelles,violence,Infractions contre l'intégrité physique,2024,3382
+21004,Bruxelles,violence,Infractions contre l'intégrité physique,2025,3299
+21005,Etterbeek,violence,Infractions contre l'intégrité physique,2021,342
+21005,Etterbeek,violence,Infractions contre l'intégrité physique,2022,349
+21005,Etterbeek,violence,Infractions contre l'intégrité physique,2023,303
+21005,Etterbeek,violence,Infractions contre l'intégrité physique,2024,289
+21005,Etterbeek,violence,Infractions contre l'intégrité physique,2025,263
+21006,Evere,violence,Infractions contre l'intégrité physique,2021,284
+21006,Evere,violence,Infractions contre l'intégrité physique,2022,301
+21006,Evere,violence,Infractions contre l'intégrité physique,2023,321
+21006,Evere,violence,Infractions contre l'intégrité physique,2024,311
+21006,Evere,violence,Infractions contre l'intégrité physique,2025,295
+21007,Forest,violence,Infractions contre l'intégrité physique,2021,331
+21007,Forest,violence,Infractions contre l'intégrité physique,2022,371
+21007,Forest,violence,Infractions contre l'intégrité physique,2023,383
+21007,Forest,violence,Infractions contre l'intégrité physique,2024,354
+21007,Forest,violence,Infractions contre l'intégrité physique,2025,328
+21008,Ganshoren,violence,Infractions contre l'intégrité physique,2021,152
+21008,Ganshoren,violence,Infractions contre l'intégrité physique,2022,147
+21008,Ganshoren,violence,Infractions contre l'intégrité physique,2023,152
+21008,Ganshoren,violence,Infractions contre l'intégrité physique,2024,155
+21008,Ganshoren,violence,Infractions contre l'intégrité physique,2025,125
+21009,Ixelles,violence,Infractions contre l'intégrité physique,2021,867
+21009,Ixelles,violence,Infractions contre l'intégrité physique,2022,1027
+21009,Ixelles,violence,Infractions contre l'intégrité physique,2023,1020
+21009,Ixelles,violence,Infractions contre l'intégrité physique,2024,928
+21009,Ixelles,violence,Infractions contre l'intégrité physique,2025,855
+21010,Jette,violence,Infractions contre l'intégrité physique,2021,287
+21010,Jette,violence,Infractions contre l'intégrité physique,2022,337
+21010,Jette,violence,Infractions contre l'intégrité physique,2023,326
+21010,Jette,violence,Infractions contre l'intégrité physique,2024,387
+21010,Jette,violence,Infractions contre l'intégrité physique,2025,316
+21011,Koekelberg,violence,Infractions contre l'intégrité physique,2021,146
+21011,Koekelberg,violence,Infractions contre l'intégrité physique,2022,189
+21011,Koekelberg,violence,Infractions contre l'intégrité physique,2023,172
+21011,Koekelberg,violence,Infractions contre l'intégrité physique,2024,151
+21011,Koekelberg,violence,Infractions contre l'intégrité physique,2025,157
+21012,Molenbeek-Saint-Jean,violence,Infractions contre l'intégrité physique,2021,806
+21012,Molenbeek-Saint-Jean,violence,Infractions contre l'intégrité physique,2022,890
+21012,Molenbeek-Saint-Jean,violence,Infractions contre l'intégrité physique,2023,841
+21012,Molenbeek-Saint-Jean,violence,Infractions contre l'intégrité physique,2024,853
+21012,Molenbeek-Saint-Jean,violence,Infractions contre l'intégrité physique,2025,793
+21013,Saint-Gilles,violence,Infractions contre l'intégrité physique,2021,634
+21013,Saint-Gilles,violence,Infractions contre l'intégrité physique,2022,650
+21013,Saint-Gilles,violence,Infractions contre l'intégrité physique,2023,691
+21013,Saint-Gilles,violence,Infractions contre l'intégrité physique,2024,720
+21013,Saint-Gilles,violence,Infractions contre l'intégrité physique,2025,683
+21014,Saint-Josse-ten-Noode,violence,Infractions contre l'intégrité physique,2021,280
+21014,Saint-Josse-ten-Noode,violence,Infractions contre l'intégrité physique,2022,359
+21014,Saint-Josse-ten-Noode,violence,Infractions contre l'intégrité physique,2023,375
+21014,Saint-Josse-ten-Noode,violence,Infractions contre l'intégrité physique,2024,382
+21014,Saint-Josse-ten-Noode,violence,Infractions contre l'intégrité physique,2025,346
+21015,Schaerbeek,violence,Infractions contre l'intégrité physique,2021,976
+21015,Schaerbeek,violence,Infractions contre l'intégrité physique,2022,1206
+21015,Schaerbeek,violence,Infractions contre l'intégrité physique,2023,1174
+21015,Schaerbeek,violence,Infractions contre l'intégrité physique,2024,1218
+21015,Schaerbeek,violence,Infractions contre l'intégrité physique,2025,1179
+21016,Uccle,violence,Infractions contre l'intégrité physique,2021,440
+21016,Uccle,violence,Infractions contre l'intégrité physique,2022,471
+21016,Uccle,violence,Infractions contre l'intégrité physique,2023,485
+21016,Uccle,violence,Infractions contre l'intégrité physique,2024,520
+21016,Uccle,violence,Infractions contre l'intégrité physique,2025,463
+21017,Watermael-Boitsfort,violence,Infractions contre l'intégrité physique,2021,131
+21017,Watermael-Boitsfort,violence,Infractions contre l'intégrité physique,2022,139
+21017,Watermael-Boitsfort,violence,Infractions contre l'intégrité physique,2023,142
+21017,Watermael-Boitsfort,violence,Infractions contre l'intégrité physique,2024,140
+21017,Watermael-Boitsfort,violence,Infractions contre l'intégrité physique,2025,145
+21018,Woluwe-Saint-Lambert,violence,Infractions contre l'intégrité physique,2021,286
+21018,Woluwe-Saint-Lambert,violence,Infractions contre l'intégrité physique,2022,331
+21018,Woluwe-Saint-Lambert,violence,Infractions contre l'intégrité physique,2023,300
+21018,Woluwe-Saint-Lambert,violence,Infractions contre l'intégrité physique,2024,327
+21018,Woluwe-Saint-Lambert,violence,Infractions contre l'intégrité physique,2025,304
+21019,Woluwe-Saint-Pierre,violence,Infractions contre l'intégrité physique,2021,160
+21019,Woluwe-Saint-Pierre,violence,Infractions contre l'intégrité physique,2022,166
+21019,Woluwe-Saint-Pierre,violence,Infractions contre l'intégrité physique,2023,155
+21019,Woluwe-Saint-Pierre,violence,Infractions contre l'intégrité physique,2024,162
+21019,Woluwe-Saint-Pierre,violence,Infractions contre l'intégrité physique,2025,147
+21001,Anderlecht,degradations,Dégradations de la propriété,2021,932
+21001,Anderlecht,degradations,Dégradations de la propriété,2022,850
+21001,Anderlecht,degradations,Dégradations de la propriété,2023,937
+21001,Anderlecht,degradations,Dégradations de la propriété,2024,941
+21001,Anderlecht,degradations,Dégradations de la propriété,2025,767
+21002,Auderghem,degradations,Dégradations de la propriété,2021,184
+21002,Auderghem,degradations,Dégradations de la propriété,2022,251
+21002,Auderghem,degradations,Dégradations de la propriété,2023,210
+21002,Auderghem,degradations,Dégradations de la propriété,2024,240
+21002,Auderghem,degradations,Dégradations de la propriété,2025,224
+21003,Berchem-Sainte-Agathe,degradations,Dégradations de la propriété,2021,181
+21003,Berchem-Sainte-Agathe,degradations,Dégradations de la propriété,2022,184
+21003,Berchem-Sainte-Agathe,degradations,Dégradations de la propriété,2023,167
+21003,Berchem-Sainte-Agathe,degradations,Dégradations de la propriété,2024,165
+21003,Berchem-Sainte-Agathe,degradations,Dégradations de la propriété,2025,140
+21004,Bruxelles,degradations,Dégradations de la propriété,2021,2301
+21004,Bruxelles,degradations,Dégradations de la propriété,2022,2452
+21004,Bruxelles,degradations,Dégradations de la propriété,2023,2593
+21004,Bruxelles,degradations,Dégradations de la propriété,2024,2556
+21004,Bruxelles,degradations,Dégradations de la propriété,2025,2216
+21005,Etterbeek,degradations,Dégradations de la propriété,2021,293
+21005,Etterbeek,degradations,Dégradations de la propriété,2022,289
+21005,Etterbeek,degradations,Dégradations de la propriété,2023,246
+21005,Etterbeek,degradations,Dégradations de la propriété,2024,251
+21005,Etterbeek,degradations,Dégradations de la propriété,2025,279
+21006,Evere,degradations,Dégradations de la propriété,2021,254
+21006,Evere,degradations,Dégradations de la propriété,2022,250
+21006,Evere,degradations,Dégradations de la propriété,2023,258
+21006,Evere,degradations,Dégradations de la propriété,2024,231
+21006,Evere,degradations,Dégradations de la propriété,2025,200
+21007,Forest,degradations,Dégradations de la propriété,2021,362
+21007,Forest,degradations,Dégradations de la propriété,2022,404
+21007,Forest,degradations,Dégradations de la propriété,2023,417
+21007,Forest,degradations,Dégradations de la propriété,2024,361
+21007,Forest,degradations,Dégradations de la propriété,2025,390
+21008,Ganshoren,degradations,Dégradations de la propriété,2021,128
+21008,Ganshoren,degradations,Dégradations de la propriété,2022,197
+21008,Ganshoren,degradations,Dégradations de la propriété,2023,191
+21008,Ganshoren,degradations,Dégradations de la propriété,2024,169
+21008,Ganshoren,degradations,Dégradations de la propriété,2025,138
+21009,Ixelles,degradations,Dégradations de la propriété,2021,857
+21009,Ixelles,degradations,Dégradations de la propriété,2022,925
+21009,Ixelles,degradations,Dégradations de la propriété,2023,962
+21009,Ixelles,degradations,Dégradations de la propriété,2024,809
+21009,Ixelles,degradations,Dégradations de la propriété,2025,765
+21010,Jette,degradations,Dégradations de la propriété,2021,305
+21010,Jette,degradations,Dégradations de la propriété,2022,296
+21010,Jette,degradations,Dégradations de la propriété,2023,338
+21010,Jette,degradations,Dégradations de la propriété,2024,304
+21010,Jette,degradations,Dégradations de la propriété,2025,284
+21011,Koekelberg,degradations,Dégradations de la propriété,2021,132
+21011,Koekelberg,degradations,Dégradations de la propriété,2022,144
+21011,Koekelberg,degradations,Dégradations de la propriété,2023,182
+21011,Koekelberg,degradations,Dégradations de la propriété,2024,126
+21011,Koekelberg,degradations,Dégradations de la propriété,2025,120
+21012,Molenbeek-Saint-Jean,degradations,Dégradations de la propriété,2021,733
+21012,Molenbeek-Saint-Jean,degradations,Dégradations de la propriété,2022,762
+21012,Molenbeek-Saint-Jean,degradations,Dégradations de la propriété,2023,810
+21012,Molenbeek-Saint-Jean,degradations,Dégradations de la propriété,2024,631
+21012,Molenbeek-Saint-Jean,degradations,Dégradations de la propriété,2025,717
+21013,Saint-Gilles,degradations,Dégradations de la propriété,2021,446
+21013,Saint-Gilles,degradations,Dégradations de la propriété,2022,490
+21013,Saint-Gilles,degradations,Dégradations de la propriété,2023,483
+21013,Saint-Gilles,degradations,Dégradations de la propriété,2024,437
+21013,Saint-Gilles,degradations,Dégradations de la propriété,2025,371
+21014,Saint-Josse-ten-Noode,degradations,Dégradations de la propriété,2021,218
+21014,Saint-Josse-ten-Noode,degradations,Dégradations de la propriété,2022,255
+21014,Saint-Josse-ten-Noode,degradations,Dégradations de la propriété,2023,279
+21014,Saint-Josse-ten-Noode,degradations,Dégradations de la propriété,2024,236
+21014,Saint-Josse-ten-Noode,degradations,Dégradations de la propriété,2025,209
+21015,Schaerbeek,degradations,Dégradations de la propriété,2021,790
+21015,Schaerbeek,degradations,Dégradations de la propriété,2022,821
+21015,Schaerbeek,degradations,Dégradations de la propriété,2023,779
+21015,Schaerbeek,degradations,Dégradations de la propriété,2024,714
+21015,Schaerbeek,degradations,Dégradations de la propriété,2025,606
+21016,Uccle,degradations,Dégradations de la propriété,2021,484
+21016,Uccle,degradations,Dégradations de la propriété,2022,555
+21016,Uccle,degradations,Dégradations de la propriété,2023,584
+21016,Uccle,degradations,Dégradations de la propriété,2024,574
+21016,Uccle,degradations,Dégradations de la propriété,2025,393
+21017,Watermael-Boitsfort,degradations,Dégradations de la propriété,2021,169
+21017,Watermael-Boitsfort,degradations,Dégradations de la propriété,2022,181
+21017,Watermael-Boitsfort,degradations,Dégradations de la propriété,2023,168
+21017,Watermael-Boitsfort,degradations,Dégradations de la propriété,2024,170
+21017,Watermael-Boitsfort,degradations,Dégradations de la propriété,2025,295
+21018,Woluwe-Saint-Lambert,degradations,Dégradations de la propriété,2021,292
+21018,Woluwe-Saint-Lambert,degradations,Dégradations de la propriété,2022,297
+21018,Woluwe-Saint-Lambert,degradations,Dégradations de la propriété,2023,260
+21018,Woluwe-Saint-Lambert,degradations,Dégradations de la propriété,2024,270
+21018,Woluwe-Saint-Lambert,degradations,Dégradations de la propriété,2025,235
+21019,Woluwe-Saint-Pierre,degradations,Dégradations de la propriété,2021,212
+21019,Woluwe-Saint-Pierre,degradations,Dégradations de la propriété,2022,173
+21019,Woluwe-Saint-Pierre,degradations,Dégradations de la propriété,2023,156
+21019,Woluwe-Saint-Pierre,degradations,Dégradations de la propriété,2024,146
+21019,Woluwe-Saint-Pierre,degradations,Dégradations de la propriété,2025,156
+21001,Anderlecht,criminalite_informatique,Criminalité informatique,2021,609
+21001,Anderlecht,criminalite_informatique,Criminalité informatique,2022,899
+21001,Anderlecht,criminalite_informatique,Criminalité informatique,2023,829
+21001,Anderlecht,criminalite_informatique,Criminalité informatique,2024,845
+21001,Anderlecht,criminalite_informatique,Criminalité informatique,2025,866
+21002,Auderghem,criminalite_informatique,Criminalité informatique,2021,120
+21002,Auderghem,criminalite_informatique,Criminalité informatique,2022,219
+21002,Auderghem,criminalite_informatique,Criminalité informatique,2023,185
+21002,Auderghem,criminalite_informatique,Criminalité informatique,2024,216
+21002,Auderghem,criminalite_informatique,Criminalité informatique,2025,208
+21003,Berchem-Sainte-Agathe,criminalite_informatique,Criminalité informatique,2021,67
+21003,Berchem-Sainte-Agathe,criminalite_informatique,Criminalité informatique,2022,102
+21003,Berchem-Sainte-Agathe,criminalite_informatique,Criminalité informatique,2023,119
+21003,Berchem-Sainte-Agathe,criminalite_informatique,Criminalité informatique,2024,157
+21003,Berchem-Sainte-Agathe,criminalite_informatique,Criminalité informatique,2025,144
+21004,Bruxelles,criminalite_informatique,Criminalité informatique,2021,1676
+21004,Bruxelles,criminalite_informatique,Criminalité informatique,2022,2420
+21004,Bruxelles,criminalite_informatique,Criminalité informatique,2023,2820
+21004,Bruxelles,criminalite_informatique,Criminalité informatique,2024,2768
+21004,Bruxelles,criminalite_informatique,Criminalité informatique,2025,2358
+21005,Etterbeek,criminalite_informatique,Criminalité informatique,2021,266
+21005,Etterbeek,criminalite_informatique,Criminalité informatique,2022,362
+21005,Etterbeek,criminalite_informatique,Criminalité informatique,2023,297
+21005,Etterbeek,criminalite_informatique,Criminalité informatique,2024,299
+21005,Etterbeek,criminalite_informatique,Criminalité informatique,2025,316
+21006,Evere,criminalite_informatique,Criminalité informatique,2021,111
+21006,Evere,criminalite_informatique,Criminalité informatique,2022,161
+21006,Evere,criminalite_informatique,Criminalité informatique,2023,207
+21006,Evere,criminalite_informatique,Criminalité informatique,2024,184
+21006,Evere,criminalite_informatique,Criminalité informatique,2025,186
+21007,Forest,criminalite_informatique,Criminalité informatique,2021,175
+21007,Forest,criminalite_informatique,Criminalité informatique,2022,203
+21007,Forest,criminalite_informatique,Criminalité informatique,2023,263
+21007,Forest,criminalite_informatique,Criminalité informatique,2024,283
+21007,Forest,criminalite_informatique,Criminalité informatique,2025,303
+21008,Ganshoren,criminalite_informatique,Criminalité informatique,2021,58
+21008,Ganshoren,criminalite_informatique,Criminalité informatique,2022,89
+21008,Ganshoren,criminalite_informatique,Criminalité informatique,2023,86
+21008,Ganshoren,criminalite_informatique,Criminalité informatique,2024,109
+21008,Ganshoren,criminalite_informatique,Criminalité informatique,2025,124
+21009,Ixelles,criminalite_informatique,Criminalité informatique,2021,631
+21009,Ixelles,criminalite_informatique,Criminalité informatique,2022,854
+21009,Ixelles,criminalite_informatique,Criminalité informatique,2023,944
+21009,Ixelles,criminalite_informatique,Criminalité informatique,2024,919
+21009,Ixelles,criminalite_informatique,Criminalité informatique,2025,938
+21010,Jette,criminalite_informatique,Criminalité informatique,2021,183
+21010,Jette,criminalite_informatique,Criminalité informatique,2022,221
+21010,Jette,criminalite_informatique,Criminalité informatique,2023,250
+21010,Jette,criminalite_informatique,Criminalité informatique,2024,311
+21010,Jette,criminalite_informatique,Criminalité informatique,2025,325
+21011,Koekelberg,criminalite_informatique,Criminalité informatique,2021,67
+21011,Koekelberg,criminalite_informatique,Criminalité informatique,2022,110
+21011,Koekelberg,criminalite_informatique,Criminalité informatique,2023,91
+21011,Koekelberg,criminalite_informatique,Criminalité informatique,2024,120
+21011,Koekelberg,criminalite_informatique,Criminalité informatique,2025,114
+21012,Molenbeek-Saint-Jean,criminalite_informatique,Criminalité informatique,2021,367
+21012,Molenbeek-Saint-Jean,criminalite_informatique,Criminalité informatique,2022,559
+21012,Molenbeek-Saint-Jean,criminalite_informatique,Criminalité informatique,2023,511
+21012,Molenbeek-Saint-Jean,criminalite_informatique,Criminalité informatique,2024,602
+21012,Molenbeek-Saint-Jean,criminalite_informatique,Criminalité informatique,2025,718
+21013,Saint-Gilles,criminalite_informatique,Criminalité informatique,2021,462
+21013,Saint-Gilles,criminalite_informatique,Criminalité informatique,2022,683
+21013,Saint-Gilles,criminalite_informatique,Criminalité informatique,2023,838
+21013,Saint-Gilles,criminalite_informatique,Criminalité informatique,2024,682
+21013,Saint-Gilles,criminalite_informatique,Criminalité informatique,2025,542
+21014,Saint-Josse-ten-Noode,criminalite_informatique,Criminalité informatique,2021,135
+21014,Saint-Josse-ten-Noode,criminalite_informatique,Criminalité informatique,2022,239
+21014,Saint-Josse-ten-Noode,criminalite_informatique,Criminalité informatique,2023,218
+21014,Saint-Josse-ten-Noode,criminalite_informatique,Criminalité informatique,2024,184
+21014,Saint-Josse-ten-Noode,criminalite_informatique,Criminalité informatique,2025,150
+21015,Schaerbeek,criminalite_informatique,Criminalité informatique,2021,513
+21015,Schaerbeek,criminalite_informatique,Criminalité informatique,2022,742
+21015,Schaerbeek,criminalite_informatique,Criminalité informatique,2023,760
+21015,Schaerbeek,criminalite_informatique,Criminalité informatique,2024,692
+21015,Schaerbeek,criminalite_informatique,Criminalité informatique,2025,673
+21016,Uccle,criminalite_informatique,Criminalité informatique,2021,249
+21016,Uccle,criminalite_informatique,Criminalité informatique,2022,397
+21016,Uccle,criminalite_informatique,Criminalité informatique,2023,459
+21016,Uccle,criminalite_informatique,Criminalité informatique,2024,522
+21016,Uccle,criminalite_informatique,Criminalité informatique,2025,538
+21017,Watermael-Boitsfort,criminalite_informatique,Criminalité informatique,2021,88
+21017,Watermael-Boitsfort,criminalite_informatique,Criminalité informatique,2022,101
+21017,Watermael-Boitsfort,criminalite_informatique,Criminalité informatique,2023,117
+21017,Watermael-Boitsfort,criminalite_informatique,Criminalité informatique,2024,135
+21017,Watermael-Boitsfort,criminalite_informatique,Criminalité informatique,2025,158
+21018,Woluwe-Saint-Lambert,criminalite_informatique,Criminalité informatique,2021,113
+21018,Woluwe-Saint-Lambert,criminalite_informatique,Criminalité informatique,2022,200
+21018,Woluwe-Saint-Lambert,criminalite_informatique,Criminalité informatique,2023,218
+21018,Woluwe-Saint-Lambert,criminalite_informatique,Criminalité informatique,2024,259
+21018,Woluwe-Saint-Lambert,criminalite_informatique,Criminalité informatique,2025,219
+21019,Woluwe-Saint-Pierre,criminalite_informatique,Criminalité informatique,2021,103
+21019,Woluwe-Saint-Pierre,criminalite_informatique,Criminalité informatique,2022,129
+21019,Woluwe-Saint-Pierre,criminalite_informatique,Criminalité informatique,2023,139
+21019,Woluwe-Saint-Pierre,criminalite_informatique,Criminalité informatique,2024,164
+21019,Woluwe-Saint-Pierre,criminalite_informatique,Criminalité informatique,2025,129

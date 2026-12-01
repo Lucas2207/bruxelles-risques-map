@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bruxelles – carte des risques</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <aside id="panel">
+    <h1>Bruxelles – carte des risques</h1>
+    <p class="subtitle">Région de Bruxelles-Capitale, 19 communes</p>
+
+    <h2>Limites</h2>
+    <label><input type="checkbox" id="show-communes" checked> Communes</label>
+    <label><input type="checkbox" id="show-names" checked> Noms des communes</label>
+    <label><input type="checkbox" id="show-dutch"> Noms en néerlandais</label>
+    <label><input type="checkbox" id="show-police"> Zones de police (6)</label>
+
+    <h2>Population</h2>
+    <label><input type="checkbox" id="show-pop" disabled> Population et densité</label>
+    <div id="pop-options" hidden>
+      <select id="pop-level" aria-label="Niveau géographique">
+        <option value="communes">Par commune (2021–2026)</option>
+        <option value="quartiers">Par quartier (145, 2025)</option>
+      </select>
+      <select id="pop-metric" aria-label="Mesure de population">
+        <option value="density">Densité (hab./km²)</option>
+        <option value="count">Nombre d'habitants</option>
+      </select>
+      <select id="pop-year" aria-label="Année de population"></select>
+      <p class="note" id="pop-note" hidden>Quartiers du Monitoring des Quartiers. En gris : densité non affichée par la source (quasi inhabité).</p>
+    </div>
+
+    <h2>Criminalité</h2>
+    <label><input type="checkbox" id="show-crime" disabled> Criminalité par commune (2021–2025)</label>
+    <div id="crime-options" hidden>
+      <select id="crime-indicator" aria-label="Indicateur"></select>
+      <select id="crime-year" aria-label="Année"></select>
+      <select id="crime-metric" aria-label="Mesure">
+        <option value="rate">Faits pour 1 000 habitants</option>
+        <option value="count">Nombre de faits</option>
+        <option value="km2">Faits par km²</option>
+      </select>
+      <p class="note">Faits enregistrés par la police (tentatives comprises), selon le lieu. Les catégories se recoupent : ne pas les additionner (les homicides sont inclus dans les infractions contre l'intégrité physique). Homicides : très petits nombres, un écart d'une année à l'autre n'indique pas une tendance. Taux calculé sur les habitants inscrits au 1er janvier : navetteurs et visiteurs ne sont pas comptés.</p>
+    </div>
+
+    <div id="layer-controls"></div>
+
+    <h2>Communes</h2>
+    <input id="search" type="search" placeholder="Chercher une commune…" aria-label="Chercher une commune">
+    <ul id="communes-list"></ul>
+    <button type="button" id="reset">Voir toute la région</button>
+
+    <h2>Sources</h2>
+    <ul class="sources">
+      <li>Criminalité : <a href="https://www.police.be/statistiques/fr" target="_blank" rel="noopener">Police fédérale – DIP/ICT</a> (clôture des données : 24/04/2026)</li>
+      <li>Population par commune : <a href="https://ibsa.brussels" target="_blank" rel="noopener">IBSA</a> &amp; Statbel (Registre national)</li>
+      <li>Population par quartier : <a href="https://monitoringdesquartiers.brussels" target="_blank" rel="noopener">Monitoring des Quartiers</a> (IBSA), Statbel</li>
+      <li>Limites : <a href="https://be.brussels/en/about-region/urbis-data" target="_blank" rel="noopener">UrbIS</a> (Région de Bruxelles-Capitale ; communes et zones de police : SPF Finances)</li>
+      <li>Fonds de carte : voir en bas à droite</li>
+    </ul>
+    <p class="note">Projet personnel, non officiel. Les données ont été reprises et mises en forme par l'auteur du site ; en cas de doute, se référer aux sources. Ces chiffres décrivent des faits enregistrés, pas le risque encouru par une personne donnée.</p>
+  </aside>
+
+  <main id="map"></main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="app.js"></script>
+  <script src="population.js"></script>
+  <script src="criminalite.js"></script>
+</body>
+</html>
