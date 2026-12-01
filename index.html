@@ -5,70 +5,83 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Bruxelles – carte des risques</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <aside id="panel">
-    <h1>Bruxelles – carte des risques</h1>
-    <p class="subtitle">Région de Bruxelles-Capitale, 19 communes</p>
+    <div class="lang-switch" role="group" aria-label="Langue / Taal / Language">
+      <button type="button" data-lang="fr" lang="fr">Français</button>
+      <button type="button" data-lang="nl" lang="nl">Nederlands</button>
+      <button type="button" data-lang="en" lang="en">English</button>
+    </div>
+    <h1 data-i18n="title"></h1>
+    <p class="subtitle" data-i18n="subtitle"></p>
+    <button type="button" id="compare-open" class="action" data-i18n="compareTerritories"></button>
 
-    <h2>Limites</h2>
-    <label><input type="checkbox" id="show-communes" checked> Communes</label>
-    <label><input type="checkbox" id="show-names" checked> Noms des communes</label>
-    <label><input type="checkbox" id="show-dutch"> Noms en néerlandais</label>
-    <label><input type="checkbox" id="show-police"> Zones de police (6)</label>
+    <h2 data-i18n="limits"></h2>
+    <label><input type="checkbox" id="show-communes" checked> <span data-i18n="communes"></span></label>
+    <label><input type="checkbox" id="show-names" checked> <span data-i18n="names"></span></label>
+    <label><input type="checkbox" id="show-police"> <span data-i18n="police"></span></label>
 
-    <h2>Population</h2>
-    <label><input type="checkbox" id="show-pop" disabled> Population et densité</label>
+    <h2 data-i18n="population"></h2>
+    <label><input type="checkbox" id="show-pop" disabled> <span data-i18n="popDensity"></span></label>
     <div id="pop-options" hidden>
-      <select id="pop-level" aria-label="Niveau géographique">
-        <option value="communes">Par commune (2021–2026)</option>
-        <option value="quartiers">Par quartier (145, 2025)</option>
+      <select id="pop-level">
+        <option value="communes" data-i18n="byCommune"></option>
+        <option value="quartiers" data-i18n="byQuarter"></option>
       </select>
-      <select id="pop-metric" aria-label="Mesure de population">
-        <option value="density">Densité (hab./km²)</option>
-        <option value="count">Nombre d'habitants</option>
+      <select id="pop-metric">
+        <option value="density" data-i18n="density"></option>
+        <option value="count" data-i18n="residents"></option>
       </select>
-      <select id="pop-year" aria-label="Année de population"></select>
-      <p class="note" id="pop-note" hidden>Quartiers du Monitoring des Quartiers. En gris : densité non affichée par la source (quasi inhabité).</p>
+      <select id="pop-year"></select>
+      <p class="note" id="pop-note" data-i18n="quarterNote" hidden></p>
     </div>
 
-    <h2>Criminalité</h2>
-    <label><input type="checkbox" id="show-crime" disabled> Criminalité par commune (2021–2025)</label>
+    <h2 data-i18n="crime"></h2>
+    <label><input type="checkbox" id="show-crime" disabled> <span data-i18n="crimeByCommune"></span></label>
     <div id="crime-options" hidden>
-      <select id="crime-indicator" aria-label="Indicateur"></select>
-      <select id="crime-year" aria-label="Année"></select>
-      <select id="crime-metric" aria-label="Mesure">
-        <option value="rate">Faits pour 1 000 habitants</option>
-        <option value="count">Nombre de faits</option>
-        <option value="km2">Faits par km²</option>
+      <select id="crime-indicator"></select>
+      <select id="crime-year"></select>
+      <select id="crime-metric">
+        <option value="rate" data-i18n="rate"></option>
+        <option value="count" data-i18n="count"></option>
+        <option value="km2" data-i18n="km2"></option>
       </select>
-      <p class="note">Faits enregistrés par la police (tentatives comprises), selon le lieu. Les catégories se recoupent : ne pas les additionner (les homicides sont inclus dans les infractions contre l'intégrité physique). Homicides : très petits nombres, un écart d'une année à l'autre n'indique pas une tendance. Taux calculé sur les habitants inscrits au 1er janvier : navetteurs et visiteurs ne sont pas comptés.</p>
+      <p class="note" data-i18n="crimeNote"></p>
     </div>
 
     <div id="layer-controls"></div>
 
-    <h2>Communes</h2>
-    <input id="search" type="search" placeholder="Chercher une commune…" aria-label="Chercher une commune">
+    <h2 data-i18n="communes"></h2>
+    <input id="search" type="search" data-i18n-placeholder="search">
     <ul id="communes-list"></ul>
-    <button type="button" id="reset">Voir toute la région</button>
+    <button type="button" id="reset" data-i18n="reset"></button>
 
-    <h2>Sources</h2>
+    <h2 data-i18n="sources"></h2>
     <ul class="sources">
-      <li>Criminalité : <a href="https://www.police.be/statistiques/fr" target="_blank" rel="noopener">Police fédérale – DIP/ICT</a> (clôture des données : 24/04/2026)</li>
-      <li>Population par commune : <a href="https://ibsa.brussels" target="_blank" rel="noopener">IBSA</a> &amp; Statbel (Registre national)</li>
-      <li>Population par quartier : <a href="https://monitoringdesquartiers.brussels" target="_blank" rel="noopener">Monitoring des Quartiers</a> (IBSA), Statbel</li>
-      <li>Limites : <a href="https://be.brussels/en/about-region/urbis-data" target="_blank" rel="noopener">UrbIS</a> (Région de Bruxelles-Capitale ; communes et zones de police : SPF Finances)</li>
-      <li>Fonds de carte : voir en bas à droite</li>
+      <li><a href="https://www.police.be/statistiques/fr" target="_blank" rel="noopener" data-i18n="srcCrime"></a></li>
+      <li><a href="https://ibsa.brussels" target="_blank" rel="noopener" data-i18n="srcPop"></a></li>
+      <li><a href="https://monitoringdesquartiers.brussels" target="_blank" rel="noopener" data-i18n="srcQuarters"></a></li>
+      <li><a href="https://be.brussels/en/about-region/urbis-data" target="_blank" rel="noopener" data-i18n="srcLimits"></a></li>
+      <li data-i18n="srcBase"></li>
     </ul>
-    <p class="note">Projet personnel, non officiel. Les données ont été reprises et mises en forme par l'auteur du site ; en cas de doute, se référer aux sources. Ces chiffres décrivent des faits enregistrés, pas le risque encouru par une personne donnée.</p>
+    <p class="note" data-i18n="disclaimer"></p>
   </aside>
 
   <main id="map"></main>
+  <section id="compare" class="compare-panel" hidden></section>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js"></script>
+  <script src="i18n.js"></script>
   <script src="app.js"></script>
+  <script src="basemap.js"></script>
+  <script src="labels.js"></script>
   <script src="population.js"></script>
   <script src="criminalite.js"></script>
+  <script src="compare.js"></script>
 </body>
 </html>

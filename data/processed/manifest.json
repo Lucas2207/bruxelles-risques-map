@@ -3,7 +3,7 @@
     {
       "id": "inondation_tr100",
       "label": "Zones inondables (TR100)",
-      "group": "Risques naturels et géologiques",
+      "group": "naturalRisks",
       "file": "inondation_tr100.geojson",
       "source": "Bruxelles Environnement",
       "updated": "à renseigner",
@@ -18,7 +18,7 @@
     {
       "id": "seveso",
       "label": "Sites Seveso",
-      "group": "Risques industriels",
+      "group": "industrialRisks",
       "file": "seveso.geojson",
       "source": "Bruxelles Environnement (Geobru)",
       "updated": "à renseigner",

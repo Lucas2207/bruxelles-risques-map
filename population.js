@@ -13,7 +13,6 @@ const getPopulation = (ins, year) => population.communes[ins][population.annees.
   const levelSelect = document.getElementById('pop-level');
   const NO_DATA = '#d1d5db';
   let quarters; // couche des quartiers, créée à la première demande
-  let quartersData;
   // Les quartiers passent au-dessus des communes, dont le contour est redessiné par-dessus
   map.createPane('quarters').style.zIndex = 395;
   const outlinePane = map.createPane('outlines');
@@ -23,7 +22,7 @@ const getPopulation = (ins, year) => population.communes[ins][population.annees.
   const legend = L.control({ position: 'bottomleft' });
   legend.onAdd = () => L.DomUtil.create('div', 'legend');
 
-  const format = (v) => Math.round(v).toLocaleString('fr-BE');
+  const format = (v) => number(Math.round(v));
   const density = (p, year) => getPopulation(p.NISCODE, year) / (p.AREA / 1e6);
   const value = (p, year) => (metricSelect.value === 'density' ? density(p, year) : getPopulation(p.NISCODE, year));
 
@@ -35,9 +34,9 @@ const getPopulation = (ins, year) => population.communes[ins][population.annees.
   function popup(p) {
     const rows = population.annees.map((year) => `<tr><td>${year}</td><td>${format(getPopulation(p.NISCODE, year))}</td>`
       + `<td>${format(density(p, year))}</td></tr>`).join('');
-    return `<b>${p.NAMEFRE}</b><br>Superficie : ${(p.AREA / 1e6).toLocaleString('fr-BE', { maximumFractionDigits: 2 })} km²`
-      + `<table class="series"><tr><th>1er janvier</th><th>Habitants</th><th>hab./km²</th></tr>${rows}</table>`
-      + '<small>Source : IBSA &amp; Statbel (Registre national)</small>';
+    return `<b>${communeName(p)}</b><br>${t('area')} : ${number(p.AREA / 1e6, 2)} km²`
+      + `<table class="series"><tr><th>${t('jan1')}</th><th>${t('inhabitants')}</th><th>${t('densityUnit')}</th></tr>${rows}</table>`
+      + `<small>${t('srcPop')}</small>`;
   }
 
   const colorFor = (v, limits) => COLORS[limits.filter((limit) => v > limit).length];
@@ -47,7 +46,7 @@ const getPopulation = (ins, year) => population.communes[ins][population.annees.
     legend.addTo(map);
     legend.getContainer().innerHTML = `<b>${title}</b><br>`
       + COLORS.map((color, i) => `<i style="background:${color}"></i>`
-        + (i === COLORS.length - 1 ? `plus de ${format(bounds[i])}` : `${format(bounds[i])} – ${format(bounds[i + 1])}`)).join('<br>');
+        + (i === COLORS.length - 1 ? `${t('moreThan')} ${format(bounds[i])}` : `${format(bounds[i])} – ${format(bounds[i + 1])}`)).join('<br>');
   }
 
   function removeQuarters() {
@@ -56,7 +55,7 @@ const getPopulation = (ins, year) => population.communes[ins][population.annees.
   }
 
   async function renderQuarters() {
-    quartersData = quartersData || await getJson('quartiers.geojson');
+    await quartersReady;
     // L'utilisateur a pu changer d'avis pendant le chargement
     if (!toggleBox.checked || levelSelect.value !== 'quartiers') return;
     removeQuarters();
@@ -72,17 +71,16 @@ const getPopulation = (ins, year) => population.communes[ins][population.annees.
       }),
       onEachFeature: (f, layer) => {
         const p = f.properties;
-        layer.bindPopup(`<b>${p.nom}</b><br>${p.nom_nl}<br>Habitants (2025) : ${format(p.population)}<br>`
-          + `Densité : ${p.densite === null ? 'non affichée par la source' : `${format(p.densite)} hab./km²`}<br>`
-          + `Superficie : ${p.superficie.toLocaleString('fr-BE', { maximumFractionDigits: 2 })} km²<br>`
-          + '<small>Source : Monitoring des Quartiers (IBSA), Statbel</small>');
+        layer.bindPopup(() => `<b>${quarterName(p)}</b><br>${t('inhabitants')} (2025) : ${format(p.population)}<br>`
+          + `${t('density')} : ${p.densite === null ? t('notShown') : format(p.densite)}<br>`
+          + `${t('area')} : ${number(p.superficie, 2)} km²<br><small>${t('srcQuarters')}</small>${compareButton(`q:${p.code}`)}`);
       },
     }).addTo(map);
     outlines = outlines || L.geoJSON(communesLayer.toGeoJSON(), {
       pane: 'outlines', interactive: false, style: { color: '#111827', weight: 1.8, fill: false },
     });
     outlines.addTo(map);
-    showLegend(`${field === 'densite' ? 'Densité (hab./km²)' : 'Population'} par quartier, 2025`, limits);
+    showLegend(`${field === 'densite' ? t('density') : t('population')} ${t('perQuarter')}, 2025`, limits);
   }
 
   function render() {
@@ -109,7 +107,7 @@ const getPopulation = (ins, year) => population.communes[ins][population.annees.
         fillColor: colorFor(value(feature.properties, year), limits),
       });
       popupFor = popup;
-      showLegend(`${metricSelect.value === 'density' ? 'Densité (hab./km²)' : 'Population'}, ${year}`, limits);
+      showLegend(`${metricSelect.value === 'density' ? t('density') : t('population')}, ${year}`, limits);
       if (!checkbox('show-communes').checked) checkbox('show-communes').click();
     } else {
       styleFor = () => COMMUNE_STYLE;
@@ -124,4 +122,5 @@ const getPopulation = (ins, year) => population.communes[ins][population.annees.
   }).catch(console.error);
 
   [toggleBox, levelSelect, metricSelect, yearSelect].forEach((el) => el.addEventListener('change', render));
+  onLanguage(() => { if (toggleBox.checked) render(); });
 })();
