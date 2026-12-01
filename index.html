@@ -9,79 +9,131 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <aside id="panel">
-    <div class="lang-switch" role="group" aria-label="Langue / Taal / Language">
-      <button type="button" data-lang="fr" lang="fr">Français</button>
-      <button type="button" data-lang="nl" lang="nl">Nederlands</button>
-      <button type="button" data-lang="en" lang="en">English</button>
+  <main id="map"></main>
+
+  <aside id="layers" class="card layer-box">
+    <header class="box-head">
+      <div>
+        <h1 data-i18n="title"></h1>
+        <p class="subtitle" data-i18n="subtitle"></p>
+      </div>
+      <button type="button" id="layers-fold" class="fold" aria-expanded="true" aria-controls="layers-body">▾</button>
+    </header>
+    <div id="layers-body">
+      <div class="toolbar">
+        <div class="lang-switch" role="group" aria-label="Langue / Taal / Language">
+          <button type="button" data-lang="fr" lang="fr">FR</button>
+          <button type="button" data-lang="nl" lang="nl">NL</button>
+          <button type="button" data-lang="en" lang="en">EN</button>
+        </div>
+        <button id="theme-toggle" class="theme-switch" type="button" role="switch" aria-checked="false" aria-label="Dark mode">
+          <span class="track-icon sun" aria-hidden="true">☀︎</span>
+          <span class="track-icon moon" aria-hidden="true">☾</span>
+          <span class="thumb" aria-hidden="true">☀︎</span>
+        </button>
+      </div>
+      <button type="button" id="compare-open" class="action" data-i18n="compareTerritories"></button>
+
+      <details open>
+        <summary data-i18n="limits"></summary>
+        <label><input type="checkbox" id="show-communes" checked> <span data-i18n="communes"></span></label>
+        <label><input type="checkbox" id="show-names" checked> <span data-i18n="names"></span></label>
+        <label><input type="checkbox" id="show-police"> <span data-i18n="police"></span></label>
+      </details>
+
+      <details open>
+        <summary data-i18n="population"></summary>
+        <label><input type="checkbox" id="show-pop" disabled> <span data-i18n="popDensity"></span></label>
+        <div id="pop-options" hidden>
+          <select id="pop-level">
+            <option value="communes" data-i18n="byCommune"></option>
+            <option value="quartiers" data-i18n="byQuarter"></option>
+          </select>
+          <select id="pop-metric">
+            <option value="density" data-i18n="density"></option>
+            <option value="count" data-i18n="residents"></option>
+          </select>
+          <select id="pop-year"></select>
+          <p class="note" id="pop-note" data-i18n="quarterNote" hidden></p>
+        </div>
+      </details>
+
+      <details open>
+        <summary data-i18n="crime"></summary>
+        <label><input type="checkbox" id="show-crime" disabled> <span data-i18n="crimeByCommune"></span></label>
+        <div id="crime-options" hidden>
+          <select id="crime-indicator"></select>
+          <select id="crime-year"></select>
+          <select id="crime-metric">
+            <option value="rate" data-i18n="rate"></option>
+            <option value="count" data-i18n="count"></option>
+            <option value="km2" data-i18n="km2"></option>
+          </select>
+          <p class="note" data-i18n="crimeNote"></p>
+        </div>
+      </details>
+
+      <details open>
+        <summary data-i18n="transport"></summary>
+        <label><input type="checkbox" id="show-hubs" checked> <span data-i18n="hubs"></span></label>
+        <label><input type="checkbox" id="net-metro"> <span data-i18n="net_metro"></span></label>
+        <label><input type="checkbox" id="net-tram"> <span data-i18n="net_tram"></span></label>
+        <label><input type="checkbox" id="net-bus"> <span data-i18n="net_bus"></span></label>
+        <label><input type="checkbox" id="net-delijn"> <span data-i18n="net_delijn"></span></label>
+        <label><input type="checkbox" id="net-tec"> <span data-i18n="net_tec"></span></label>
+        <label><input type="checkbox" id="show-stops" checked> <span data-i18n="stops"></span></label>
+        <select id="line-select" data-i18n-aria="oneLine"></select>
+        <p class="note" data-i18n="stopsNote"></p>
+        <p class="note" id="transport-note"></p>
+      </details>
+
+      <div id="layer-controls"></div>
+
+      <details>
+        <summary data-i18n="baseMap"></summary>
+        <div id="base-controls"></div>
+      </details>
+
+      <details>
+        <summary data-i18n="communes"></summary>
+        <input id="search" type="search" data-i18n-placeholder="search">
+        <ul id="communes-list"></ul>
+      </details>
+
+      <details>
+        <summary data-i18n="sources"></summary>
+        <ul class="sources">
+          <li><a href="https://www.police.be/statistiques/fr" target="_blank" rel="noopener" data-i18n="srcCrime"></a></li>
+          <li><a href="https://ibsa.brussels" target="_blank" rel="noopener" data-i18n="srcPop"></a></li>
+          <li><a href="https://monitoringdesquartiers.brussels" target="_blank" rel="noopener" data-i18n="srcQuarters"></a></li>
+          <li><a href="https://be.brussels/en/about-region/urbis-data" target="_blank" rel="noopener" data-i18n="srcLimits"></a></li>
+          <li data-i18n="srcPhones"></li>
+          <li><a href="https://data.mobility.brussels" target="_blank" rel="noopener" data-i18n="srcTransport"></a></li>
+          <li><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" data-i18n="srcAirports"></a></li>
+          <li data-i18n="srcBase"></li>
+        </ul>
+        <p class="note" data-i18n="disclaimer"></p>
+      </details>
+
+      <button type="button" id="reset" data-i18n="reset"></button>
     </div>
-    <h1 data-i18n="title"></h1>
-    <p class="subtitle" data-i18n="subtitle"></p>
-    <button type="button" id="compare-open" class="action" data-i18n="compareTerritories"></button>
-
-    <h2 data-i18n="limits"></h2>
-    <label><input type="checkbox" id="show-communes" checked> <span data-i18n="communes"></span></label>
-    <label><input type="checkbox" id="show-names" checked> <span data-i18n="names"></span></label>
-    <label><input type="checkbox" id="show-police"> <span data-i18n="police"></span></label>
-
-    <h2 data-i18n="population"></h2>
-    <label><input type="checkbox" id="show-pop" disabled> <span data-i18n="popDensity"></span></label>
-    <div id="pop-options" hidden>
-      <select id="pop-level">
-        <option value="communes" data-i18n="byCommune"></option>
-        <option value="quartiers" data-i18n="byQuarter"></option>
-      </select>
-      <select id="pop-metric">
-        <option value="density" data-i18n="density"></option>
-        <option value="count" data-i18n="residents"></option>
-      </select>
-      <select id="pop-year"></select>
-      <p class="note" id="pop-note" data-i18n="quarterNote" hidden></p>
-    </div>
-
-    <h2 data-i18n="crime"></h2>
-    <label><input type="checkbox" id="show-crime" disabled> <span data-i18n="crimeByCommune"></span></label>
-    <div id="crime-options" hidden>
-      <select id="crime-indicator"></select>
-      <select id="crime-year"></select>
-      <select id="crime-metric">
-        <option value="rate" data-i18n="rate"></option>
-        <option value="count" data-i18n="count"></option>
-        <option value="km2" data-i18n="km2"></option>
-      </select>
-      <p class="note" data-i18n="crimeNote"></p>
-    </div>
-
-    <div id="layer-controls"></div>
-
-    <h2 data-i18n="communes"></h2>
-    <input id="search" type="search" data-i18n-placeholder="search">
-    <ul id="communes-list"></ul>
-    <button type="button" id="reset" data-i18n="reset"></button>
-
-    <h2 data-i18n="sources"></h2>
-    <ul class="sources">
-      <li><a href="https://www.police.be/statistiques/fr" target="_blank" rel="noopener" data-i18n="srcCrime"></a></li>
-      <li><a href="https://ibsa.brussels" target="_blank" rel="noopener" data-i18n="srcPop"></a></li>
-      <li><a href="https://monitoringdesquartiers.brussels" target="_blank" rel="noopener" data-i18n="srcQuarters"></a></li>
-      <li><a href="https://be.brussels/en/about-region/urbis-data" target="_blank" rel="noopener" data-i18n="srcLimits"></a></li>
-      <li data-i18n="srcBase"></li>
-    </ul>
-    <p class="note" data-i18n="disclaimer"></p>
   </aside>
 
-  <main id="map"></main>
-  <section id="compare" class="compare-panel" hidden></section>
+  <aside id="commune-card" class="card commune-card" hidden></aside>
+  <section id="compare" class="card compare-panel" hidden></section>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
   <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js"></script>
   <script src="i18n.js"></script>
   <script src="app.js"></script>
+  <script src="ui.js"></script>
   <script src="basemap.js"></script>
   <script src="labels.js"></script>
   <script src="population.js"></script>
   <script src="criminalite.js"></script>
+  <script src="commune.js"></script>
   <script src="compare.js"></script>
+  <script src="transport.js"></script>
 </body>
 </html>

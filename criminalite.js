@@ -1,5 +1,6 @@
 // Couche criminalité : colore les communes selon les statistiques de la Police fédérale
 let crimeData;
+let crimeLayer;
 let crimeReadyResolve;
 const crimeReady = new Promise((resolve) => { crimeReadyResolve = resolve; });
 (() => {
@@ -9,8 +10,6 @@ const crimeReady = new Promise((resolve) => { crimeReadyResolve = resolve; });
   const indicatorSelect = document.getElementById('crime-indicator');
   const yearSelect = document.getElementById('crime-year');
   const metricSelect = document.getElementById('crime-metric');
-  const legend = L.control({ position: 'bottomleft' });
-  legend.onAdd = () => L.DomUtil.create('div', 'legend');
   let data;
 
   const UNITS = { rate: 'unitRate', count: 'unitCount', km2: 'unitKm2' };
@@ -30,21 +29,9 @@ const crimeReady = new Promise((resolve) => { crimeReadyResolve = resolve; });
     return [...new Set(quantiles)].filter((limit) => limit > 0 && limit < all[all.length - 1]);
   }
 
-  function popup(p) {
-    const series = data.communes[p.NISCODE][indicatorSelect.value];
-    const rows = data.annees.map((year, i) => `<tr><td>${year}</td><td>${format(series[i])}</td>`
-      + `<td>${format(rate(p, series[i], year))}</td></tr>`).join('');
-    const change = series[0] ? Math.round((series[series.length - 1] / series[0] - 1) * 100) : null;
-    return `<b>${communeName(p)}</b><br>${label()}`
-      + `<table class="series"><tr><th>${t('year')}</th><th>${t('facts')}</th><th>${t('perThousand')}</th></tr>${rows}</table>`
-      + (change === null ? '' : `${t('change')} : ${change > 0 ? '+' : ''}${change} %<br>`)
-      + `<small>${t('srcCrime')}<br>${t('srcPop')}</small>`;
-  }
-
   function render() {
     const on = toggleBox.checked && data && communesLayer;
     options.hidden = !toggleBox.checked;
-    legend.remove();
     if (on) {
       if (checkbox('show-pop').checked) checkbox('show-pop').click();
       const limits = breaks();
@@ -54,18 +41,14 @@ const crimeReady = new Promise((resolve) => { crimeReadyResolve = resolve; });
         fillOpacity: 0.72,
         fillColor: COLORS[limits.filter((limit) => value(feature.properties, yearIndex) > limit).length],
       });
-      popupFor = popup;
-      legend.addTo(map);
       const bounds = [0, ...limits];
       const classes = COLORS.slice(0, limits.length + 1);
-      legend.getContainer().innerHTML = `<b>${label()}</b><br>`
-        + `${t(UNITS[metricSelect.value])}, ${yearSelect.value}<br>`
-        + classes.map((color, i) => `<i style="background:${color}"></i>`
-          + (i === classes.length - 1 ? `${t('moreThan')} ${format(bounds[i])}` : `${format(bounds[i])} – ${format(bounds[i + 1])}`)).join('<br>');
+      mapLegend.setTheme(`${label()}<br>${t(UNITS[metricSelect.value])}, ${yearSelect.value}`, classes.map((color, i) => [color,
+        i === classes.length - 1 ? `${t('moreThan')} ${format(bounds[i])}` : `${format(bounds[i])} – ${format(bounds[i + 1])}`]));
       if (!checkbox('show-communes').checked) checkbox('show-communes').click();
     } else {
       styleFor = () => COMMUNE_STYLE;
-      popupFor = communePopup;
+      if (!checkbox('show-pop').checked) mapLegend.setTheme();
     }
     refreshCommunes();
   }
@@ -87,6 +70,22 @@ const crimeReady = new Promise((resolve) => { crimeReadyResolve = resolve; });
     [...indicatorSelect.options].forEach((option) => { option.textContent = t(`ind_${option.value}`); });
     if (toggleBox.checked) render();
   });
+
+  // Utilisé par la fiche de commune
+  crimeLayer = {
+    active: () => (toggleBox.checked ? { indicator: indicatorSelect.value, year: Number(yearSelect.value) } : null),
+    show(indicator, year) {
+      indicatorSelect.value = indicator;
+      yearSelect.value = String(year);
+      toggleBox.checked = true;
+      render();
+      toggleBox.dispatchEvent(new Event('change'));
+    },
+    hide() {
+      toggleBox.checked = false;
+      toggleBox.dispatchEvent(new Event('change'));
+    },
+  };
 
   [toggleBox, indicatorSelect, yearSelect, metricSelect].forEach((el) => el.addEventListener('change', render));
 })();

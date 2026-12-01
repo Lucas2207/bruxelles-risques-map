@@ -102,7 +102,7 @@
 
   document.getElementById('compare-open').addEventListener('click', open);
   // Boutons placés dans les fiches de la carte
-  mapElement.addEventListener('click', (e) => {
+  document.addEventListener('click', (e) => {
     const button = e.target.closest('[data-compare-id]');
     if (!button) return;
     add(button.dataset.compareId);

@@ -3,6 +3,7 @@
 let population;
 const populationReady = getJson('population.json').then((json) => { population = json; return json; });
 const getPopulation = (ins, year) => population.communes[ins][population.annees.indexOf(year)];
+let popLayer;
 
 (() => {
   const COLORS = ['#eff3ff', '#bdd7e7', '#6baed6', '#3182bd', '#08519c'];
@@ -19,8 +20,6 @@ const getPopulation = (ins, year) => population.communes[ins][population.annees.
   outlinePane.style.zIndex = 396;
   outlinePane.style.pointerEvents = 'none';
   let outlines;
-  const legend = L.control({ position: 'bottomleft' });
-  legend.onAdd = () => L.DomUtil.create('div', 'legend');
 
   const format = (v) => number(Math.round(v));
   const density = (p, year) => getPopulation(p.NISCODE, year) / (p.AREA / 1e6);
@@ -31,22 +30,12 @@ const getPopulation = (ins, year) => population.communes[ins][population.annees.
     return [0.2, 0.4, 0.6, 0.8].map((q) => all[Math.floor(q * (all.length - 1))]);
   }
 
-  function popup(p) {
-    const rows = population.annees.map((year) => `<tr><td>${year}</td><td>${format(getPopulation(p.NISCODE, year))}</td>`
-      + `<td>${format(density(p, year))}</td></tr>`).join('');
-    return `<b>${communeName(p)}</b><br>${t('area')} : ${number(p.AREA / 1e6, 2)} km²`
-      + `<table class="series"><tr><th>${t('jan1')}</th><th>${t('inhabitants')}</th><th>${t('densityUnit')}</th></tr>${rows}</table>`
-      + `<small>${t('srcPop')}</small>`;
-  }
-
   const colorFor = (v, limits) => COLORS[limits.filter((limit) => v > limit).length];
 
   function showLegend(title, limits) {
     const bounds = [0, ...limits];
-    legend.addTo(map);
-    legend.getContainer().innerHTML = `<b>${title}</b><br>`
-      + COLORS.map((color, i) => `<i style="background:${color}"></i>`
-        + (i === COLORS.length - 1 ? `${t('moreThan')} ${format(bounds[i])}` : `${format(bounds[i])} – ${format(bounds[i + 1])}`)).join('<br>');
+    mapLegend.setTheme(title, COLORS.map((color, i) => [color,
+      i === COLORS.length - 1 ? `${t('moreThan')} ${format(bounds[i])}` : `${format(bounds[i])} – ${format(bounds[i + 1])}`]));
   }
 
   function removeQuarters() {
@@ -59,12 +48,13 @@ const getPopulation = (ins, year) => population.communes[ins][population.annees.
     // L'utilisateur a pu changer d'avis pendant le chargement
     if (!toggleBox.checked || levelSelect.value !== 'quartiers') return;
     removeQuarters();
-    legend.remove();
     const field = metricSelect.value === 'density' ? 'densite' : 'population';
     const all = quartersData.features.map((f) => f.properties[field]).filter((v) => v !== null).sort((a, b) => a - b);
     const limits = [0.2, 0.4, 0.6, 0.8].map((q) => all[Math.floor(q * (all.length - 1))]);
     quarters = L.geoJSON(quartersData, {
       pane: 'quarters',
+      // Commune choisie : seuls ses quartiers sont affichés
+      filter: (f) => !selectedCommune || communeOfQuarter(f.properties) === selectedCommune,
       style: (f) => ({
         color: '#fff', weight: 0.8, fillOpacity: 0.8,
         fillColor: f.properties[field] === null ? NO_DATA : colorFor(f.properties[field], limits),
@@ -73,7 +63,9 @@ const getPopulation = (ins, year) => population.communes[ins][population.annees.
         const p = f.properties;
         layer.bindPopup(() => `<b>${quarterName(p)}</b><br>${t('inhabitants')} (2025) : ${format(p.population)}<br>`
           + `${t('density')} : ${p.densite === null ? t('notShown') : format(p.densite)}<br>`
-          + `${t('area')} : ${number(p.superficie, 2)} km²<br><small>${t('srcQuarters')}</small>${compareButton(`q:${p.code}`)}`);
+          + `${t('area')} : ${number(p.superficie, 2)} km²<br>`
+          + `${policeHtml(communes.find((c) => c.properties.NISCODE === communeOfQuarter(p))?.properties.POLICEZONE)}<br>`
+          + `<small>${t('srcQuarters')}</small><br>${compareButton(`q:${p.code}`)}`);
       },
     }).addTo(map);
     outlines = outlines || L.geoJSON(communesLayer.toGeoJSON(), {
@@ -88,12 +80,10 @@ const getPopulation = (ins, year) => population.communes[ins][population.annees.
     options.hidden = !toggleBox.checked;
     yearSelect.hidden = byQuarter;
     document.getElementById('pop-note').hidden = !byQuarter;
-    legend.remove();
     removeQuarters();
     if (toggleBox.checked && byQuarter && communesLayer) {
       if (checkbox('show-crime').checked) checkbox('show-crime').click();
       styleFor = () => COMMUNE_STYLE;
-      popupFor = communePopup;
       map.closePopup();
       renderQuarters().catch(console.error);
     } else if (toggleBox.checked && population && communesLayer) {
@@ -106,12 +96,11 @@ const getPopulation = (ins, year) => population.communes[ins][population.annees.
         fillOpacity: 0.72,
         fillColor: colorFor(value(feature.properties, year), limits),
       });
-      popupFor = popup;
       showLegend(`${metricSelect.value === 'density' ? t('density') : t('population')}, ${year}`, limits);
       if (!checkbox('show-communes').checked) checkbox('show-communes').click();
     } else {
       styleFor = () => COMMUNE_STYLE;
-      popupFor = communePopup;
+      if (!checkbox('show-crime').checked) mapLegend.setTheme();
     }
     refreshCommunes();
   }
@@ -123,4 +112,15 @@ const getPopulation = (ins, year) => population.communes[ins][population.annees.
 
   [toggleBox, levelSelect, metricSelect, yearSelect].forEach((el) => el.addEventListener('change', render));
   onLanguage(() => { if (toggleBox.checked) render(); });
+  onSelection(() => { if (toggleBox.checked && levelSelect.value === 'quartiers') render(); });
+
+  // Utilisé par la fiche de commune
+  popLayer = {
+    quartersShown: () => toggleBox.checked && levelSelect.value === 'quartiers',
+    showQuarters(on) {
+      levelSelect.value = 'quartiers';
+      toggleBox.checked = on;
+      toggleBox.dispatchEvent(new Event('change'));
+    },
+  };
 })();

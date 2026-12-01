@@ -1,0 +1,12 @@
+{
+  "verifie": "2026-12-01",
+  "urgence": "101",
+  "zones": {
+    "5339": {"nom": {"fr": "Bruxelles-Capitale Ixelles", "nl": "Brussel Hoofdstad Elsene", "en": "Brussels Capital Ixelles"}, "telephone": "02 279 79 79", "source": "https://polbru.be/?lang=fr"},
+    "5340": {"nom": {"fr": "Bruxelles-Ouest", "nl": "Brussel-West", "en": "Brussels West"}, "telephone": "02 412 12 12", "source": "https://www.police.be/5340/fr/contact/commissariats"},
+    "5341": {"nom": {"fr": "Midi", "nl": "Zuid", "en": "South"}, "telephone": "02 559 81 08", "source": "https://www.police.be/5341/fr/contact/commissariats"},
+    "5342": {"nom": {"fr": "Uccle / Watermael-Boitsfort / Auderghem", "nl": "Ukkel / Watermaal-Bosvoorde / Oudergem", "en": "Uccle / Watermael-Boitsfort / Auderghem"}, "telephone": "02 563 96 39", "source": "https://www.police.be/5342/fr/contact/commissariats"},
+    "5343": {"nom": {"fr": "Montgomery", "nl": "Montgomery", "en": "Montgomery"}, "telephone": "02 788 53 43", "source": "https://www.police.be/5343/fr/questions"},
+    "5344": {"nom": {"fr": "Bruxelles-Nord", "nl": "Brussel-Noord", "en": "Brussels North"}, "telephone": "02 249 22 11", "source": "https://www.police.be/5344/fr"}
+  }
+}

@@ -1,0 +1,118 @@
+// Commune sélectionnée : surbrillance et fiche (informations, puis couches à activer pour cette zone).
+(() => {
+  const card = document.getElementById('commune-card');
+  const highlight = L.layerGroup().addTo(map);
+  let year = 2025;
+  let metric = 'rate';
+  const open = { stats: false, crime: true, risks: false };
+
+  const current = () => communes.find((c) => c.properties.NISCODE === selectedCommune);
+  const show = (v) => number(v, v < 1 ? 2 : v < 10 ? 1 : 0);
+
+  function drawHighlight() {
+    highlight.clearLayers();
+    const commune = current();
+    if (!commune) return;
+    const geometry = commune.layer.feature.geometry;
+    L.polygon([WORLD, ...outerRings(geometry)],
+      { pane: 'highlight', stroke: false, fillColor: '#111827', fillOpacity: 0.22, interactive: false }).addTo(highlight);
+    L.geoJSON(commune.layer.feature,
+      { pane: 'highlight', interactive: false, style: { color: '#f59e0b', weight: 4, fill: false } }).addTo(highlight);
+  }
+
+  function crimeSection(p) {
+    if (!crimeData) return '';
+    const index = crimeData.annees.indexOf(year);
+    const valueOf = (key, i) => {
+      const count = crimeData.communes[p.NISCODE][key][i];
+      if (metric === 'count') return count;
+      if (metric === 'km2') return count / (p.AREA / 1e6);
+      return (count / getPopulation(p.NISCODE, crimeData.annees[i])) * 1000;
+    };
+    const active = crimeLayer?.active();
+    const options = (list, value) => list.map(([v, text]) => `<option value="${v}"${String(v) === String(value) ? ' selected' : ''}>${text}</option>`).join('');
+    const rows = Object.keys(crimeData.indicateurs).map((key) => {
+      const on = active?.indicator === key;
+      const series = on
+        ? `<table class="series"><tr>${crimeData.annees.map((y) => `<th>${y}</th>`).join('')}</tr>`
+          + `<tr>${crimeData.annees.map((_, i) => `<td>${show(valueOf(key, i))}</td>`).join('')}</tr></table>`
+        : '';
+      return `<li><button type="button" data-indicator="${key}" aria-pressed="${on}"><span>${t(`ind_${key}`)}</span>`
+        + `<b>${show(valueOf(key, index))}</b></button>${series}</li>`;
+    }).join('');
+    return `<div class="row"><select data-setting="year">${options([...crimeData.annees].reverse().map((y) => [y, y]), year)}</select>`
+      + `<select data-setting="metric">${options([['rate', t('rate')], ['count', t('count')], ['km2', t('km2')]], metric)}</select></div>`
+      + `<p class="note">${t('crimeHelp')}</p><ul class="indicators">${rows}</ul><p class="note">${t('crimeNote')}</p>`;
+  }
+
+  function statsSection(p) {
+    if (!population) return '';
+    const rows = population.annees.map((y) => `<tr><td>${y}</td><td>${number(getPopulation(p.NISCODE, y))}</td>`
+      + `<td>${number(Math.round(getPopulation(p.NISCODE, y) / (p.AREA / 1e6)))}</td></tr>`).join('');
+    return `<table class="series"><tr><th>${t('jan1')}</th><th>${t('inhabitants')}</th><th>${t('densityUnit')}</th></tr>${rows}</table>`
+      + `<label><input type="checkbox" data-setting="quarters"${popLayer?.quartersShown() ? ' checked' : ''}> ${t('showQuarters')}</label>`
+      + `<p class="note">${t('srcPop')}</p>`;
+  }
+
+  function risksSection() {
+    return riskLayers.map((def) => `<label class="pending"><input type="checkbox" disabled> ${t(`layer_${def.id}`)}`
+      + `${def.available ? '' : ` (${t('soon')})`}</label>`).join('');
+  }
+
+  function render() {
+    const commune = current();
+    card.hidden = !commune;
+    if (!commune) return;
+    const p = commune.properties;
+    const latest = population ? population.annees[population.annees.length - 1] : null;
+    const residents = latest ? getPopulation(p.NISCODE, latest) : null;
+    const section = (id, title, html) => `<details data-section="${id}"${open[id] ? ' open' : ''}><summary>${title}</summary>${html}</details>`;
+    const scroll = card.scrollTop;
+    card.innerHTML = `<header class="box-head"><h2>${communeName(p)}</h2>`
+      + `<button type="button" class="fold" data-close aria-label="${t('close')}">×</button></header>`
+      + '<dl class="facts">'
+      + (residents ? `<dt>${t('inhabitants')} (${latest})</dt><dd>${number(residents)}</dd>`
+        + `<dt>${t('density')}</dt><dd>${number(Math.round(residents / (p.AREA / 1e6)))}</dd>` : '')
+      + `<dt>${t('area')}</dt><dd>${number(p.AREA / 1e6, 2)} km²</dd></dl>`
+      + `<p class="police">${policeHtml(p.POLICEZONE)}</p>`
+      + `<div class="row">${compareButton(`c:${p.NISCODE}`)}<button type="button" class="action" data-close>${t('back')}</button></div>`
+      + section('stats', t('statistics'), statsSection(p))
+      + section('crime', t('crime'), crimeSection(p))
+      + section('risks', t('risks'), risksSection());
+    card.scrollTop = scroll;
+    card.querySelectorAll('details').forEach((el) => el.addEventListener('toggle', () => { open[el.dataset.section] = el.open; }));
+  }
+
+  card.addEventListener('click', (e) => {
+    if (e.target.closest('[data-close]')) { selectCommune(null); return; }
+    const button = e.target.closest('[data-indicator]');
+    if (!button) return;
+    // Un second clic sur le même type de fait retire la couche
+    if (button.getAttribute('aria-pressed') === 'true') crimeLayer.hide();
+    else crimeLayer.show(button.dataset.indicator, year);
+    render();
+  });
+  card.addEventListener('change', (e) => {
+    const { setting } = e.target.dataset;
+    if (!setting) return;
+    if (setting === 'year') {
+      year = Number(e.target.value);
+      const active = crimeLayer.active();
+      if (active) crimeLayer.show(active.indicator, year);
+    } else if (setting === 'metric') {
+      metric = e.target.value;
+      const select = document.getElementById('crime-metric');
+      select.value = metric;
+      select.dispatchEvent(new Event('change'));
+    } else if (setting === 'quarters') popLayer.showQuarters(e.target.checked);
+    render();
+  });
+  // La fiche suit les réglages faits dans l'encart des couches
+  ['show-crime', 'crime-indicator', 'crime-year', 'show-pop', 'pop-level'].forEach((id) => {
+    document.getElementById(id).addEventListener('change', render);
+  });
+
+  onSelection(() => { drawHighlight(); render(); });
+  onLanguage(render);
+  Promise.all([crimeReady, populationReady, contactsReady]).then(render).catch(console.error);
+})();

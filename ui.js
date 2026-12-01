@@ -1,0 +1,80 @@
+// Mode sombre (même interrupteur que la carte des téichopolitiques), repli de l'encart des couches, légende.
+(() => {
+  const themeToggle = document.getElementById('theme-toggle');
+  function applyTheme(mode) {
+    document.documentElement.dataset.theme = mode;
+    themeToggle.setAttribute('aria-checked', String(mode === 'dark'));
+    themeToggle.querySelector('.thumb').textContent = mode === 'dark' ? '☾' : '☀︎';
+  }
+  const saved = window.localStorage.getItem('theme');
+  applyTheme(saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+  themeToggle.addEventListener('click', () => {
+    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    window.localStorage.setItem('theme', next);
+    applyTheme(next);
+  });
+
+  const fold = document.getElementById('layers-fold');
+  const body = document.getElementById('layers-body');
+  function setFolded(folded) {
+    body.hidden = folded;
+    fold.textContent = folded ? '▸' : '▾';
+    fold.setAttribute('aria-expanded', String(!folded));
+  }
+  fold.addEventListener('click', () => setFolded(!body.hidden));
+  setFolded(window.innerWidth <= 700);
+})();
+
+// Légende : ce que montre la carte, puis l'échelle de la couche colorée en cours
+const mapLegend = (() => {
+  const control = L.control({ position: 'bottomleft' });
+  let box;
+  let theme = '';
+  let folded = window.innerWidth <= 700;
+
+  function render() {
+    if (!box) return;
+    const row = (swatch, key) => `<div><i class="swatch ${swatch}"></i><span>${t(key)}</span></div>`;
+    const quarters = checkbox('show-pop').checked && document.getElementById('pop-level').value === 'quartiers';
+    box.innerHTML = `<button type="button" class="legend-toggle" aria-expanded="${!folded}">${t('legend')} <span>${folded ? '▸' : '▾'}</span></button>`
+      + (folded ? '' : row('line-region', 'legendRegion')
+        + (checkbox('show-communes').checked ? row('line-commune', 'legendCommune') : '')
+        + (quarters ? row('line-quarter', 'legendQuarter') : '')
+        + (checkbox('show-police').checked ? row('line-police', 'legendPolice') : '')
+        + (selectedCommune ? row('line-selected', 'legendSelected') : '')
+        + row('fill-outside', 'legendOutside')
+        + (checkbox('show-names').checked ? `<div><i class="swatch natural">Aa</i><span>${t('legendNatural')}</span></div>` : '')
+        + (typeof transportLegend === 'function' ? transportLegend() : []).map(([color, label, kind = '']) => `<div><i class="swatch transport ${kind}" style="border-color:${color}"></i><span>${label}</span></div>`).join('')
+        + (checkbox('show-hubs').checked ? `<div><i class="swatch hub-key">🚆︎</i><span>${t('station')}</span></div><div><i class="swatch hub-key">✈︎</i><span>${t('airport')}</span></div>` : '')
+        + theme);
+  }
+
+  control.onAdd = () => {
+    box = L.DomUtil.create('div', 'card legend');
+    L.DomEvent.disableClickPropagation(box);
+    box.addEventListener('click', (e) => {
+      if (!e.target.closest('.legend-toggle')) return;
+      folded = !folded;
+      render();
+    });
+    return box;
+  };
+  control.addTo(map);
+  render();
+  ['show-communes', 'show-police', 'show-names', 'show-pop', 'show-crime', 'pop-level', 'show-hubs'].forEach((id) => {
+    document.getElementById(id).addEventListener('change', render);
+  });
+  onLanguage(render);
+  onSelection(render);
+
+  return {
+    refresh: render,
+    // title : texte ; classes : [[couleur, libellé]] ; sans argument : retire l'échelle
+    setTheme(title, classes) {
+      theme = title
+        ? `<p class="legend-title">${title}</p>${classes.map(([color, label]) => `<div><i class="swatch fill" style="background:${color}"></i><span>${label}</span></div>`).join('')}`
+        : '';
+      render();
+    },
+  };
+})();

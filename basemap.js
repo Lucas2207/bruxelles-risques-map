@@ -31,35 +31,31 @@
   }
 
   const plan = L.layerGroup();
+  // Plan terrain : le même plan (noms dans la langue choisie) avec un ombrage du relief sans aucun texte
+  map.createPane('relief').style.zIndex = 300;
+  const relief = L.tileLayer(esri('Elevation/World_Hillshade'),
+    { pane: 'relief', maxZoom: 19, maxNativeZoom: 16, opacity: 0.75, attribution: 'Relief &copy; Esri' });
+  const terrain = L.layerGroup([relief]);
   const bases = {
     basePlan: plan,
-    baseLight: L.tileLayer(esri('Canvas/World_Light_Gray_Base'), { maxZoom: 19, maxNativeZoom: 16, attribution: 'Tiles &copy; Esri' }),
-    baseSatellite: L.tileLayer(esri('World_Imagery'), { maxZoom: 19, attribution: 'Tiles &copy; Esri, Maxar, Earthstar Geographics' }),
+    baseTerrain: terrain,
+    baseSatellite: L.tileLayer(esri('World_Imagery'),
+      { maxZoom: 19, attribution: 'Tiles &copy; Esri, Maxar, Earthstar Geographics', className: 'satellite-tiles' }),
   };
   let current = 'basePlan';
-  let control;
-
-  function buildControl() {
-    if (control) control.remove();
-    control = L.control.layers(Object.fromEntries(Object.entries(bases).map(([key, layer]) => [t(key), layer])),
-      null, { collapsed: false }).addTo(map);
-  }
-
+  const controls = document.getElementById('base-controls');
+  controls.innerHTML = Object.keys(bases).map((key) => `<label><input type="radio" name="base" value="${key}" `
+    + `${key === current ? 'checked' : ''}> <span data-i18n="${key}"></span></label>`).join('');
+  translatePage();
   plan.addTo(map);
-  map.options.maxZoom = 19;
-  buildControl();
 
-  loadStyle().then((style) => {
-    vector = L.maplibreGL({
-      style,
-      attribution: '<a href="https://openfreemap.org">OpenFreeMap</a> &copy; <a href="https://openmaptiles.org">OpenMapTiles</a> &copy; OpenStreetMap',
-    });
-    plan.addLayer(vector);
-  }).catch(console.error);
-
-  // Sur l'image satellite, les limites passent en blanc pour rester visibles
-  map.on('baselayerchange', (e) => {
-    current = Object.keys(bases).find((key) => bases[key] === e.layer);
+  controls.addEventListener('change', (e) => {
+    map.removeLayer(bases[current]);
+    current = e.target.value;
+    bases[current].addTo(map);
+    // Le plan vectoriel sert aussi de fond au plan terrain
+    if (vector) (current === 'baseSatellite' ? map.removeLayer(vector) : vector.addTo(map));
+    // Sur l'image satellite, les limites passent en blanc pour rester visibles
     const satellite = current === 'baseSatellite';
     mapElement.classList.toggle('satellite', satellite);
     COMMUNE_STYLE.color = satellite ? '#fff' : '#34495e';
@@ -67,8 +63,15 @@
     if (regionOutline) regionOutline.setStyle({ color: satellite ? '#ffd54a' : '#1f2a37' });
   });
 
+  loadStyle().then((style) => {
+    vector = L.maplibreGL({
+      style,
+      attribution: '<a href="https://openfreemap.org">OpenFreeMap</a> &copy; <a href="https://openmaptiles.org">OpenMapTiles</a> &copy; OpenStreetMap',
+    });
+    if (current !== 'baseSatellite') vector.addTo(map);
+  }).catch(console.error);
+
   onLanguage(() => {
-    buildControl();
     const gl = vector?.getMaplibreMap?.();
     if (!gl) return;
     namedLayers.forEach((id) => { if (gl.getLayer(id)) gl.setLayoutProperty(id, 'text-field', nameExpression()); });
