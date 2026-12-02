@@ -28,6 +28,17 @@ let transportLegend = () => [];
     .find((key) => NETWORKS[key].operator === operator && (!NETWORKS[key].mode || NETWORKS[key].mode === mode));
 
   const stopName = (names) => names[lang] || names.fr;
+  // Fenêtre d'un arrêt : toutes ses lignes, chacune cliquable pour l'afficher seule
+  function stopPopup(operator, p, byCode) {
+    const chips = p.lines.map((code) => {
+      const info = byCode.get(code);
+      const color = info ? (info.color || NETWORKS[networkOf(operator, info.mode)].color) : '#555';
+      const title = info ? `${t(`mode_${info.mode}`)}${info.titre ? ` – ${info.titre}` : ''}` : '';
+      return `<button type="button" class="line-chip" data-line="${operator}|${code}" style="border-color:${color};color:${color}" title="${title}">${code}</button>`;
+    }).join(' ');
+    return `<b>${stopName(p.names)}</b><br>${OPERATORS[operator]}<br>${t('linesAtStop')} :<br><div class="chips">${chips}</div>`
+      + `<small>${t('clickLineHint')}</small>`;
+  }
 
   async function render() {
     const single = chosen();
@@ -41,6 +52,7 @@ let transportLegend = () => [];
       const shown = lines.features.filter(({ properties: p }) => (single
         ? p.line === single[1] : active.includes(networkOf(operator, p.mode))));
       const codes = new Set(shown.map((f) => f.properties.line));
+      const byCode = new Map(lines.features.map((f) => [f.properties.line, f.properties]));
       const colorOf = (p) => p.color || NETWORKS[networkOf(operator, p.mode)].color;
       // Métro dessiné en dernier, au-dessus
       const order = { Bus: 0, Tram: 1, Metro: 2 };
@@ -58,8 +70,11 @@ let transportLegend = () => [];
       stops.features.forEach(({ geometry, properties: p }) => {
         const [lon, lat] = geometry.coordinates;
         if (!p.lines.some((code) => codes.has(code)) || (!single && !bounds.contains([lat, lon]))) return;
-        L.circleMarker([lat, lon], { pane: 'transport', radius: single ? 5 : 3.5, color: '#1f2430', weight: 1.2, fillColor: '#fff', fillOpacity: 1 })
-          .bindPopup(() => `<b>${stopName(p.names)}</b><br>${OPERATORS[operator]} : ${p.lines.join(', ')}`)
+        L.circleMarker([lat, lon], { pane: 'transport', radius: single ? 5 : 3.5, color: '#1f2430', weight: 1.2, fillColor: '#fff', fillOpacity: 1, interactive: false })
+          .addTo(stopGroup);
+        // Zone de clic plus large que le point visible
+        L.circleMarker([lat, lon], { pane: 'transport', radius: 11, opacity: 0, fillOpacity: 0 })
+          .bindPopup(() => stopPopup(operator, p, byCode))
           .addTo(stopGroup);
       });
     });

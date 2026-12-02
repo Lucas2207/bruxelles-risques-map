@@ -85,6 +85,23 @@ function policeHtml(zoneCode) {
     + `${t('emergency')} : <a href="tel:${contacts.urgence}">${contacts.urgence}</a>`;
 }
 
+// Fenêtre d'un quartier : population, densité et superficie 2025 (Monitoring des Quartiers)
+function quarterPopup(p) {
+  const commune = communes.find((c) => c.properties.NISCODE === communeOfQuarter(p));
+  const value = (v) => (v === null || v === undefined ? t('notShown') : number(Math.round(v)));
+  const figures = p.code >= 900 ? `${t('naturalArea')}<br>`
+    : `${t('inhabitants')} (2025) : ${value(p.population)}<br>${t('density')} : ${value(p.densite)}<br>`;
+  return `<b>${quarterName(p)}</b><br>${commune ? `${communeName(commune.properties)}<br>` : ''}${figures}`
+    + `${t('area')} : ${number(p.superficie, 2)} km²<br>`
+    + `${commune ? `${policeHtml(commune.properties.POLICEZONE)}<br>` : ''}<small>${t('srcQuarters')}</small><br>`
+    + `<div class="row">${compareButton(`q:${p.code}`)}`
+    + `${commune ? `<button type="button" class="action" data-commune="${commune.properties.NISCODE}">${t('zoomCommune')}</button>` : ''}</div>`;
+}
+document.addEventListener('click', (e) => {
+  const button = e.target.closest('[data-commune]');
+  if (button) selectCommune(button.dataset.commune);
+});
+
 const compareButton = (id) => `<button type="button" class="action" data-compare-id="${id}">${t('addCompare')}</button>`;
 
 function refreshCommunes() {
@@ -117,11 +134,10 @@ getJson('communes.geojson').then((data) => {
   communesLayer = L.geoJSON(data, {
     pane: 'boundaries',
     style: COMMUNE_STYLE,
+    // Le clic sur le territoire donne les infos du quartier (voir population.js) ; la commune se choisit par son nom
+    interactive: false,
     onEachFeature: (feature, layer) => {
       const p = feature.properties;
-      layer.on('click', () => selectCommune(p.NISCODE));
-      layer.on('mouseover', () => layer.setStyle({ ...styleFor(feature), weight: HOVER_STYLE.weight }));
-      layer.on('mouseout', () => layer.setStyle(styleFor(feature)));
       const button = document.createElement('button');
       button.type = 'button';
       button.addEventListener('click', () => selectCommune(p.NISCODE));

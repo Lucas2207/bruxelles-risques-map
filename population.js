@@ -21,6 +21,18 @@ let popLayer;
   outlinePane.style.pointerEvents = 'none';
   let outlines;
 
+  // Quartiers cliquables en permanence (traits invisibles) : un clic donne leurs chiffres
+  map.createPane('quarterHit').style.zIndex = 391;
+  quartersReady.then((data) => L.geoJSON(data, {
+    pane: 'quarterHit',
+    style: { color: '#f59e0b', weight: 2.5, opacity: 0, fill: true, fillOpacity: 0 },
+    onEachFeature: (f, layer) => {
+      layer.bindPopup(() => quarterPopup(f.properties));
+      layer.on('mouseover', () => layer.setStyle({ opacity: 1 }));
+      layer.on('mouseout', () => layer.setStyle({ opacity: 0 }));
+    },
+  }).addTo(map)).catch(console.error);
+
   const format = (v) => number(Math.round(v));
   const density = (p, year) => getPopulation(p.NISCODE, year) / (p.AREA / 1e6);
   const value = (p, year) => (metricSelect.value === 'density' ? density(p, year) : getPopulation(p.NISCODE, year));
@@ -59,14 +71,7 @@ let popLayer;
         color: '#fff', weight: 0.8, fillOpacity: 0.8,
         fillColor: f.properties[field] === null ? NO_DATA : colorFor(f.properties[field], limits),
       }),
-      onEachFeature: (f, layer) => {
-        const p = f.properties;
-        layer.bindPopup(() => `<b>${quarterName(p)}</b><br>${t('inhabitants')} (2025) : ${format(p.population)}<br>`
-          + `${t('density')} : ${p.densite === null ? t('notShown') : format(p.densite)}<br>`
-          + `${t('area')} : ${number(p.superficie, 2)} km²<br>`
-          + `${policeHtml(communes.find((c) => c.properties.NISCODE === communeOfQuarter(p))?.properties.POLICEZONE)}<br>`
-          + `<small>${t('srcQuarters')}</small><br>${compareButton(`q:${p.code}`)}`);
-      },
+      onEachFeature: (f, layer) => { layer.bindPopup(() => quarterPopup(f.properties)); },
     }).addTo(map);
     outlines = outlines || L.geoJSON(communesLayer.toGeoJSON(), {
       pane: 'outlines', interactive: false, style: { color: '#111827', weight: 1.8, fill: false },
