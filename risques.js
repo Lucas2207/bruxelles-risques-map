@@ -12,7 +12,7 @@ const riskApi = {};
     reflexe: { color: '#b91c1c', weight: 1.2, fillColor: '#ef4444', fillOpacity: 0.3 },
     evacuation: { color: '#c2410c', weight: 1.2, fillColor: '#f97316', fillOpacity: 0.2 },
     abri: { color: '#9a6b00', weight: 1.4, dashArray: '6 5', fillColor: '#f5c518', fillOpacity: 0.1 },
-    extension: { color: '#9a6b00', weight: 1, dashArray: '2 6', fillColor: '#f5c518', fillOpacity: 0.04 },
+    extension: { color: '#0f5f8c', weight: 2.2, dashArray: '3 7', fillColor: '#0ea5e9', fillOpacity: 0.07 },
   };
   const VOLT = (kv) => (kv >= 380 ? '#5b21b6' : kv >= 220 ? '#8b5cf6' : '#c4b5fd');
   const NATIONAL = ['chk-seveso', 'chk-seveso-zones', 'chk-power', 'chk-subs', 'chk-nuclear', 'chk-nuclear-zones', 'chk-nuclear-ext'];
@@ -133,7 +133,7 @@ const riskApi = {};
       on('chk-subs') ? dot(VOLT(380), '380 kV', 'sq') + dot(VOLT(220), '220 kV', 'sq') + dot(VOLT(150), '150 kV', 'sq') : '',
       on('chk-nuclear') ? sym('nuclear', '☢︎', t('nuclear')) : '',
       on('chk-nuclear-zones') ? dot('rgba(239,68,68,.45)', t('nz_reflexe'), 'fill') + dot('rgba(249,115,22,.4)', t('nz_evacuation'), 'fill') + dot('rgba(245,197,24,.3)', t('nz_abri'), 'fill zone') : '',
-      on('chk-nuclear-ext') ? dot('rgba(245,197,24,.15)', t('nuclearExt'), 'fill zone') : '',
+      on('chk-nuclear-ext') ? dot('rgba(14,165,233,.25)', t('nuclearExt'), 'fill zone ext') : '',
     ].join('');
   };
 

@@ -147,6 +147,7 @@ select, input[type="search"] { width: 100%; margin: 3px 0; padding: 5px 6px; bor
 .swatch.dot { border-radius: 50%; }
 .swatch.sq { transform: rotate(45deg) scale(.85); }
 .swatch.fill.zone { border: 1.5px dashed #9a6b00; }
+.swatch.fill.zone.ext { border-color: #0f5f8c; }
 .swatch.sym { width: 20px; height: auto; font-style: normal; font-size: 14px; line-height: 1; text-align: center; }
 .swatch.sym.nuclear { color: #111; }
 .swatch.sym.power { color: #b45309; }
