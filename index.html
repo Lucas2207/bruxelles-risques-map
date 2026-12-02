@@ -43,6 +43,13 @@
         <label><input type="checkbox" id="show-police"> <span data-i18n="police"></span></label>
       </details>
 
+      <details>
+        <summary data-i18n="communes"></summary>
+        <select id="commune-select" data-i18n-aria="chooseCommune"></select>
+        <input id="search" type="search" data-i18n-placeholder="search">
+        <ul id="communes-list"></ul>
+      </details>
+
       <details open>
         <summary data-i18n="population"></summary>
         <label><input type="checkbox" id="show-pop" disabled> <span data-i18n="popDensity"></span></label>
@@ -62,23 +69,17 @@
       </details>
 
       <details open>
-        <summary data-i18n="air"></summary>
-        <label><input type="checkbox" id="show-air"> <span data-i18n="airLayer"></span></label>
-        <div id="air-options" hidden>
-          <select id="air-pollutant">
-            <option value="no2" data-i18n="air_no2"></option>
-            <option value="pm25" data-i18n="air_pm25"></option>
-            <option value="pm10" data-i18n="air_pm10"></option>
-            <option value="o3" data-i18n="air_o3"></option>
-          </select>
-          <select id="air-year"></select>
-          <select id="air-detail">
-            <option value="grid" data-i18n="airGrid"></option>
-            <option value="street" data-i18n="airStreet"></option>
-          </select>
-          <p class="note" id="air-detail-note"></p>
-          <p class="note" data-i18n="airNote"></p>
-        </div>
+        <summary data-i18n="transport"></summary>
+        <label><input type="checkbox" id="show-hubs"> <span data-i18n="hubs"></span></label>
+        <label><input type="checkbox" id="net-metro"> <span data-i18n="net_metro"></span></label>
+        <label><input type="checkbox" id="net-tram"> <span data-i18n="net_tram"></span></label>
+        <label><input type="checkbox" id="net-bus"> <span data-i18n="net_bus"></span></label>
+        <label><input type="checkbox" id="net-delijn"> <span data-i18n="net_delijn"></span></label>
+        <label><input type="checkbox" id="net-tec"> <span data-i18n="net_tec"></span></label>
+        <label><input type="checkbox" id="show-stops"> <span data-i18n="stops"></span></label>
+        <select id="line-select" data-i18n-aria="oneLine"></select>
+        <p class="note" data-i18n="stopsNote"></p>
+        <p class="note" id="transport-note"></p>
       </details>
 
       <details open>
@@ -94,20 +95,6 @@
           </select>
           <p class="note" data-i18n="crimeNote"></p>
         </div>
-      </details>
-
-      <details open>
-        <summary data-i18n="transport"></summary>
-        <label><input type="checkbox" id="show-hubs"> <span data-i18n="hubs"></span></label>
-        <label><input type="checkbox" id="net-metro"> <span data-i18n="net_metro"></span></label>
-        <label><input type="checkbox" id="net-tram"> <span data-i18n="net_tram"></span></label>
-        <label><input type="checkbox" id="net-bus"> <span data-i18n="net_bus"></span></label>
-        <label><input type="checkbox" id="net-delijn"> <span data-i18n="net_delijn"></span></label>
-        <label><input type="checkbox" id="net-tec"> <span data-i18n="net_tec"></span></label>
-        <label><input type="checkbox" id="show-stops"> <span data-i18n="stops"></span></label>
-        <select id="line-select" data-i18n-aria="oneLine"></select>
-        <p class="note" data-i18n="stopsNote"></p>
-        <p class="note" id="transport-note"></p>
       </details>
 
       <details>
@@ -138,16 +125,29 @@
         <p class="note" data-i18n="industrialNote"></p>
       </details>
 
-      <details>
-        <summary data-i18n="baseMap"></summary>
-        <div id="base-controls"></div>
+      <details open>
+        <summary data-i18n="air"></summary>
+        <label><input type="checkbox" id="show-air"> <span data-i18n="airLayer"></span></label>
+        <div id="air-options" hidden>
+          <select id="air-pollutant">
+            <option value="no2" data-i18n="air_no2"></option>
+            <option value="pm25" data-i18n="air_pm25"></option>
+            <option value="pm10" data-i18n="air_pm10"></option>
+            <option value="o3" data-i18n="air_o3"></option>
+          </select>
+          <select id="air-year"></select>
+          <select id="air-detail">
+            <option value="grid" data-i18n="airGrid"></option>
+            <option value="street" data-i18n="airStreet"></option>
+          </select>
+          <p class="note" id="air-detail-note"></p>
+          <p class="note" data-i18n="airNote"></p>
+        </div>
       </details>
 
       <details>
-        <summary data-i18n="communes"></summary>
-        <select id="commune-select" data-i18n-aria="chooseCommune"></select>
-        <input id="search" type="search" data-i18n-placeholder="search">
-        <ul id="communes-list"></ul>
+        <summary data-i18n="baseMap"></summary>
+        <div id="base-controls"></div>
       </details>
 
       <details>
