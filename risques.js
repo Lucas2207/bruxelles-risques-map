@@ -58,7 +58,8 @@ const riskApi = {};
       return L.layerGroup((await load('seismes')).filter((f) => f.properties.mag >= min).map(({ geometry, properties: p }) => L.circleMarker(
         [geometry.coordinates[1], geometry.coordinates[0]], { pane: 'riskMarkers', radius: 3 + (p.mag - 2.5) * 3.2, color: '#0f4c5c', weight: 1,
           fillColor: '#2aa198', fillOpacity: 0.55 },
-      ).bindPopup(() => `<b>${t('magnitude')} ${number(p.mag, 1)}</b> – ${new Date(p.date).toLocaleDateString(LOCALES[lang])}<br>${p.place}<br>${km(p)}`)));
+      ).bindPopup(() => `<b>${t('magnitude')} ${number(p.mag, 1)}</b> <small>(${p.mtype})</small> – ${new Date(p.date).toLocaleDateString(LOCALES[lang], { year: 'numeric', month: 'long', day: 'numeric' })}<br>${p.place}<br>`
+        + `${row(t('maxIntensity'), p.intensite)}${km(p)}<br><small><a href="${p.url}" target="_blank" rel="noopener">${t('quakeSheet')}</a></small>`)));
     },
     async seveso() {
       return L.layerGroup((await load('seveso_sites')).map(({ geometry, properties: p }) => L.circleMarker(
