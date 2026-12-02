@@ -93,9 +93,9 @@ const quartersReady = getJson('quartiers.geojson').then((data) => { quartersData
           html: `<span class="label-inner">${name}</span>` }),
       }).addTo(labelLayer);
       // Commune : zoom et mise en évidence ; quartier : fenêtre avec ses chiffres (le territoire lui-même ne réagit pas au clic)
-      if (code) marker.on('click keypress', () => selectCommune(code));
+      if (code) marker.on('click keypress', () => { if (!pickTerritory(`c:${code}`)) selectCommune(code); });
       if (country) marker.on('click keypress', () => showCountry());
-      if (quarter) marker.on('click keypress', () => L.popup().setLatLng(position).setContent(quarterPopup(quarter)).openOn(map));
+      if (quarter) marker.on('click keypress', () => { if (!pickTerritory(`q:${quarter.code}`)) L.popup().setLatLng(position).setContent(quarterPopup(quarter)).openOn(map); });
     });
   }
 

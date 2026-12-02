@@ -33,8 +33,7 @@
         </button>
       </div>
       <div class="row">
-        <button type="button" id="compare-open" class="action" data-i18n="compareTerritories"></button>
-        <button type="button" id="split-open" class="action" data-i18n="splitOpen"></button>
+        <button type="button" id="compare-open" class="action wide" data-i18n="compareTerritories"></button>
       </div>
 
       <details open>
@@ -78,13 +77,13 @@
 
       <details open>
         <summary data-i18n="transport"></summary>
-        <label><input type="checkbox" id="show-hubs" checked> <span data-i18n="hubs"></span></label>
+        <label><input type="checkbox" id="show-hubs"> <span data-i18n="hubs"></span></label>
         <label><input type="checkbox" id="net-metro"> <span data-i18n="net_metro"></span></label>
         <label><input type="checkbox" id="net-tram"> <span data-i18n="net_tram"></span></label>
         <label><input type="checkbox" id="net-bus"> <span data-i18n="net_bus"></span></label>
         <label><input type="checkbox" id="net-delijn"> <span data-i18n="net_delijn"></span></label>
         <label><input type="checkbox" id="net-tec"> <span data-i18n="net_tec"></span></label>
-        <label><input type="checkbox" id="show-stops" checked> <span data-i18n="stops"></span></label>
+        <label><input type="checkbox" id="show-stops"> <span data-i18n="stops"></span></label>
         <select id="line-select" data-i18n-aria="oneLine"></select>
         <p class="note" data-i18n="stopsNote"></p>
         <p class="note" id="transport-note"></p>
@@ -155,6 +154,23 @@
   <aside id="commune-card" class="card commune-card" hidden></aside>
   <aside id="country-card" class="card commune-card" hidden></aside>
   <section id="compare" class="card compare-panel" hidden></section>
+
+  <section id="cmp-split" hidden>
+    <header class="split-bar card">
+      <button type="button" id="cmp-back" class="action" data-i18n="backCompare"></button>
+      <strong id="cmp-title"></strong>
+      <span id="cmp-controls"></span>
+      <div class="lang-switch" role="group" aria-label="Langue / Taal / Language">
+        <button type="button" data-lang="fr" lang="fr">FR</button>
+        <button type="button" data-lang="en" lang="en">EN</button>
+        <button type="button" data-lang="nl" lang="nl">NL</button>
+      </div>
+      <span id="cmp-note" class="note"></span>
+    </header>
+    <div id="cmp-grid"></div>
+  </section>
+
+  <button type="button" id="split-open" hidden></button>
 
   <section id="split" hidden>
     <header class="split-bar card">

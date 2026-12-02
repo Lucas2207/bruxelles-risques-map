@@ -1,104 +1,236 @@
-// Comparaison côte à côte de 2 à 4 territoires. Un territoire = { id, type, name(), searchNames, ... } :
-// communes et quartiers aujourd'hui ; d'autres villes pourront suivre le même modèle (docs/extension.md).
+// Comparateur : communes entre elles, quartiers entre eux, ou dans le temps (années × communes / Région entière).
+// Une « colonne » = un territoire à une année. Tableau et cartes côte à côte lisent les mêmes colonnes.
+// Un territoire = { id, type, name(), searchNames, area, popAt(year), crimeAt(indicator, year) } ;
+// d'autres villes pourront suivre le même modèle (docs/extension.md).
+let pickTerritory = () => false; // remplacé ici ; appelé par les noms cliquables de la carte (labels.js)
+
 (() => {
   const MAX = 4;
-  const YEAR_POP = 2025; // même année pour communes et quartiers
+  const COLORS = ['#d95f02', '#1b9e77', '#7570b3', '#e7298a'];
+  const BASE_YEAR = 2025;
   const panel = document.getElementById('compare');
-  const chosen = []; // identifiants
+  const state = { mode: 'territories', level: 'commune', chosen: [], scopes: [], years: [], year: BASE_YEAR, metric: 'rate', highlight: true, picking: false };
   let query = '';
-  let crimeYear = 2025;
-  let crimeMetric = 'rate';
+  let message = '';
+  let region;
+  let highlightLayer = null;
 
   const plain = (s) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+  const typeOf = (id) => (id === 'r' ? 'region' : id[0] === 'q' ? 'quarter' : 'commune');
 
-  function territories() {
-    const list = communes.map(({ properties: p }) => ({
-      id: `c:${p.NISCODE}`, type: 'commune', code: p.NISCODE, name: () => communeName(p),
-      searchNames: [p.NAMEFRE, p.NAMEDUT, p.NAMEFRE === 'Bruxelles' ? 'Brussels' : ''],
-      population: () => (population ? getPopulation(p.NISCODE, YEAR_POP) : null),
-      area: p.AREA / 1e6,
-      density: () => (population ? getPopulation(p.NISCODE, YEAR_POP) / (p.AREA / 1e6) : null),
-    }));
-    (quartersData?.features || []).forEach(({ properties: p }) => list.push({
-      id: `q:${p.code}`, type: 'quarter', code: p.code, name: () => quarterName(p),
-      searchNames: Object.values(p.noms), population: () => p.population, area: p.superficie, density: () => p.densite,
-    }));
+  // ---- Territoires -------------------------------------------------------------------------
+  const communeTerritory = ({ properties: p, layer }) => ({
+    id: `c:${p.NISCODE}`, type: 'commune', code: p.NISCODE, name: () => communeName(p), feature: () => layer.feature,
+    searchNames: [p.NAMEFRE, p.NAMEDUT, p.NAMEFRE === 'Bruxelles' ? 'Brussels' : ''],
+    area: p.AREA / 1e6,
+    popAt: (year) => (population.annees.includes(year) ? getPopulation(p.NISCODE, year) : null),
+    crimeAt: (indicator, year) => (crimeData.annees.includes(year) ? crimeData.communes[p.NISCODE][indicator][crimeData.annees.indexOf(year)] : null),
+  });
+  const quarterTerritory = (feature) => {
+    const p = feature.properties;
+    return {
+      id: `q:${p.code}`, type: 'quarter', code: p.code, name: () => quarterName(p), feature: () => feature, commune: communeOfQuarter(p),
+      searchNames: Object.values(p.noms), area: p.superficie, popAt: (year) => (year === BASE_YEAR ? p.population : null), density: p.densite,
+      crimeAt: () => null,
+    };
+  };
+  const regionTerritory = () => ({
+    id: 'r', type: 'region', name: () => t('regionWhole'), searchNames: [t('regionWhole'), 'Brussels-Capital Region', 'Brussels Hoofdstedelijk Gewest', 'Region'],
+    area: communes.reduce((sum, c) => sum + c.properties.AREA / 1e6, 0),
+    popAt: (year) => (population.annees.includes(year) ? communes.reduce((sum, c) => sum + getPopulation(c.properties.NISCODE, year), 0) : null),
+    crimeAt: (indicator, year) => (crimeData.annees.includes(year)
+      ? communes.reduce((sum, c) => sum + crimeData.communes[c.properties.NISCODE][indicator][crimeData.annees.indexOf(year)], 0) : null),
+  });
+  const territoriesOf = (type) => {
+    if (type === 'commune') return communes.map(communeTerritory);
+    if (type === 'quarter') return (quartersData?.features || []).map(quarterTerritory);
+    return [regionTerritory()];
+  };
+  const find = (id) => territoriesOf(typeOf(id)).find((x) => x.id === id);
+  const byName = (a, b) => a.name().localeCompare(b.name(), lang);
+
+  // Colonnes à comparer
+  function columns() {
+    if (state.mode === 'time') {
+      const scopes = state.scopes.map(find).filter(Boolean);
+      return scopes.flatMap((territory, i) => [...state.years].sort().map((year) => ({ territory, year, color: COLORS[i] })));
+    }
+    return state.chosen.map(find).filter(Boolean).map((territory, i) => ({ territory, year: state.year, color: COLORS[i] }));
+  }
+
+  // ---- Valeurs -------------------------------------------------------------------------------
+  const show = (v, digits = 0) => (v === null || v === undefined || Number.isNaN(v) ? '—' : number(v, digits));
+  const crimeDigits = (v) => (v !== null && v < 1 ? 2 : v < 10 ? 1 : 0);
+  function crimeValue({ territory, year }, indicator) {
+    const count = territory.crimeAt(indicator, year);
+    if (count === null || !crimeData) return null;
+    if (state.metric === 'count') return count;
+    if (state.metric === 'km2') return count / territory.area;
+    return (count / territory.popAt(year)) * 1000;
+  }
+  const densityValue = ({ territory, year }) => {
+    if (territory.density !== undefined) return year === BASE_YEAR ? territory.density : null;
+    const pop = territory.popAt(year);
+    return pop === null ? null : pop / territory.area;
+  };
+
+  // Lignes communes au tableau et aux cartes : { label, values, digits | crime, group }
+  function rows(cols) {
+    const list = [
+      { label: t('inhabitants'), values: cols.map((c) => c.territory.popAt(c.year)), digits: 0 },
+      { label: `${t('area')} (km²)`, values: cols.map((c) => c.territory.area), digits: 2 },
+      { label: t('density'), values: cols.map(densityValue), digits: 0 },
+    ];
+    if (crimeData && cols.some((c) => c.territory.type !== 'quarter')) {
+      list.push({ group: t('crime') });
+      Object.keys(crimeData.indicateurs).forEach((key) => list.push({ label: t(`ind_${key}`), values: cols.map((c) => crimeValue(c, key)), crime: true }));
+    }
     return list;
   }
 
-  const find = (id) => territories().find((x) => x.id === id);
-  const row = (title, cells) => `<tr><th scope="row">${title}</th>${cells.map((c) => `<td>${c}</td>`).join('')}</tr>`;
-  const show = (v, digits = 0) => (v === null || v === undefined ? '—' : number(v, digits));
+  const colName = (c) => c.territory.name();
+  const colTitle = (c) => (state.mode === 'time' ? `${colName(c)} · ${c.year}` : colName(c));
+  const select = (name, options, value) => `<select data-setting="${name}">${options.map(([v, label]) => `<option value="${v}"${String(v) === String(value) ? ' selected' : ''}>${label}</option>`).join('')}</select>`;
+  const metricSelect = () => select('metric', [['rate', t('rate')], ['count', t('count')], ['km2', t('km2')]], state.metric);
+  const yearSelect = () => select('year', population.annees.slice().reverse().map((y) => [y, y]), state.year);
 
-  function crimeValue(territory, indicator) {
-    if (territory.type !== 'commune' || !crimeData) return null;
-    const count = crimeData.communes[territory.code][indicator][crimeData.annees.indexOf(crimeYear)];
-    if (crimeMetric === 'count') return count;
-    if (crimeMetric === 'km2') return count / territory.area;
-    return (count / getPopulation(territory.code, crimeYear)) * 1000;
+  function table(cols) {
+    if (!cols.length) return '';
+    const head = cols.map((c) => `<th scope="col" style="border-top:4px solid ${c.color}">${state.mode === 'time' ? `${colName(c)}<br>${c.year}` : colName(c)}`
+      + `${state.mode === 'territories' ? `<button type="button" class="remove" data-remove="${c.territory.id}" title="${t('remove')}" aria-label="${t('remove')} ${colName(c)}">×</button>` : ''}</th>`).join('');
+    const body = rows(cols).map((r) => {
+      if (r.group) return `<tr class="group"><th colspan="${cols.length + 1}">${r.group} ${metricSelect()}</th></tr>`;
+      return `<tr><th scope="row">${r.label}</th>${r.values.map((v) => `<td>${show(v, r.crime ? crimeDigits(v) : r.digits)}</td>`).join('')}</tr>`;
+    }).join('');
+    const quarters = cols.some((c) => c.territory.type === 'quarter');
+    const notes = [
+      quarters ? t('noQuarterCrime') : '',
+      quarters && state.year !== BASE_YEAR ? t('quarterYearOnly') : t('crimeYears'),
+      t('compareCare'), crimeData ? t('crimeNote') : '', `${t('srcPop')} · ${t('srcQuarters')} · ${t('srcCrime')}`,
+    ].filter(Boolean).map((n) => `<p class="note">${n}</p>`).join('');
+    return `<table class="compare-table"><thead><tr><td></td>${head}</tr></thead><tbody>${body}</tbody></table>${notes}`;
   }
 
-  function table(items) {
-    if (!items.length) return '';
-    const head = items.map((x) => `<th scope="col">${x.name()}<button type="button" class="remove" data-remove="${x.id}" `
-      + `title="${t('remove')}" aria-label="${t('remove')} ${x.name()}">×</button></th>`).join('');
-    let body = row(t('type'), items.map((x) => t(x.type)))
-      + row(t('populationYear'), items.map((x) => show(x.population())))
-      + row(t('area') + ' (km²)', items.map((x) => show(x.area, 2)))
-      + row(t('density'), items.map((x) => show(x.density())));
-    let crime = '';
-    if (crimeData && items.some((x) => x.type === 'commune')) {
-      const select = (name, options, value) => `<select data-setting="${name}">${options.map(([v, label]) => `<option value="${v}"${String(v) === String(value) ? ' selected' : ''}>${label}</option>`).join('')}</select>`;
-      crime = `<tr class="group"><th colspan="${items.length + 1}">${t('crime')} `
-        + select('year', [...crimeData.annees].reverse().map((y) => [y, y]), crimeYear)
-        + select('metric', [['rate', t('rate')], ['count', t('count')], ['km2', t('km2')]], crimeMetric)
-        + '</th></tr>'
-        + Object.keys(crimeData.indicateurs).map((key) => row(t(`ind_${key}`), items.map((x) => {
-          const v = crimeValue(x, key);
-          return show(v, v !== null && v < 1 ? 2 : v < 10 ? 1 : 0);
-        }))).join('');
-    }
-    body += crime;
-    const hasQuarter = items.some((x) => x.type === 'quarter');
-    return `<table class="compare-table"><thead><tr><td></td>${head}</tr></thead><tbody>${body}</tbody></table>`
-      + (hasQuarter ? `<p class="note">${t('noQuarterCrime')}</p>` : '')
-      + `<p class="note">${t('compareCare')}</p>`
-      + (crime ? `<p class="note">${t('crimeNote')}</p>` : '')
-      + `<p class="note">${t('srcPop')} · ${t('srcQuarters')} · ${t('srcCrime')}</p>`;
+  // ---- Sélection ---------------------------------------------------------------------------
+  // Territoires proposés : toujours du même type que ceux déjà choisis
+  const selection = () => (state.mode === 'time' ? state.scopes : state.chosen);
+  const pool = () => {
+    if (state.mode === 'time') return [regionTerritory(), ...territoriesOf('commune').sort(byName)].filter((x) => !state.scopes.includes(x.id));
+    return territoriesOf(state.level).sort(byName).filter((x) => !state.chosen.includes(x.id));
+  };
+
+  function dropdown() {
+    const items = pool();
+    const option = (x) => `<option value="${x.id}">${x.name()}</option>`;
+    let html;
+    if (state.mode === 'territories' && state.level === 'quarter') {
+      const groups = new Map();
+      items.forEach((x) => { if (!groups.has(x.commune)) groups.set(x.commune, []); groups.get(x.commune).push(x); });
+      const named = [...groups.keys()].map((code) => ({ code, props: communes.find((c) => c.properties.NISCODE === code)?.properties }));
+      html = named.filter((g) => g.props).sort((a, b) => communeName(a.props).localeCompare(communeName(b.props), lang))
+        .map((g) => `<optgroup label="${communeName(g.props)}">${groups.get(g.code).sort(byName).map(option).join('')}</optgroup>`).join('')
+        + named.filter((g) => !g.props).map((g) => groups.get(g.code).sort(byName).map(option).join('')).join('');
+    } else html = items.map(option).join('');
+    return `<select id="compare-select" aria-label="${t('pickList')}"><option value="">${t('pickList')}</option>${html}</select>`;
   }
 
   function matches() {
     const q = plain(query.trim());
     if (!q) return '';
-    const found = territories()
-      .filter((x) => !chosen.includes(x.id) && x.searchNames.some((n) => plain(n).includes(q)))
-      .sort((a, b) => plain(b.name()).startsWith(q) - plain(a.name()).startsWith(q) || a.type.localeCompare(b.type))
-      .slice(0, 8);
-    return found.length
-      ? found.map((x) => `<li><button type="button" data-pick="${x.id}">${x.name()} <small>${t(x.type)}</small></button></li>`).join('')
+    const found = pool().filter((x) => x.searchNames.some((n) => plain(n).includes(q)))
+      .sort((a, b) => plain(b.name()).startsWith(q) - plain(a.name()).startsWith(q)).slice(0, 8);
+    return found.length ? found.map((x) => `<li><button type="button" data-pick="${x.id}">${x.name()} <small>${t(x.type === 'region' ? 'typeRegion' : x.type)}</small></button></li>`).join('')
       : `<li class="note">${t('noMatch')}</li>`;
   }
 
-  function render() {
+  function picker() {
+    if (selection().length >= MAX) return `<p class="note">${t('compareFull')}</p>`;
+    const communeClick = state.mode === 'time' || state.level === 'commune';
+    return `<div class="row">${dropdown()}</div>`
+      + `<input type="search" id="compare-input" placeholder="${t('compareInput')}" aria-label="${t('compareInput')}" autocomplete="off"><ul id="compare-list">${matches()}</ul>`
+      + `<button type="button" class="action" data-pick-map aria-pressed="${state.picking}">${state.picking ? t('pickStop') : t('pickOnMap')}</button>`
+      + (state.picking ? `<p class="note">${communeClick ? t('pickingCommune') : t('pickingQuarter')}</p>` : '');
+  }
+
+  function controls() {
+    const seg = (name, items, value) => `<div class="seg" role="group">${items.map(([v, label]) => `<button type="button" data-${name}="${v}" aria-pressed="${String(v) === String(value)}">${label}</button>`).join('')}</div>`;
+    let html = `<div class="row">${seg('mode', [['territories', t('modeTerritories')], ['time', t('modeTime')]], state.mode)}</div>`;
+    if (state.mode === 'territories') {
+      html += `<div class="row">${seg('level', [['commune', t('communes')], ['quarter', t('pluralQuarters')]], state.level)}<label class="inline">${t('year')} ${yearSelect()}</label></div>`;
+    } else {
+      html += `<p class="note">${t('timeHelp')}</p><div class="years"><b>${t('yearsPick')}</b> `
+        + `${population.annees.map((y) => `<label class="inline"><input type="checkbox" data-year="${y}"${state.years.includes(y) ? ' checked' : ''}> ${y}</label>`).join(' ')}</div>`
+        + `<b>${t('scopesPick')}</b>${state.scopes.length ? `<div class="chips">${state.scopes.map((id, i) => `<span class="chip" style="border-color:${COLORS[i]}">${find(id)?.name() || id}<button type="button" data-remove="${id}" aria-label="${t('remove')}">×</button></span>`).join('')}</div>` : ''}`;
+    }
+    return html;
+  }
+
+  function actions(cols) {
+    const ok = cols.length >= 2 && cols.length <= MAX;
+    return `<div class="row actions"><label class="inline"><input type="checkbox" data-highlight${state.highlight ? ' checked' : ''}> ${t('highlightOnMap')}</label>`
+      + `<button type="button" class="action" data-side${ok ? '' : ' disabled'}>${t('sideBySide')}</button>`
+      + `${state.mode === 'time' ? `<button type="button" class="action" data-region-years>${t('splitOpen')}</button>` : ''}</div>`
+      + (cols.length && !ok ? `<p class="note">${t('sideNeedTwo')}</p>` : '');
+  }
+
+  // ---- Surlignage sur la carte principale ------------------------------------------------
+  function drawHighlight(fit) {
+    if (highlightLayer) { map.removeLayer(highlightLayer); highlightLayer = null; }
+    if (panel.hidden || !state.highlight) return;
+    const seen = new Set();
+    const group = L.featureGroup();
+    columns().forEach((c) => {
+      if (seen.has(c.territory.id) || c.territory.type === 'region') return;
+      seen.add(c.territory.id);
+      L.geoJSON(c.territory.feature(), { pane: 'highlight', interactive: false, style: { color: c.color, weight: 3.5, fillColor: c.color, fillOpacity: 0.28 } })
+        .bindTooltip(c.territory.name(), { permanent: true, direction: 'center', className: 'compare-tip' }).addTo(group);
+    });
+    if (!group.getLayers().length) return;
+    highlightLayer = group.addTo(map);
+    if (fit && window.innerWidth > 700) map.fitBounds(group.getBounds(), { paddingTopLeft: [330, 30], paddingBottomRight: [680, 30], maxZoom: 14 });
+  }
+
+  // ---- Panneau -------------------------------------------------------------------------------
+  function render(fit = false) {
     if (panel.hidden) return;
-    const items = chosen.map(find).filter(Boolean);
-    panel.innerHTML = `<header><h2>${t('compareTerritories')}</h2><button type="button" data-close>${t('close')}</button></header>`
-      + (chosen.length < MAX
-        ? `<p class="note">${t('compareHelp')}</p><input type="search" id="compare-input" placeholder="${t('compareInput')}" `
-          + `aria-label="${t('compareInput')}" autocomplete="off"><ul id="compare-list">${matches()}</ul>`
-        : `<p class="note">${t('compareFull')}</p>`)
-      + table(items);
+    const cols = columns();
+    panel.innerHTML = `<header><h2>${t('compareTitle')}</h2><button type="button" data-close>${t('close')}</button></header>`
+      + controls() + (message ? `<p class="warn">${message}</p>` : '') + picker() + actions(cols) + table(cols);
     const input = document.getElementById('compare-input');
     if (input) input.value = query;
+    drawHighlight(fit);
   }
 
-  function open() { panel.hidden = false; render(); }
+  function open() { panel.hidden = false; render(true); }
+  function closePanel() {
+    panel.hidden = true;
+    state.picking = false;
+    drawHighlight(false);
+  }
 
   function add(id) {
-    if (!chosen.includes(id) && chosen.length < MAX) chosen.push(id);
+    message = '';
+    const type = typeOf(id);
+    if (state.mode === 'time') {
+      if (type === 'quarter') message = t('timeCommunesOnly');
+      else if (!state.scopes.includes(id) && state.scopes.length < MAX) state.scopes.push(id);
+    } else if (type === 'region' || (state.chosen.length && type !== state.level)) message = t('sameTypeOnly');
+    else {
+      state.level = type;
+      if (!state.chosen.includes(id) && state.chosen.length < MAX) state.chosen.push(id);
+    }
     query = '';
-    open();
+    panel.hidden = false;
+    render(!message);
   }
+
+  // Noms cliquables de la carte : en mode « choisir sur la carte », le clic ajoute le territoire
+  pickTerritory = (id) => {
+    if (!state.picking || panel.hidden) return false;
+    add(id);
+    if (selection().length >= MAX) { state.picking = false; render(); }
+    return true;
+  };
 
   document.getElementById('compare-open').addEventListener('click', open);
   // Boutons placés dans les fiches de la carte
@@ -108,12 +240,30 @@
     add(button.dataset.compareId);
     map.closePopup();
   }, true);
+
   panel.addEventListener('click', (e) => {
     const target = e.target.closest('button');
     if (!target) return;
-    if (target.dataset.pick) add(target.dataset.pick);
-    else if (target.dataset.remove) { chosen.splice(chosen.indexOf(target.dataset.remove), 1); render(); }
-    else if ('close' in target.dataset) panel.hidden = true;
+    const d = target.dataset;
+    message = '';
+    if (d.pick) add(d.pick);
+    else if (d.remove) {
+      const list = selection();
+      list.splice(list.indexOf(d.remove), 1);
+      render();
+    } else if ('close' in d) closePanel();
+    else if ('pickMap' in d) { state.picking = !state.picking; render(); }
+    else if (d.mode) {
+      state.mode = d.mode;
+      state.picking = false;
+      if (d.mode === 'time' && !state.years.length) state.years = [population.annees[0], BASE_YEAR];
+      render(true);
+    } else if (d.level) {
+      if (d.level !== state.level) { state.level = d.level; state.chosen = []; }
+      state.picking = false;
+      render();
+    } else if ('side' in d) openSide();
+    else if ('regionYears' in d) document.getElementById('split-open').click();
   });
   panel.addEventListener('input', (e) => {
     if (e.target.id !== 'compare-input') return;
@@ -121,11 +271,122 @@
     document.getElementById('compare-list').innerHTML = matches();
   });
   panel.addEventListener('change', (e) => {
-    if (e.target.dataset.setting === 'year') crimeYear = Number(e.target.value);
-    else if (e.target.dataset.setting === 'metric') crimeMetric = e.target.value;
-    else return;
+    const el = e.target;
+    message = '';
+    if (el.id === 'compare-select') { if (el.value) add(el.value); return; }
+    if (el.dataset.setting === 'year') state.year = Number(el.value);
+    else if (el.dataset.setting === 'metric') state.metric = el.value;
+    else if ('highlight' in el.dataset) state.highlight = el.checked;
+    else if (el.dataset.year) {
+      const year = Number(el.dataset.year);
+      if (el.checked && state.years.length >= MAX) message = t('yearsPick');
+      else if (el.checked) state.years.push(year);
+      else state.years = state.years.filter((y) => y !== year);
+    } else return;
     render();
   });
-  onLanguage(render);
-  Promise.all([crimeReady, quartersReady, populationReady]).then(render).catch(console.error);
+
+  // ---- Cartes côte à côte ------------------------------------------------------------------
+  const side = document.getElementById('cmp-split');
+  const grid = document.getElementById('cmp-grid');
+  let maps = [];
+  let lock = false;
+  const dark = () => document.documentElement.dataset.theme === 'dark';
+
+  function drawPane(col, mapObject) {
+    const faint = { color: dark() ? '#6b7280' : '#94a3b8', weight: 0.8, fillColor: dark() ? '#2a2c35' : '#f8fafc', fillOpacity: 1, interactive: false };
+    const all = col.territory.type === 'quarter' ? quartersData.features : communes.map((c) => c.layer.feature);
+    L.geoJSON({ type: 'FeatureCollection', features: all }, { style: faint }).addTo(mapObject);
+    let bounds;
+    if (col.territory.type === 'region') {
+      L.geoJSON(region, { interactive: false, style: { color: col.color, weight: 3, fillColor: col.color, fillOpacity: 0.25 } }).addTo(mapObject);
+      bounds = L.geoJSON(region).getBounds();
+    } else {
+      const layer = L.geoJSON(col.territory.feature(), { interactive: false, style: { color: col.color, weight: 3.5, fillColor: col.color, fillOpacity: 0.4 } }).addTo(mapObject);
+      layer.bindTooltip(col.territory.name(), { permanent: true, direction: 'center', className: 'compare-tip' });
+      bounds = layer.getBounds();
+    }
+    mapObject.invalidateSize();
+    mapObject.fitBounds(bounds, { padding: [24, 24] });
+  }
+
+  function infoHtml(list, index, cols) {
+    return `<table class="compare-table pane-table"><tbody>${list.map((r) => {
+      if (r.group) return `<tr class="group"><th colspan="2">${r.group}</th></tr>`;
+      const v = r.values[index];
+      const max = Math.max(0, ...r.values.filter((x) => x !== null));
+      const bar = v !== null && max > 0 ? `<i class="bar" style="width:${Math.max(2, (v / max) * 100)}%;background:${cols[index].color}"></i>` : '';
+      return `<tr><th scope="row">${r.label}</th><td>${show(v, r.crime ? crimeDigits(v) : r.digits)}${bar}</td></tr>`;
+    }).join('')}</tbody></table>`;
+  }
+
+  function buildSide() {
+    const cols = columns();
+    maps.forEach((m) => m.remove());
+    maps = [];
+    grid.innerHTML = '';
+    grid.dataset.count = cols.length;
+    document.getElementById('cmp-title').textContent = t('sideBySide');
+    document.getElementById('cmp-controls').innerHTML = `<label class="inline">${t('crime')} ${metricSelect()}</label>`
+      + (state.mode === 'territories' ? ` <label class="inline">${t('year')} ${yearSelect()}</label>` : '');
+    document.getElementById('cmp-note').textContent = state.mode === 'time' ? t('crimeYears')
+      : (cols.some((c) => c.territory.type === 'quarter') ? `${t('noQuarterCrime')} ${t('quarterYearOnly')}` : t('crimeYears'));
+    document.getElementById('cmp-back').textContent = t('backCompare');
+    side.querySelectorAll('[data-lang]').forEach((el) => el.setAttribute('aria-pressed', String(el.dataset.lang === lang)));
+    const list = rows(cols);
+    const sameTerritory = cols.every((c) => c.territory.id === cols[0].territory.id);
+    cols.forEach((c, i) => {
+      const el = document.createElement('div');
+      el.className = 'cmp-pane';
+      el.innerHTML = `<h3 style="border-left:6px solid ${c.color}">${colTitle(c)}</h3><div class="cmp-map"></div><div class="cmp-info">${infoHtml(list, i, cols)}</div>`;
+      grid.appendChild(el);
+      const m = L.map(el.querySelector('.cmp-map'), { zoomControl: false, attributionControl: false, zoomSnap: 0.25, zoomDelta: 0.5, minZoom: 9 });
+      // Cartes d'un même territoire (comparaison dans le temps) : déplacements synchronisés
+      if (sameTerritory) {
+        m.on('move', () => {
+          if (lock) return;
+          lock = true;
+          maps.forEach((o) => { if (o !== m) o.setView(m.getCenter(), m.getZoom(), { animate: false }); });
+          lock = false;
+        });
+      }
+      maps.push(m);
+      drawPane(c, m);
+    });
+  }
+
+  function openSide() {
+    regionReady.then((r) => {
+      region = r;
+      const cols = columns();
+      if (cols.length < 2 || cols.length > MAX) return;
+      side.hidden = false;
+      document.body.classList.add('split-mode');
+      map.closePopup();
+      buildSide();
+    }).catch(console.error);
+  }
+
+  function closeSide() {
+    side.hidden = true;
+    document.body.classList.remove('split-mode');
+    maps.forEach((m) => m.remove());
+    maps = [];
+    map.invalidateSize();
+    render();
+  }
+  document.getElementById('cmp-back').addEventListener('click', closeSide);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !side.hidden) closeSide(); });
+  side.addEventListener('change', (e) => {
+    if (e.target.dataset.setting === 'metric') state.metric = e.target.value;
+    else if (e.target.dataset.setting === 'year') state.year = Number(e.target.value);
+    else return;
+    buildSide();
+  });
+  side.querySelectorAll('[data-lang]').forEach((el) => el.addEventListener('click', () => setLanguage(el.dataset.lang)));
+  new MutationObserver(() => { if (!side.hidden) buildSide(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  window.addEventListener('resize', () => maps.forEach((m) => m.invalidateSize()));
+
+  onLanguage(() => { if (!side.hidden) buildSide(); render(); });
+  Promise.all([crimeReady, quartersReady, populationReady]).then(() => render()).catch(console.error);
 })();
