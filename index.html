@@ -32,7 +32,10 @@
           <span class="thumb" aria-hidden="true">☀︎</span>
         </button>
       </div>
-      <button type="button" id="compare-open" class="action" data-i18n="compareTerritories"></button>
+      <div class="row">
+        <button type="button" id="compare-open" class="action" data-i18n="compareTerritories"></button>
+        <button type="button" id="split-open" class="action" data-i18n="splitOpen"></button>
+      </div>
 
       <details open>
         <summary data-i18n="limits"></summary>
@@ -151,6 +154,34 @@
   <aside id="commune-card" class="card commune-card" hidden></aside>
   <section id="compare" class="card compare-panel" hidden></section>
 
+  <section id="split" hidden>
+    <header class="split-bar card">
+      <button type="button" id="split-close" class="action" data-i18n="backToMap"></button>
+      <strong data-i18n="splitTitle"></strong>
+      <div class="seg" role="group" data-i18n-aria="mapsCount">
+        <button type="button" data-count="2" aria-pressed="false">2</button>
+        <button type="button" data-count="3" aria-pressed="false">3</button>
+        <button type="button" data-count="4" aria-pressed="true">4</button>
+      </div>
+      <select id="split-theme" data-i18n-aria="splitIndicator"></select>
+      <select id="split-metric" data-i18n-aria="splitMetric"></select>
+      <select id="split-level" data-i18n-aria="splitLevel"></select>
+      <button type="button" id="split-successive" class="action" data-i18n="successiveYears"></button>
+      <label class="inline"><input type="checkbox" id="split-sync" checked> <span data-i18n="syncMaps"></span></label>
+      <div class="lang-switch" role="group" aria-label="Langue / Taal / Language">
+        <button type="button" data-lang="fr" lang="fr">FR</button>
+        <button type="button" data-lang="nl" lang="nl">NL</button>
+        <button type="button" data-lang="en" lang="en">EN</button>
+      </div>
+      <button id="split-theme-toggle" class="theme-switch" type="button" role="switch" aria-label="Dark mode">
+        <span class="track-icon sun" aria-hidden="true">☀︎</span>
+        <span class="track-icon moon" aria-hidden="true">☾</span>
+        <span class="thumb" aria-hidden="true">☀︎</span>
+      </button>
+      <span id="split-note" class="note"></span>
+    </header>
+  </section>
+
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
   <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js"></script>
@@ -165,5 +196,6 @@
   <script src="compare.js"></script>
   <script src="transport.js"></script>
   <script src="risques.js"></script>
+  <script src="split.js"></script>
 </body>
 </html>
