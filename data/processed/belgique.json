@@ -1,0 +1,73 @@
+{
+ "population": {
+  "valeur": 11867634,
+  "date": "2026-01-01",
+  "source": "Statbel",
+  "url": "https://statbel.fgov.be/fr/themes/population",
+  "verifie": true
+ },
+ "superficie": {
+  "valeur": 30690,
+  "unite": "km²",
+  "date": "2025",
+  "source": "Statbel, utilisation du sol selon le cadastre",
+  "url": "https://statbel.fgov.be/en/themes/housing/land-use-according-land-register",
+  "verifie": true,
+  "remarque": "Statbel donnait 30 688 km² dans une publication précédente."
+ },
+ "pib": {
+  "valeur": 642.0,
+  "unite": "milliards €",
+  "date": "2025",
+  "par_habitant": 48700,
+  "source": "BNB, d'après le Trésor français",
+  "url": "https://www.tresor.economie.gouv.fr/Pays/BE/situation-economique-et-financiere-de-la-belgique",
+  "verifie": true
+ },
+ "routes": {
+  "total_km": 155210,
+  "autoroutes_km": 1763,
+  "date": "total 2023 ; autoroutes fin 2015",
+  "source": "ERF, d'après Eurostat et la Commission européenne",
+  "url": "https://erf.be/statistics/road-network-2025/",
+  "verifie": true,
+  "remarque": "Les sources divergent : 118 414 km (CIA, sans date) ou 154 012 km selon d'autres tableaux."
+ },
+ "rail": {
+  "lignes_km": 3617,
+  "voies_km": 6555,
+  "date": "2022",
+  "source": "Infrabel, rapport annuel de sécurité 2022",
+  "url": "https://www.Infrabel.be/sites/default/files/generated/files/report/Rapport%20annuel%20de%20se%CC%81curite%CC%81%202022.pdf",
+  "verifie": true
+ },
+ "air": {
+  "commerciaux": 5,
+  "passagers": 36000000,
+  "date_passagers": "2025",
+  "source": "Statbel, transport aérien",
+  "url": "https://statbel.fgov.be/fr/themes/mobilite/transport/transport-aerien",
+  "verifie": false,
+  "carte": {
+   "civil": 5,
+   "militaire": 13,
+   "aérodrome": 31
+  }
+ },
+ "ports": {
+  "carte": {
+   "maritime": 4,
+   "intérieur": 3
+  },
+  "anvers_bruges_mt": 290,
+  "source": "Port d'Anvers-Bruges",
+  "url": "https://www.portofantwerpbruges.com/en/our-port/world-port",
+  "verifie": false,
+  "statbel": {
+   "charges_mt": 120.3,
+   "decharges_mt": 146.2,
+   "date": "2025",
+   "url": "https://statbel.fgov.be/fr/themes/mobilite/transport/navigation-maritime"
+  }
+ }
+}

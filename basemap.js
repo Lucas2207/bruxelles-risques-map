@@ -23,6 +23,8 @@
         layer.filter = ['all', layer.filter, ['!', ['within', region.features[0].geometry]]];
       }
       if (layer.id.startsWith('label_country')) {
+        // Le nom de la Belgique est celui de labels.js, cliquable
+        layer.filter = ['all', layer.filter, ['!=', ['get', 'iso_a2'], 'BE']];
         Object.assign(layer.layout, { 'text-transform': 'uppercase', 'text-letter-spacing': 0.08 });
       }
       if (layer.id.startsWith('water')) layer.paint = { ...layer.paint, 'text-color': '#2f5f7a' };

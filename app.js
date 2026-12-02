@@ -34,6 +34,7 @@ contactsReady.then((data) => { contacts = data; }).catch(console.error);
 // Commune sélectionnée (code INS) : voir commune.js
 let selectedCommune = null;
 const selectionListeners = [];
+document.getElementById('commune-select').addEventListener('change', (e) => selectCommune(e.target.value || null));
 const onSelection = (listener) => selectionListeners.push(listener);
 
 // Marges laissées aux encarts quand on cadre la carte
@@ -45,6 +46,7 @@ function framing() {
 function selectCommune(code) {
   selectedCommune = code;
   map.closePopup();
+  document.getElementById('commune-select').value = code || '';
   selectionListeners.forEach((listener) => listener());
   const commune = communes.find((c) => c.properties.NISCODE === code);
   if (commune) map.fitBounds(commune.layer.getBounds(), framing());
@@ -110,6 +112,11 @@ function refreshCommunes() {
 
 function refreshNames() {
   communes.sort((a, b) => communeName(a.properties).localeCompare(communeName(b.properties), lang));
+  // Menu déroulant des communes (la recherche par nom reste disponible dessous)
+  const select = document.getElementById('commune-select');
+  select.innerHTML = `<option value="">${t('chooseCommune')}</option>`
+    + communes.map((c) => `<option value="${c.properties.NISCODE}">${communeName(c.properties)}</option>`).join('');
+  select.value = selectedCommune || '';
   const list = document.getElementById('communes-list');
   communes.forEach((c) => {
     c.button.textContent = communeName(c.properties);

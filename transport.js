@@ -1,7 +1,7 @@
 // Transports en commun (Bruxelles Mobilité) : lignes, arrêts, choix d'une ligne ; gares et aéroports.
-const hubs = { stations: [], airports: [] }; // utilisé aussi par labels.js
-const hubsReady = Promise.all([getJson('transport/gares.geojson'), getJson('transport/aeroports.geojson')])
-  .then(([stations, airports]) => { hubs.stations = stations.features; hubs.airports = airports.features; });
+const hubs = { stations: [], airports: [], ports: [] }; // utilisé aussi par labels.js
+const hubsReady = Promise.all([getJson('transport/gares.geojson'), getJson('transport/aeroports_be.geojson'), getJson('transport/ports.geojson')])
+  .then(([stations, airports, ports]) => { hubs.stations = stations.features; hubs.airports = airports.features; hubs.ports = ports.features; });
 let transportLegend = () => [];
 
 (() => {
@@ -88,11 +88,18 @@ let transportLegend = () => [];
     const add = (feature, options, kindLabel) => {
       const [lon, lat] = feature.geometry.coordinates;
       L.marker([lat, lon], { icon: options, title: feature.properties.names[lang], zIndexOffset: 500 })
-        .bindPopup(() => `<b>${feature.properties.names[lang]}</b><br>${t(kindLabel)}`).addTo(hubGroup);
+        .bindPopup(() => `<b>${feature.properties.names[lang]}</b><br>${t(kindLabel)}${feature.properties.icao ? ` (${feature.properties.icao})` : ''}${feature.properties.type === 'maritime' || feature.properties.type === 'intérieur' ? `<br><small>${t('portPoint')}</small>` : ''}`).addTo(hubGroup);
     };
     if (map.getZoom() >= 10.5) hubs.stations.forEach((f) => add(f, icon('station', '🚆︎', map.getZoom() >= 13 ? 20 : 15), 'station'));
-    hubs.airports.forEach((f) => add(f, icon(`airport ${f.properties.type}`, '✈︎', 30),
-      f.properties.type === 'militaire' ? 'militaryAirport' : 'airport'));
+    // Aéroports de toute la Belgique : les aérodromes légers seulement à partir de l'échelle régionale
+    const AIR = { civil: ['civil', 30, 'airport'], militaire: ['militaire', 26, 'militaryAirport'], 'aérodrome': ['aerodrome', 16, 'aerodrome'] };
+    hubs.airports.forEach((f) => {
+      const [cls, size, label] = AIR[f.properties.type];
+      if (cls === 'aerodrome' && map.getZoom() < 10) return;
+      add(f, icon(`airport ${cls}`, '✈︎', size), label);
+    });
+    hubs.ports.forEach((f) => add(f, icon(`port ${f.properties.type === 'maritime' ? 'maritime' : 'inland'}`, '⚓︎', f.properties.type === 'maritime' ? 26 : 22),
+      f.properties.type === 'maritime' ? 'seaport' : 'inlandPort'));
   }
 
   async function fillSelect() {
@@ -143,7 +150,8 @@ let transportLegend = () => [];
   Promise.all([hubsReady, regionReady]).then(([, region]) => {
     drawHubs();
     const bounds = L.geoJSON(region).getBounds();
-    hubs.airports.forEach(({ geometry }) => bounds.extend([geometry.coordinates[1], geometry.coordinates[0] + 0.02]));
+    // La première vue reste la Région et ses deux aéroports voisins (Zaventem, Melsbroek)
+    hubs.airports.filter((f) => ['EBBR', 'EBMB'].includes(f.properties.icao)).forEach(({ geometry }) => bounds.extend([geometry.coordinates[1], geometry.coordinates[0] + 0.02]));
     setTimeout(() => { if (!selectedCommune) map.fitBounds(bounds, framing()); }, 300);
   }).catch(console.error);
   getJson('transport/info.json').then((info) => {

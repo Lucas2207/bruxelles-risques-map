@@ -8,8 +8,9 @@ const quartersReady = getJson('quartiers.geojson').then((data) => { quartersData
 (() => {
   // Forêt, bois et parcs parmi les quartiers (codes 900 et plus)
   const isNatural = (p) => p.code >= 900;
+  const COUNTRY_LABEL = L.latLng(50.5, 4.75); // vers le centre du pays, loin de l'étiquette de Bruxelles
   // [largeur moyenne d'un caractère, hauteur] en pixels, pour éviter les chevauchements (voir style.css)
-  const SIZE = { capital: [11.5, 25], place: [9.4, 21], quarter: [6.6, 15], natural: [6.6, 15], airport: [7.6, 17], station: [6.4, 15] };
+  const SIZE = { capital: [11.5, 25], place: [9.4, 21], quarter: [6.6, 15], natural: [6.6, 15], airport: [7.6, 17], station: [6.4, 15], port: [7, 16], country: [15, 30] };
   // Quartiers à partir de l'échelle « 500 m » : 100 pixels représentent alors moins d'un kilomètre
   const quarterScale = () => {
     const y = map.getSize().y / 2;
@@ -34,12 +35,15 @@ const quartersReady = getJson('quartiers.geojson').then((data) => { quartersData
         const [lon, lat] = f.geometry.coordinates;
         hubNames.push({ name: (f.properties.short || f.properties.names)[lang], at: L.latLng(lat, lon), kind, below: 22 });
       };
-      hubs.airports.forEach((f) => push(f, 'airport'));
+      // Aéroports civils nommés de loin ; bases militaires à l'échelle d'une province ; aérodromes légers à l'échelle régionale
+      hubs.airports.filter((f) => ({ civil: 0, militaire: 9, 'aérodrome': 11.5 }[f.properties.type] <= zoom)).forEach((f) => push(f, 'airport'));
+      hubs.ports.filter((f) => zoom >= (f.properties.type === 'maritime' ? 7.5 : 9)).forEach((f) => push(f, 'port'));
       hubs.stations.filter((f) => (zoom >= 13.5 ? true : major.test(f.properties.names.fr) && zoom >= 11.5)
         && !f.properties.names.fr.startsWith('Brussels Airport')).forEach((f) => push(f, 'station'));
     }
     if (zoom < 10.75) {
       if (regionBounds) list.push({ name: t('city'), at: regionBounds.getCenter(), kind: 'capital' });
+      if (zoom < 9.75) list.unshift({ name: t('countryName'), at: COUNTRY_LABEL, kind: 'country', country: true });
       return list.concat(hubNames);
     }
     const capital = (p) => (p.NAMEFRE === 'Bruxelles' ? 1 : 0);
@@ -48,13 +52,14 @@ const quartersReady = getJson('quartiers.geojson').then((data) => { quartersData
     });
     if (quarterScale() && quartersData) {
       [...quartersData.features].filter((f) => !selectedCommune || communeOfQuarter(f.properties) === selectedCommune).sort((a, b) => b.properties.population - a.properties.population).forEach(({ properties: p }) => {
-        list.push({ name: quarterName(p), at: L.latLng(p.label_lat, p.label_lon), kind: isNatural(p) ? 'natural' : 'quarter' });
+        list.push({ name: quarterName(p), at: L.latLng(p.label_lat, p.label_lon), kind: isNatural(p) ? 'natural' : 'quarter', quarter: p });
       });
     }
-    // Communes d'abord, puis gares et aéroports, puis quartiers
+    // Communes d'abord, puis aéroports, puis tous les quartiers, puis gares (qui cèdent la place aux quartiers)
     const firstQuarter = list.findIndex((item) => item.kind === 'quarter' || item.kind === 'natural');
-    list.splice(firstQuarter < 0 ? list.length : firstQuarter, 0, ...hubNames);
-    return list;
+    const at = firstQuarter < 0 ? list.length : firstQuarter;
+    list.splice(at, 0, ...hubNames.filter((h) => h.kind === 'airport'));
+    return list.concat(hubNames.filter((h) => h.kind !== 'airport'));
   }
 
   function render() {
@@ -63,23 +68,34 @@ const quartersReady = getJson('quartiers.geojson').then((data) => { quartersData
     const bounds = map.getBounds();
     const placed = [];
     const hits = (b) => placed.some((a) => b.x < a.x + a.w && b.x + b.w > a.x && b.y < a.y + a.h && b.y + b.h > a.y);
-    candidates().forEach(({ name, at, kind, code, below = 0 }) => {
+    candidates().forEach(({ name, at, kind, code, quarter, country, below = 0 }) => {
       if (!bounds.contains(at)) return;
       const point = map.latLngToContainerPoint(at).add([0, below]);
       const [charWidth, h] = SIZE[kind];
       const w = name.length * charWidth + 6;
-      const offsets = code ? [[0, 0], [0, h], [0, -h], [w / 3, 0], [-w / 3, 0], [0, 2 * h], [0, -2 * h]] : [[0, 0], [0, h], [0, -h]];
+      const offsets = code || quarter || country
+        ? [[0, 0], [0, h], [0, -h], [w / 3, 0], [-w / 3, 0], [0, 2 * h], [0, -2 * h], [w / 2, h], [-w / 2, h], [w / 2, -h], [-w / 2, -h], [0, 3 * h], [0, -3 * h]]
+        : [[0, 0], [0, h], [0, -h]];
       const box = ([dx, dy]) => ({ x: point.x + dx - w / 2, y: point.y + dy - h / 2, w, h });
-      const offset = offsets.find((o) => !hits(box(o)));
+      let offset = offsets.find((o) => !hits(box(o)));
+      // Tous les quartiers doivent apparaître à l'échelle 500 m : à défaut de place libre, on garde le placement le moins gênant
+      if (!offset && quarter) {
+        const overlap = (b) => placed.reduce((sum, a) => sum + Math.max(0, Math.min(b.x + b.w, a.x + a.w) - Math.max(b.x, a.x)) * Math.max(0, Math.min(b.y + b.h, a.y + a.h) - Math.max(b.y, a.y)), 0);
+        offset = offsets.reduce((best, o) => (overlap(box(o)) < overlap(box(best)) ? o : best), offsets[0]);
+      }
       if (!offset) return;
       placed.push(box(offset));
       const position = offset[0] || offset[1] || below ? map.containerPointToLatLng(point.add(offset)) : at;
+      const clickable = Boolean(code || quarter || country);
       const marker = L.marker(position, {
-        interactive: Boolean(code), keyboard: Boolean(code),
+        interactive: clickable, keyboard: clickable,
         icon: L.divIcon({ className: `map-label ${kind}${code === selectedCommune && code ? ' selected' : ''}`, iconSize: null,
           html: `<span class="label-inner">${name}</span>` }),
       }).addTo(labelLayer);
+      // Commune : zoom et mise en évidence ; quartier : fenêtre avec ses chiffres (le territoire lui-même ne réagit pas au clic)
       if (code) marker.on('click keypress', () => selectCommune(code));
+      if (country) marker.on('click keypress', () => showCountry());
+      if (quarter) marker.on('click keypress', () => L.popup().setLatLng(position).setContent(quarterPopup(quarter)).openOn(map));
     });
   }
 

@@ -23,8 +23,8 @@
       <div class="toolbar">
         <div class="lang-switch" role="group" aria-label="Langue / Taal / Language">
           <button type="button" data-lang="fr" lang="fr">FR</button>
-          <button type="button" data-lang="nl" lang="nl">NL</button>
           <button type="button" data-lang="en" lang="en">EN</button>
+          <button type="button" data-lang="nl" lang="nl">NL</button>
         </div>
         <button id="theme-toggle" class="theme-switch" type="button" role="switch" aria-checked="false" aria-label="Dark mode">
           <span class="track-icon sun" aria-hidden="true">☀︎</span>
@@ -124,6 +124,7 @@
 
       <details>
         <summary data-i18n="communes"></summary>
+        <select id="commune-select" data-i18n-aria="chooseCommune"></select>
         <input id="search" type="search" data-i18n-placeholder="search">
         <ul id="communes-list"></ul>
       </details>
@@ -152,6 +153,7 @@
   </aside>
 
   <aside id="commune-card" class="card commune-card" hidden></aside>
+  <aside id="country-card" class="card commune-card" hidden></aside>
   <section id="compare" class="card compare-panel" hidden></section>
 
   <section id="split" hidden>
@@ -170,8 +172,8 @@
       <label class="inline"><input type="checkbox" id="split-sync" checked> <span data-i18n="syncMaps"></span></label>
       <div class="lang-switch" role="group" aria-label="Langue / Taal / Language">
         <button type="button" data-lang="fr" lang="fr">FR</button>
-        <button type="button" data-lang="nl" lang="nl">NL</button>
         <button type="button" data-lang="en" lang="en">EN</button>
+        <button type="button" data-lang="nl" lang="nl">NL</button>
       </div>
       <button id="split-theme-toggle" class="theme-switch" type="button" role="switch" aria-label="Dark mode">
         <span class="track-icon sun" aria-hidden="true">☀︎</span>
@@ -197,5 +199,6 @@
   <script src="transport.js"></script>
   <script src="risques.js"></script>
   <script src="split.js"></script>
+  <script src="country.js"></script>
 </body>
 </html>
