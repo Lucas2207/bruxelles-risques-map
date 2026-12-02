@@ -15,7 +15,7 @@ const riskApi = {};
     extension: { color: '#0f5f8c', weight: 2.2, dashArray: '3 7', fillColor: '#0ea5e9', fillOpacity: 0.07 },
   };
   const VOLT = (kv) => (kv >= 380 ? '#5b21b6' : kv >= 220 ? '#8b5cf6' : '#c4b5fd');
-  const NATIONAL = ['chk-seveso', 'chk-seveso-zones', 'chk-power', 'chk-subs', 'chk-nuclear', 'chk-nuclear-zones', 'chk-nuclear-ext'];
+  const NATIONAL = ['chk-seveso', 'chk-seveso-zones', 'chk-power', 'chk-subs', 'chk-nuclear', 'chk-nuclear-zones', 'chk-nuclear-ext', 'show-air'];
   // [identifiant de case, groupe, clé du libellé]
   const DEFS = [
     ['chk-flood25', 'naturalRisks', 'flood25'], ['chk-flood100', 'naturalRisks', 'flood100'], ['chk-flood1000', 'naturalRisks', 'flood1000'],
