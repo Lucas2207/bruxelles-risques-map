@@ -67,7 +67,8 @@ const riskApi = {};
         [geometry.coordinates[1], geometry.coordinates[0]], { pane: 'riskMarkers', radius: p.seuil === 'haut' ? 7 : 5, color: '#fff', weight: 1.2,
           fillColor: LEVEL[p.seuil], fillOpacity: 0.95 },
       ).bindPopup(() => `<b>${p.nom}</b><br>${t(`seuil_${p.seuil}`)} – ${t(`region_${p.region}`)}<br>${row(t('address'), p.adresse)}`
-        + `${p.rayon ? `${row(t('effectsDistance'), `${number(p.rayon)} m`)}` : ''}${km(p)}`)));
+        + `${p.rayon ? `${row(t('effectsDistance'), `${number(p.rayon)} m`)}` : ''}${p.risques ? row(t('riskTypes'), p.risques.length ? p.risques.map((k) => t(`risk_${k}`)).join(', ') : '–') : ''}`
+        + `${p.transfrontalier ? `${t('crossBorder')}<br>` : ''}${p.inspection ? row(t('lastInspection'), new Date(p.inspection).toLocaleDateString(LOCALES[lang], { year: 'numeric', month: 'long', day: 'numeric' })) : ''}${km(p)}`)));
     },
     async 'seveso-zones'() {
       return L.geoJSON(await load('seveso_zones'), { pane: 'riskAreas', interactive: false,
@@ -109,8 +110,14 @@ const riskApi = {};
     const on = checkbox(id).checked;
     if (on && !layers[id]) layers[id] = await builderOf(id)();
     if (layers[id]) toggle(layers[id], checkbox(id).checked);
-    // Les zones partent des sites : cocher une zone affiche aussi les centrales
-    if (on && (id === 'chk-nuclear-zones' || id === 'chk-nuclear-ext') && !checkbox('chk-nuclear').checked) { checkbox('chk-nuclear').checked = true; await apply('chk-nuclear'); }
+    // Les zones partent des sites : le symbole de la centrale reste affiché tant qu'une zone l'est, même si la case des sites est décochée
+    if (['chk-nuclear', 'chk-nuclear-zones', 'chk-nuclear-ext'].includes(id)) {
+      const zonesOn = checkbox('chk-nuclear-zones').checked || checkbox('chk-nuclear-ext').checked;
+      if (on && id !== 'chk-nuclear' && !checkbox('chk-nuclear').checked) checkbox('chk-nuclear').checked = true;
+      const show = checkbox('chk-nuclear').checked || zonesOn;
+      if (show && !layers['chk-nuclear']) layers['chk-nuclear'] = await builders.nuclear();
+      toggle(layers['chk-nuclear'], show);
+    }
     // Étendues dans l'ordre : les aléas faibles dessous, les élevés dessus
     [1000, 100, 25].forEach((level) => { const layer = layers[`chk-flood${level}`]; if (layer && map.hasLayer(layer)) layer.bringToFront(); });
     if (on && NATIONAL.includes(id) && !fitted && !selectedCommune) { fitted = true; map.fitBounds(BELGIUM, { padding: [20, 20] }); }
