@@ -44,7 +44,8 @@ const riskApi = {};
   const day = (iso) => new Date(iso).toLocaleDateString(LOCALES[lang], { day: 'numeric', month: 'short', year: 'numeric' });
   const reactorsHtml = (p) => (!p.reacteurs ? '' : `<table class="reactors"><tr><th></th><th>MW</th><th>${t('inService')}</th><th>${t('statusLabel')}</th></tr>`
     + p.reacteurs.map((r) => `<tr><td>${r.nom}</td><td>${number(r.mw)}</td><td>${new Date(r.service).getFullYear()}</td>`
-      + `<td>${r.etat === 'arrêt' ? `${t('shutDown')} ${day(r.fin)}` : `${t('licensedUntil')} ${new Date(r.fin).getFullYear()}`}</td></tr>`).join('')
+      + `<td>${r.etat === 'arrêt' ? `${t('shutDown')} ${day(r.fin)}` : `${t('licensedUntil')} ${new Date(r.fin).getFullYear()}`}</td></tr>`
+      + (r.arret ? `<tr><td colspan="4"><small>${t('outage2026')} ${day(r.arret.debut)} → ${day(r.arret.reprise)}. ${t('outageAfter')} ${day(r.arret.dernier_message)}. <a href="${p.arrets_source}" target="_blank" rel="noopener">Nord Pool UMM</a></small></td></tr>` : '')).join('')
     + `</table><small>${t('reactorNote')} <a href="${p.reacteurs_source}" target="_blank" rel="noopener">ENGIE Electrabel</a></small>`);
 
   const builders = {
