@@ -1,12 +1,16 @@
 // Couche population : population et densité par commune (IBSA / Statbel)
 // getPopulation(ins, annee) sert aussi au taux de criminalité par habitant.
 let population;
+let sectorsData;
+const sectorsReady = () => (sectorsData ? Promise.resolve(sectorsData) : getJson('secteurs.geojson').then((json) => { sectorsData = json; return json; }));
 const populationReady = getJson('population.json').then((json) => { population = json; return json; });
 const getPopulation = (ins, year) => population.communes[ins][population.annees.indexOf(year)];
 let popLayer;
 
 (() => {
   const COLORS = ['#eff3ff', '#bdd7e7', '#6baed6', '#3182bd', '#08519c'];
+  // Les 145 quartiers permettent un découpage plus fin que les 19 communes
+  const QUARTER_COLORS = ['#f1f6fc', '#d3e3f3', '#a9cce5', '#7fb2d8', '#4f93c8', '#2b6cae', '#0b3d7a'];
   const toggleBox = checkbox('show-pop');
   const options = document.getElementById('pop-options');
   const metricSelect = document.getElementById('pop-metric');
@@ -30,12 +34,12 @@ let popLayer;
     return [0.2, 0.4, 0.6, 0.8].map((q) => all[Math.floor(q * (all.length - 1))]);
   }
 
-  const colorFor = (v, limits) => COLORS[limits.filter((limit) => v > limit).length];
+  const colorFor = (v, limits, colors = COLORS) => colors[limits.filter((limit) => v > limit).length];
 
-  function showLegend(title, limits) {
+  function showLegend(title, limits, colors = COLORS) {
     const bounds = [0, ...limits];
-    mapLegend.setTheme(title, COLORS.map((color, i) => [color,
-      i === COLORS.length - 1 ? `${t('moreThan')} ${format(bounds[i])}` : `${i ? number(Math.round(bounds[i]) + 1) : 0} – ${format(bounds[i + 1])}`]));
+    mapLegend.setTheme(title, colors.map((color, i) => [color,
+      i === colors.length - 1 ? `${t('moreThan')} ${format(bounds[i])}` : `${i ? number(Math.round(bounds[i]) + 1) : 0} – ${format(bounds[i + 1])}`]));
   }
 
   function removeQuarters() {
@@ -43,36 +47,46 @@ let popLayer;
     if (outlines) map.removeLayer(outlines);
   }
 
+  // Quartiers (145, 2025) ou secteurs statistiques (749, 2026) : même rendu, 7 classes
   async function renderQuarters() {
-    await quartersReady;
+    const sectors = levelSelect.value === 'secteurs';
+    const data = sectors ? await sectorsReady() : await quartersReady.then(() => quartersData);
     // L'utilisateur a pu changer d'avis pendant le chargement
-    if (!toggleBox.checked || levelSelect.value !== 'quartiers') return;
+    if (!toggleBox.checked || levelSelect.value !== (sectors ? 'secteurs' : 'quartiers')) return;
     removeQuarters();
     const field = metricSelect.value === 'density' ? 'densite' : 'population';
-    const all = quartersData.features.map((f) => f.properties[field]).filter((v) => v !== null).sort((a, b) => a - b);
-    const limits = [0.2, 0.4, 0.6, 0.8].map((q) => all[Math.floor(q * (all.length - 1))]);
-    quarters = L.geoJSON(quartersData, {
+    const all = data.features.map((f) => f.properties[field]).filter((v) => v !== null).sort((a, b) => a - b);
+    const limits = Array.from({ length: QUARTER_COLORS.length - 1 }, (_, i) => all[Math.floor(((i + 1) / QUARTER_COLORS.length) * (all.length - 1))]);
+    quarters = L.geoJSON(data, {
       pane: 'quarters',
       // Commune choisie : seuls ses quartiers sont affichés
-      filter: (f) => !selectedCommune || communeOfQuarter(f.properties) === selectedCommune,
+      filter: (f) => !selectedCommune || (sectors ? f.properties.commune : communeOfQuarter(f.properties)) === selectedCommune,
       style: (f) => ({
         color: '#fff', weight: 0.8, fillOpacity: 0.8,
-        fillColor: f.properties[field] === null ? NO_DATA : colorFor(f.properties[field], limits),
+        fillColor: f.properties[field] === null ? NO_DATA : colorFor(f.properties[field], limits, QUARTER_COLORS),
       }),
-      interactive: false,
+      interactive: sectors,
+      onEachFeature: (f, layer) => {
+        if (!sectors) return;
+        const q = f.properties;
+        layer.bindTooltip(`<b>${q.nom[lang] || q.nom.fr}</b><br>${number(q.population)} ${t('residents').toLowerCase()}${q.densite === null ? '' : `<br>${number(Math.round(q.densite))} ${t('unitKm2Short')}`}`, { sticky: true });
+      },
     }).addTo(map);
     outlines = outlines || L.geoJSON(communesLayer.toGeoJSON(), {
       pane: 'outlines', interactive: false, style: { color: '#111827', weight: 1.8, fill: false },
     });
     outlines.addTo(map);
-    showLegend(`${field === 'densite' ? t('density') : t('population')} ${t('perQuarter')}, 2025`, limits);
+    showLegend(`${field === 'densite' ? t('density') : t('population')} ${t(sectors ? 'perSector' : 'perQuarter')}, ${sectors ? 2026 : 2025}`, limits, QUARTER_COLORS);
   }
 
   function render() {
-    const byQuarter = levelSelect.value === 'quartiers';
+    const byQuarter = levelSelect.value !== 'communes';
     options.hidden = !toggleBox.checked;
     yearSelect.hidden = byQuarter;
-    document.getElementById('pop-note').hidden = !byQuarter;
+    const note = document.getElementById('pop-note');
+    note.hidden = !byQuarter;
+    note.dataset.i18n = levelSelect.value === 'secteurs' ? 'sectorNote' : 'quarterNote';
+    note.textContent = t(note.dataset.i18n);
     removeQuarters();
     if (toggleBox.checked && byQuarter && communesLayer) {
       if (checkbox('show-crime').checked) checkbox('show-crime').click();
@@ -105,11 +119,11 @@ let popLayer;
 
   [toggleBox, levelSelect, metricSelect, yearSelect].forEach((el) => el.addEventListener('change', render));
   onLanguage(() => { if (toggleBox.checked) render(); });
-  onSelection(() => { if (toggleBox.checked && levelSelect.value === 'quartiers') render(); });
+  onSelection(() => { if (toggleBox.checked && levelSelect.value !== 'communes') render(); });
 
   // Utilisé par la fiche de commune
   popLayer = {
-    quartersShown: () => toggleBox.checked && levelSelect.value === 'quartiers',
+    quartersShown: () => toggleBox.checked && levelSelect.value !== 'communes',
     showQuarters(on) {
       levelSelect.value = 'quartiers';
       toggleBox.checked = on;

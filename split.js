@@ -2,6 +2,7 @@
 // Les communes ont plusieurs années (population 2021–2026, criminalité 2021–2025) ; les quartiers n'ont que 2025.
 (() => {
   const BLUES = ['#eff3ff', '#bdd7e7', '#6baed6', '#3182bd', '#08519c'];
+  const BLUES_QUARTERS = ['#f1f6fc', '#d3e3f3', '#a9cce5', '#7fb2d8', '#4f93c8', '#2b6cae', '#0b3d7a'];
   const REDS = ['#fee5d9', '#fcae91', '#fb6a4a', '#de2d26', '#a50f15'];
   const NO_DATA = '#d1d5db';
   const POP_THEMES = ['density', 'residents'];
@@ -38,10 +39,11 @@
   // Mêmes seuils (quintiles sur toutes les années) pour toutes les cartes d'un même indicateur : couleurs comparables
   function limitsFor(theme) {
     const all = territories(theme).flatMap((f) => yearsOf(theme).map((y) => valueOf(theme, y, f.properties))).filter((v) => v !== null).sort((a, b) => a - b);
-    const quantiles = [0.2, 0.4, 0.6, 0.8].map((q) => all[Math.floor(q * (all.length - 1))]);
+    const n = colors(theme).length;
+    const quantiles = Array.from({ length: n - 1 }, (_, i) => all[Math.floor(((i + 1) / n) * (all.length - 1))]);
     return isPop(theme) ? quantiles : [...new Set(quantiles)].filter((limit) => limit > 0 && limit < all[all.length - 1]);
   }
-  const colors = (theme) => (isPop(theme) ? BLUES : REDS);
+  const colors = (theme) => (isPop(theme) ? (levelOf(theme) === 'quartiers' ? BLUES_QUARTERS : BLUES) : REDS);
 
   function legendHtml(pane) {
     const limits = limitsFor(pane.theme);
