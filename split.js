@@ -48,7 +48,7 @@
     const palette = colors(pane.theme).slice(0, limits.length + 1);
     const bounds = [0, ...limits];
     const rows = palette.map((color, i) => `<div><i class="swatch fill" style="background:${color}"></i><span>${i === palette.length - 1
-      ? `${t('moreThan')} ${format(bounds[i])}` : `${format(bounds[i])} – ${format(bounds[i + 1])}`}</span></div>`).join('');
+      ? `${t('moreThan')} ${format(bounds[i])}` : `${isPop(pane.theme) && i ? number(Math.round(bounds[i]) + 1) : format(bounds[i])} – ${format(bounds[i + 1])}`}</span></div>`).join('');
     const level = levelOf(pane.theme) === 'quartiers' ? ` ${t('perQuarter')}` : '';
     return `<p class="legend-title">${themeLabel(pane.theme)}${level}<br>${unitOf(pane.theme)}</p>${rows}`;
   }

@@ -7,15 +7,22 @@ const riskApi = {};
   const BELGIUM = L.latLngBounds([49.45, 2.5], [51.6, 6.45]);
   const FLOOD = { 25: ['#08519c', 'T25'], 100: ['#3182bd', 'T100'], 1000: ['#9ecae1', 'T1000'] };
   const LEVEL = { haut: '#c0392b', bas: '#f59e0b', inconnu: '#7f8c8d' };
+  // Zones du plan d'urgence nucléaire : réflexe, évacuation, mise à l'abri et iode, extension
+  const NUC = {
+    reflexe: { color: '#b91c1c', weight: 1.2, fillColor: '#ef4444', fillOpacity: 0.3 },
+    evacuation: { color: '#c2410c', weight: 1.2, fillColor: '#f97316', fillOpacity: 0.2 },
+    abri: { color: '#9a6b00', weight: 1.4, dashArray: '6 5', fillColor: '#f5c518', fillOpacity: 0.1 },
+    extension: { color: '#9a6b00', weight: 1, dashArray: '2 6', fillColor: '#f5c518', fillOpacity: 0.04 },
+  };
   const VOLT = (kv) => (kv >= 380 ? '#5b21b6' : kv >= 220 ? '#8b5cf6' : '#c4b5fd');
-  const NATIONAL = ['chk-seveso', 'chk-seveso-zones', 'chk-power', 'chk-subs', 'chk-nuclear', 'chk-nuclear-zones'];
+  const NATIONAL = ['chk-seveso', 'chk-seveso-zones', 'chk-power', 'chk-subs', 'chk-nuclear', 'chk-nuclear-zones', 'chk-nuclear-ext'];
   // [identifiant de case, groupe, clé du libellé]
   const DEFS = [
     ['chk-flood25', 'naturalRisks', 'flood25'], ['chk-flood100', 'naturalRisks', 'flood100'], ['chk-flood1000', 'naturalRisks', 'flood1000'],
     ['chk-quake', 'naturalRisks', 'quake'],
     ['chk-seveso', 'industrialRisks', 'seveso'], ['chk-seveso-zones', 'industrialRisks', 'sevesoZones'],
     ['chk-power', 'industrialRisks', 'power'], ['chk-subs', 'industrialRisks', 'subs'],
-    ['chk-nuclear', 'industrialRisks', 'nuclear'], ['chk-nuclear-zones', 'industrialRisks', 'nuclearZones'],
+    ['chk-nuclear', 'industrialRisks', 'nuclear'], ['chk-nuclear-zones', 'industrialRisks', 'nuclearZones'], ['chk-nuclear-ext', 'industrialRisks', 'nuclearExt'],
   ];
   DEFS.forEach(([id, group, label]) => riskLayers.push({ id, group, label }));
 
@@ -74,11 +81,13 @@ const riskApi = {};
         [geometry.coordinates[1], geometry.coordinates[0]], { pane: 'riskMarkers', icon: icon('nuclear', '☢︎', 28) },
       ).bindTooltip(() => p.noms[lang], { permanent: true, direction: 'right', offset: [14, 0], className: 'risk-tip' })
         .bindPopup(() => `<b>${p.noms[lang]}</b><br>${t(`nk_${p.kind}`)} – ${t(`country_${p.pays}`)}<br>`
-          + `${p.rayon ? `${t('emergencyZone')} : ${p.rayon} km<br>` : ''}${km(p)}`)));
+          + `${Object.entries(p.zones || {}).map(([zone, radius]) => `${t(`nz_${zone}`)} : ${radius} km<br>`).join('')}${km(p)}`)));
     },
     async 'nuclear-zones'() {
-      return L.geoJSON(await load('nucleaire_zones'), { pane: 'riskAreas', interactive: false,
-        style: { color: '#9a6b00', weight: 1.4, dashArray: '6 5', fillColor: '#f5c518', fillOpacity: 0.1 } });
+      return L.geoJSON((await load('nucleaire_zones')).filter((f) => f.properties.zone !== 'extension'), { pane: 'riskAreas', interactive: false, style: ({ properties: p }) => NUC[p.zone] });
+    },
+    async 'nuclear-ext'() {
+      return L.geoJSON((await load('nucleaire_zones')).filter((f) => f.properties.zone === 'extension'), { pane: 'riskAreas', interactive: false, style: NUC.extension });
     },
   };
   const builderOf = (id) => {
@@ -123,7 +132,8 @@ const riskApi = {};
       on('chk-power') ? sym('power', '⚡︎', t('power')) : '',
       on('chk-subs') ? dot(VOLT(380), '380 kV', 'sq') + dot(VOLT(220), '220 kV', 'sq') + dot(VOLT(150), '150 kV', 'sq') : '',
       on('chk-nuclear') ? sym('nuclear', '☢︎', t('nuclear')) : '',
-      on('chk-nuclear-zones') ? dot('rgba(245,197,24,.25)', t('nuclearZones'), 'fill zone') : '',
+      on('chk-nuclear-zones') ? dot('rgba(239,68,68,.45)', t('nz_reflexe'), 'fill') + dot('rgba(249,115,22,.4)', t('nz_evacuation'), 'fill') + dot('rgba(245,197,24,.3)', t('nz_abri'), 'fill zone') : '',
+      on('chk-nuclear-ext') ? dot('rgba(245,197,24,.15)', t('nuclearExt'), 'fill zone') : '',
     ].join('');
   };
 

@@ -35,7 +35,7 @@ let popLayer;
   function showLegend(title, limits) {
     const bounds = [0, ...limits];
     mapLegend.setTheme(title, COLORS.map((color, i) => [color,
-      i === COLORS.length - 1 ? `${t('moreThan')} ${format(bounds[i])}` : `${format(bounds[i])} – ${format(bounds[i + 1])}`]));
+      i === COLORS.length - 1 ? `${t('moreThan')} ${format(bounds[i])}` : `${i ? number(Math.round(bounds[i]) + 1) : 0} – ${format(bounds[i + 1])}`]));
   }
 
   function removeQuarters() {
