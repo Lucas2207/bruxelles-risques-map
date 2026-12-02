@@ -87,7 +87,32 @@
         <p class="note" id="transport-note"></p>
       </details>
 
-      <div id="layer-controls"></div>
+      <details>
+        <summary data-i18n="naturalRisks"></summary>
+        <label><input type="checkbox" id="chk-flood25"> <span data-i18n="flood25"></span></label>
+        <label><input type="checkbox" id="chk-flood100"> <span data-i18n="flood100"></span></label>
+        <label><input type="checkbox" id="chk-flood1000"> <span data-i18n="flood1000"></span></label>
+        <p class="note" data-i18n="floodNote"></p>
+        <label><input type="checkbox" id="chk-quake"> <span data-i18n="quake"></span></label>
+        <select id="quake-min" hidden data-i18n-aria="minMagnitude">
+          <option value="2.5">M ≥ 2,5</option>
+          <option value="3">M ≥ 3</option>
+          <option value="4">M ≥ 4</option>
+        </select>
+        <p class="note" data-i18n="quakeNote"></p>
+      </details>
+
+      <details>
+        <summary data-i18n="industrialRisks"></summary>
+        <label><input type="checkbox" id="chk-seveso"> <span data-i18n="seveso"></span></label>
+        <label><input type="checkbox" id="chk-seveso-zones"> <span data-i18n="sevesoZones"></span></label>
+        <label><input type="checkbox" id="chk-power"> <span data-i18n="power"></span></label>
+        <label><input type="checkbox" id="chk-subs"> <span data-i18n="subs"></span></label>
+        <label><input type="checkbox" id="chk-nuclear"> <span data-i18n="nuclear"></span></label>
+        <label><input type="checkbox" id="chk-nuclear-zones"> <span data-i18n="nuclearZones"></span></label>
+        <button type="button" id="see-belgium" class="action" data-i18n="seeBelgium"></button>
+        <p class="note" data-i18n="industrialNote"></p>
+      </details>
 
       <details>
         <summary data-i18n="baseMap"></summary>
@@ -108,6 +133,10 @@
           <li><a href="https://monitoringdesquartiers.brussels" target="_blank" rel="noopener" data-i18n="srcQuarters"></a></li>
           <li><a href="https://be.brussels/en/about-region/urbis-data" target="_blank" rel="noopener" data-i18n="srcLimits"></a></li>
           <li data-i18n="srcPhones"></li>
+          <li data-i18n="srcFlood"></li>
+          <li data-i18n="srcSeveso"></li>
+          <li data-i18n="srcEnergy"></li>
+          <li data-i18n="srcQuake"></li>
           <li><a href="https://data.mobility.brussels" target="_blank" rel="noopener" data-i18n="srcTransport"></a></li>
           <li><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" data-i18n="srcAirports"></a></li>
           <li data-i18n="srcBase"></li>
@@ -135,5 +164,6 @@
   <script src="commune.js"></script>
   <script src="compare.js"></script>
   <script src="transport.js"></script>
+  <script src="risques.js"></script>
 </body>
 </html>

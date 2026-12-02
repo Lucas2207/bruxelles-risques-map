@@ -141,3 +141,22 @@ select, input[type="search"] { width: 100%; margin: 3px 0; padding: 5px 6px; bor
   .compare-panel { left: 8px; right: 8px; top: 8px; width: auto; }
   .legend { max-width: 200px; font-size: 10.5px; }
 }
+
+/* Couches de risques */
+.swatch.dot, .swatch.sq { width: 12px; height: 12px; margin: 0 4px; border: 1px solid rgba(0,0,0,.45); }
+.swatch.dot { border-radius: 50%; }
+.swatch.sq { transform: rotate(45deg) scale(.85); }
+.swatch.fill.zone { border: 1.5px dashed #9a6b00; }
+.swatch.sym { width: 20px; height: auto; font-style: normal; font-size: 14px; line-height: 1; text-align: center; }
+.swatch.sym.nuclear { color: #111; }
+.swatch.sym.power { color: #b45309; }
+.risk-icon { background: none; border: 0; }
+.risk-icon span { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; }
+.risk-icon.power span { font-size: 15px; font-weight: 700; color: #92400e; background: #fde68a; border: 1.5px solid #92400e; border-radius: 4px; }
+.risk-icon.sub span { border: 1.5px solid #1f1147; transform: rotate(45deg) scale(.7); }
+.risk-icon.nuclear span { font-size: 19px; line-height: 1; color: #111; background: #f5c518; border: 2px solid #111; border-radius: 50%; box-shadow: 0 0 0 2px rgba(255,255,255,.85); }
+.leaflet-tooltip.risk-tip { background: none; border: 0; box-shadow: none; padding: 0; font-weight: 700; font-size: 13px; color: #6b4a00;
+  text-shadow: 0 0 2px #fff, 0 0 3px #fff, 0 0 4px #fff, 0 0 5px #fff; }
+.leaflet-tooltip.risk-tip::before { display: none; }
+:root[data-theme="dark"] .leaflet-tooltip.risk-tip, #map.satellite .leaflet-tooltip.risk-tip { color: #ffe08a; text-shadow: 0 0 2px #000, 0 0 3px #000, 0 0 4px #000; }
+.commune-card h4 { margin: 8px 0 2px; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; opacity: .7; }

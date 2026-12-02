@@ -156,37 +156,7 @@ document.getElementById('search').addEventListener('input', (e) => {
   });
 });
 
-// Couches de risques décrites dans manifest.json
-// { id, group, file, available, style, source, updated, official } ; libellés dans i18n.js (layer_<id>, <group>)
+// Couches de risques : voir risques.js (remplit riskLayers)
 const riskLayers = [];
-getJson('manifest.json').then((manifest) => {
-  const controls = document.getElementById('layer-controls');
-  const layers = {};
-  const groups = {};
-  manifest.layers.forEach((def) => {
-    riskLayers.push(def);
-    if (!groups[def.group]) {
-      controls.insertAdjacentHTML('beforeend', `<details><summary data-i18n="${def.group}"></summary></details>`);
-      groups[def.group] = controls.lastElementChild;
-    }
-    groups[def.group].insertAdjacentHTML('beforeend',
-      `<label class="${def.available ? '' : 'pending'}"><input type="checkbox" id="chk-${def.id}" ${def.available ? '' : 'disabled'}> `
-      + `<span data-i18n="layer_${def.id}"></span>${def.available ? '' : ' (<span data-i18n="soon"></span>)'}</label>`);
-    checkbox(`chk-${def.id}`).addEventListener('change', (e) => {
-      if (!layers[def.id]) {
-        layers[def.id] = L.geoJSON(null, {
-          style: def.style || { color: '#c0392b', weight: 1, fillOpacity: 0.4 },
-          onEachFeature: (feature, layer) => {
-            const rows = Object.entries(feature.properties || {}).map(([k, v]) => `<b>${k}</b> : ${v}`).join('<br>');
-            layer.bindPopup(`${rows}<hr><small>${def.source} – ${def.updated}</small>`);
-          },
-        });
-        getJson(def.file).then((data) => layers[def.id].addData(data)).catch(console.error);
-      }
-      toggle(layers[def.id], e.target.checked);
-    });
-  });
-  translatePage();
-}).catch(console.error);
 
 onLanguage(() => { map.closePopup(); refreshNames(); });

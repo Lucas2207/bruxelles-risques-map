@@ -54,10 +54,7 @@
       + `<p class="note">${t('srcPop')}</p>`;
   }
 
-  function risksSection() {
-    return riskLayers.map((def) => `<label class="pending"><input type="checkbox" disabled> ${t(`layer_${def.id}`)}`
-      + `${def.available ? '' : ` (${t('soon')})`}</label>`).join('');
-  }
+  const risksSection = (commune) => (typeof riskApi === 'undefined' || !riskApi.sectionHtml ? '' : riskApi.sectionHtml(commune));
 
   function render() {
     const commune = current();
@@ -78,7 +75,7 @@
       + `<div class="row">${compareButton(`c:${p.NISCODE}`)}<button type="button" class="action" data-close>${t('back')}</button></div>`
       + section('stats', t('statistics'), statsSection(p))
       + section('crime', t('crime'), crimeSection(p))
-      + section('risks', t('risks'), risksSection());
+      + section('risks', t('risks'), risksSection(commune));
     card.scrollTop = scroll;
     card.querySelectorAll('details').forEach((el) => el.addEventListener('toggle', () => { open[el.dataset.section] = el.open; }));
   }
@@ -93,6 +90,7 @@
     render();
   });
   card.addEventListener('change', (e) => {
+    if (e.target.dataset.risk) { riskApi.set(e.target.dataset.risk, e.target.checked); return; }
     const { setting } = e.target.dataset;
     if (!setting) return;
     if (setting === 'year') {
@@ -112,6 +110,7 @@
     document.getElementById(id).addEventListener('change', render);
   });
 
+  document.addEventListener('risks-changed', render);
   onSelection(() => { drawHighlight(); render(); });
   onLanguage(render);
   Promise.all([crimeReady, populationReady, contactsReady]).then(render).catch(console.error);

@@ -45,6 +45,7 @@ const mapLegend = (() => {
         + row('fill-outside', 'legendOutside')
         + (checkbox('show-names').checked ? `<div><i class="swatch natural">Aa</i><span>${t('legendNatural')}</span></div>` : '')
         + (typeof transportLegend === 'function' ? transportLegend() : []).map(([color, label, kind = '']) => `<div><i class="swatch transport ${kind}" style="border-color:${color}"></i><span>${label}</span></div>`).join('')
+        + (typeof riskLegend === 'function' ? riskLegend() : '')
         + (checkbox('show-hubs').checked ? `<div><i class="swatch hub-key">🚆︎</i><span>${t('station')}</span></div><div><i class="swatch hub-key">✈︎</i><span>${t('airport')}</span></div>` : '')
         + theme);
   }

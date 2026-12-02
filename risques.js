@@ -1,0 +1,144 @@
+// Risques naturels (inondations, séismes) et industriels (Seveso, électricité, nucléaire).
+// Données : data/processed/risques/ (voir scripts/build_risques.py).
+let riskLegend = () => '';
+const riskApi = {};
+
+(() => {
+  const BELGIUM = L.latLngBounds([49.45, 2.5], [51.6, 6.45]);
+  const FLOOD = { 25: ['#08519c', 'T25'], 100: ['#3182bd', 'T100'], 1000: ['#9ecae1', 'T1000'] };
+  const LEVEL = { haut: '#c0392b', bas: '#f59e0b', inconnu: '#7f8c8d' };
+  const VOLT = (kv) => (kv >= 380 ? '#5b21b6' : kv >= 220 ? '#8b5cf6' : '#c4b5fd');
+  const NATIONAL = ['chk-seveso', 'chk-seveso-zones', 'chk-power', 'chk-subs', 'chk-nuclear', 'chk-nuclear-zones'];
+  // [identifiant de case, groupe, clé du libellé]
+  const DEFS = [
+    ['chk-flood25', 'naturalRisks', 'flood25'], ['chk-flood100', 'naturalRisks', 'flood100'], ['chk-flood1000', 'naturalRisks', 'flood1000'],
+    ['chk-quake', 'naturalRisks', 'quake'],
+    ['chk-seveso', 'industrialRisks', 'seveso'], ['chk-seveso-zones', 'industrialRisks', 'sevesoZones'],
+    ['chk-power', 'industrialRisks', 'power'], ['chk-subs', 'industrialRisks', 'subs'],
+    ['chk-nuclear', 'industrialRisks', 'nuclear'], ['chk-nuclear-zones', 'industrialRisks', 'nuclearZones'],
+  ];
+  DEFS.forEach(([id, group, label]) => riskLayers.push({ id, group, label }));
+
+  map.createPane('riskAreas').style.zIndex = 360;
+  map.createPane('riskMarkers').style.zIndex = 399;
+
+  const files = {};
+  const data = {};
+  const load = (name) => {
+    files[name] = files[name] || getJson(`risques/${name}.geojson`).then((d) => { data[name] = d.features; return d.features; });
+    return files[name];
+  };
+  const layers = {};
+  const row = (label, value) => (value || value === 0 ? `${label} : ${value}<br>` : '');
+  const km = (p) => `<small>${number(p.km)} km ${t('kmFrom')}</small>`;
+  const icon = (cls, html, size) => L.divIcon({ className: `risk-icon ${cls}`, html: `<span>${html}</span>`, iconSize: [size, size] });
+
+  const builders = {
+    async flood(level) {
+      const features = (await load('inondations')).filter((f) => f.properties.class === FLOOD[level][1]);
+      return L.geoJSON(features, { pane: 'riskAreas', interactive: false,
+        style: { color: FLOOD[level][0], weight: 0.4, fillColor: FLOOD[level][0], fillOpacity: 0.55 } });
+    },
+    async quake() {
+      const min = Number(document.getElementById('quake-min').value);
+      return L.layerGroup((await load('seismes')).filter((f) => f.properties.mag >= min).map(({ geometry, properties: p }) => L.circleMarker(
+        [geometry.coordinates[1], geometry.coordinates[0]], { pane: 'riskMarkers', radius: 3 + (p.mag - 2.5) * 3.2, color: '#0f4c5c', weight: 1,
+          fillColor: '#2aa198', fillOpacity: 0.55 },
+      ).bindPopup(() => `<b>${t('magnitude')} ${number(p.mag, 1)}</b> – ${new Date(p.date).toLocaleDateString(LOCALES[lang])}<br>${p.place}<br>${km(p)}`)));
+    },
+    async seveso() {
+      return L.layerGroup((await load('seveso_sites')).map(({ geometry, properties: p }) => L.circleMarker(
+        [geometry.coordinates[1], geometry.coordinates[0]], { pane: 'riskMarkers', radius: p.seuil === 'haut' ? 7 : 5, color: '#fff', weight: 1.2,
+          fillColor: LEVEL[p.seuil], fillOpacity: 0.95 },
+      ).bindPopup(() => `<b>${p.nom}</b><br>${t(`seuil_${p.seuil}`)} – ${t(`region_${p.region}`)}<br>${row(t('address'), p.adresse)}`
+        + `${p.rayon ? `${row(t('effectsDistance'), `${number(p.rayon)} m`)}` : ''}${km(p)}`)));
+    },
+    async 'seveso-zones'() {
+      return L.geoJSON(await load('seveso_zones'), { pane: 'riskAreas', interactive: false,
+        style: ({ properties: p }) => ({ color: LEVEL[p.seuil], weight: 1, fillColor: LEVEL[p.seuil], fillOpacity: 0.16 }) });
+    },
+    async power() {
+      return L.layerGroup((await load('electricite')).filter((f) => f.properties.kind === 'centrale' && f.properties.source !== 'nucléaire').map(({ geometry, properties: p }) => L.marker(
+        [geometry.coordinates[1], geometry.coordinates[0]], { pane: 'riskMarkers', icon: icon('power', '⚡︎', 20) },
+      ).bindPopup(() => `<b>${p.nom || t('power')}</b><br>${row(t('fuel'), t(`src_${p.source}`))}${row(t('output'), p.puissance ? `${number(p.puissance)} MW` : '')}`
+        + `${row(t('operator'), p.exploitant)}${km(p)}`)));
+    },
+    async subs() {
+      return L.layerGroup((await load('electricite')).filter((f) => f.properties.kind === 'poste').map(({ geometry, properties: p }) => L.marker(
+        [geometry.coordinates[1], geometry.coordinates[0]], { pane: 'riskMarkers', icon: icon('sub', '', 12) },
+      ).on('add', (e) => { e.target.getElement().firstChild.style.background = VOLT(p.kv); })
+        .bindPopup(() => `<b>${p.nom || t('subs')}</b><br>${row(t('voltage'), `${p.kv} kV`)}${row(t('operator'), p.exploitant)}${km(p)}`)));
+    },
+    async nuclear() {
+      return L.layerGroup((await load('nucleaire_sites')).map(({ geometry, properties: p }) => L.marker(
+        [geometry.coordinates[1], geometry.coordinates[0]], { pane: 'riskMarkers', icon: icon('nuclear', '☢︎', 28) },
+      ).bindTooltip(() => p.noms[lang], { permanent: true, direction: 'right', offset: [14, 0], className: 'risk-tip' })
+        .bindPopup(() => `<b>${p.noms[lang]}</b><br>${t(`nk_${p.kind}`)} – ${t(`country_${p.pays}`)}<br>`
+          + `${p.rayon ? `${t('emergencyZone')} : ${p.rayon} km<br>` : ''}${km(p)}`)));
+    },
+    async 'nuclear-zones'() {
+      return L.geoJSON(await load('nucleaire_zones'), { pane: 'riskAreas', interactive: false,
+        style: { color: '#9a6b00', weight: 1.4, dashArray: '6 5', fillColor: '#f5c518', fillOpacity: 0.1 } });
+    },
+  };
+  const builderOf = (id) => {
+    const key = id.replace('chk-', '');
+    return key.startsWith('flood') ? () => builders.flood(Number(key.slice(5))) : builders[key];
+  };
+
+  let fitted = false;
+  async function apply(id) {
+    const on = checkbox(id).checked;
+    if (on && !layers[id]) layers[id] = await builderOf(id)();
+    if (layers[id]) toggle(layers[id], checkbox(id).checked);
+    // Étendues dans l'ordre : les aléas faibles dessous, les élevés dessus
+    [1000, 100, 25].forEach((level) => { const layer = layers[`chk-flood${level}`]; if (layer && map.hasLayer(layer)) layer.bringToFront(); });
+    if (on && NATIONAL.includes(id) && !fitted && !selectedCommune) { fitted = true; map.fitBounds(BELGIUM, { padding: [20, 20] }); }
+    // En vue nationale, le voile qui grise l'extérieur de la Région serait gênant
+    map.getPane('mask').style.opacity = NATIONAL.some((key) => checkbox(key).checked) ? 0 : 1;
+    mapLegend.refresh();
+    document.dispatchEvent(new Event('risks-changed'));
+  }
+  DEFS.forEach(([id]) => checkbox(id).addEventListener('change', () => apply(id).catch(console.error)));
+  const quakeMin = document.getElementById('quake-min');
+  quakeMin.addEventListener('change', async () => {
+    if (!layers['chk-quake']) return;
+    map.removeLayer(layers['chk-quake']);
+    layers['chk-quake'] = null;
+    if (checkbox('chk-quake').checked) await apply('chk-quake');
+  });
+  checkbox('chk-quake').addEventListener('change', (e) => { quakeMin.hidden = !e.target.checked; });
+  document.getElementById('see-belgium').addEventListener('click', () => map.fitBounds(BELGIUM, { padding: [20, 20] }));
+
+  // Légende : seulement les couches affichées
+  riskLegend = () => {
+    const on = (id) => checkbox(id).checked;
+    const dot = (color, label, shape = 'dot') => `<div><i class="swatch ${shape}" style="background:${color}"></i><span>${label}</span></div>`;
+    const sym = (cls, text, label) => `<div><i class="swatch sym ${cls}">${text}</i><span>${label}</span></div>`;
+    return [
+      ...[25, 100, 1000].filter((level) => on(`chk-flood${level}`)).map((level) => dot(FLOOD[level][0], t(`flood${level}`), 'fill')),
+      on('chk-quake') ? `<div><i class="swatch dot" style="background:rgba(42,161,152,.55);border-color:#0f4c5c"></i><span>${t('quakeLegend')}</span></div>` : '',
+      on('chk-seveso') ? dot(LEVEL.haut, t('seuil_haut')) + dot(LEVEL.bas, t('seuil_bas')) : '',
+      on('chk-seveso-zones') ? dot('rgba(192,57,43,.2)', t('sevesoZones'), 'fill') : '',
+      on('chk-power') ? sym('power', '⚡︎', t('power')) : '',
+      on('chk-subs') ? dot(VOLT(380), '380 kV', 'sq') + dot(VOLT(220), '220 kV', 'sq') + dot(VOLT(150), '150 kV', 'sq') : '',
+      on('chk-nuclear') ? sym('nuclear', '☢︎', t('nuclear')) : '',
+      on('chk-nuclear-zones') ? dot('rgba(245,197,24,.25)', t('nuclearZones'), 'fill zone') : '',
+    ].join('');
+  };
+
+  // Fiche d'une commune : cases reliées à celles de l'encart, et nombre de sites situés sur son territoire
+  const count = (name, geometry, test) => (data[name] || []).filter((f) => inGeometry(f.geometry.coordinates, geometry) && test(f.properties)).length;
+  riskApi.sectionHtml = (commune) => {
+    const geometry = (commune.layer ? commune.layer.feature : commune).geometry;
+    load('seveso_sites').then(() => load('electricite')).then(() => { if (!riskApi.counted) { riskApi.counted = true; document.dispatchEvent(new Event('risks-changed')); } });
+    const box = ([id, , label]) => `<label><input type="checkbox" data-risk="${id}"${checkbox(id).checked ? ' checked' : ''}> ${t(label)}</label>`;
+    const here = data.seveso_sites && data.electricite
+      ? `<p class="note">${t('sevesoIn')} : ${count('seveso_sites', geometry, () => true)} · ${t('subs')} : ${count('electricite', geometry, (p) => p.kind === 'poste')}`
+        + ` · ${t('power')} : ${count('electricite', geometry, (p) => p.kind === 'centrale')}</p>` : '';
+    return `<p class="note">${t('riskScope')}</p>${here}<h4>${t('naturalRisks')}</h4>${DEFS.filter((d) => d[1] === 'naturalRisks').map(box).join('')}`
+      + `<h4>${t('industrialRisks')}</h4>${DEFS.filter((d) => d[1] === 'industrialRisks').map(box).join('')}`;
+  };
+  riskApi.set = (id, on) => { checkbox(id).checked = on; checkbox(id).dispatchEvent(new Event('change')); };
+  onLanguage(() => mapLegend.refresh());
+})();

@@ -75,7 +75,7 @@ let transportLegend = () => [];
       L.marker([lat, lon], { icon: options, title: feature.properties.names[lang], zIndexOffset: 500 })
         .bindPopup(() => `<b>${feature.properties.names[lang]}</b><br>${t(kindLabel)}`).addTo(hubGroup);
     };
-    hubs.stations.forEach((f) => add(f, icon('station', '🚆︎', map.getZoom() >= 13 ? 20 : 15), 'station'));
+    if (map.getZoom() >= 10.5) hubs.stations.forEach((f) => add(f, icon('station', '🚆︎', map.getZoom() >= 13 ? 20 : 15), 'station'));
     hubs.airports.forEach((f) => add(f, icon(`airport ${f.properties.type}`, '✈︎', 30),
       f.properties.type === 'militaire' ? 'militaryAirport' : 'airport'));
   }
