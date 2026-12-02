@@ -40,6 +40,13 @@ const riskApi = {};
   const km = (p) => `<small>${number(p.km)} km ${t('kmFrom')}</small>`;
   const icon = (cls, html, size) => L.divIcon({ className: `risk-icon ${cls}`, html: `<span>${html}</span>`, iconSize: [size, size] });
 
+  // Réacteurs belges (tableau d'ENGIE Electrabel) : puissance, mise en service, arrêt définitif ou fin d'exploitation prévue
+  const day = (iso) => new Date(iso).toLocaleDateString(LOCALES[lang], { day: 'numeric', month: 'short', year: 'numeric' });
+  const reactorsHtml = (p) => (!p.reacteurs ? '' : `<table class="reactors"><tr><th></th><th>MW</th><th>${t('inService')}</th><th>${t('statusLabel')}</th></tr>`
+    + p.reacteurs.map((r) => `<tr><td>${r.nom}</td><td>${number(r.mw)}</td><td>${new Date(r.service).getFullYear()}</td>`
+      + `<td>${r.etat === 'arrêt' ? `${t('shutDown')} ${day(r.fin)}` : `${t('licensedUntil')} ${new Date(r.fin).getFullYear()}`}</td></tr>`).join('')
+    + `</table><small>${t('reactorNote')} <a href="${p.reacteurs_source}" target="_blank" rel="noopener">ENGIE Electrabel</a></small>`);
+
   const builders = {
     async flood(level) {
       const features = (await load('inondations')).filter((f) => f.properties.class === FLOOD[level][1]);
@@ -81,7 +88,7 @@ const riskApi = {};
         [geometry.coordinates[1], geometry.coordinates[0]], { pane: 'riskMarkers', icon: icon('nuclear', '☢︎', 28) },
       ).bindTooltip(() => p.noms[lang], { permanent: true, direction: 'right', offset: [14, 0], className: 'risk-tip' })
         .bindPopup(() => `<b>${p.noms[lang]}</b><br>${t(`nk_${p.kind}`)} – ${t(`country_${p.pays}`)}<br>`
-          + `${Object.entries(p.zones || {}).map(([zone, radius]) => `${t(`nz_${zone}`)} : ${radius} km<br>`).join('')}${km(p)}`)));
+          + `${Object.entries(p.zones || {}).map(([zone, radius]) => `${t(`nz_${zone}`)} : ${radius} km<br>`).join('')}${km(p)}${reactorsHtml(p)}`, { maxWidth: 340 })));
     },
     async 'nuclear-zones'() {
       return L.geoJSON((await load('nucleaire_zones')).filter((f) => f.properties.zone !== 'extension'), { pane: 'riskAreas', interactive: false, style: ({ properties: p }) => NUC[p.zone] });
@@ -100,6 +107,8 @@ const riskApi = {};
     const on = checkbox(id).checked;
     if (on && !layers[id]) layers[id] = await builderOf(id)();
     if (layers[id]) toggle(layers[id], checkbox(id).checked);
+    // Les zones partent des sites : cocher une zone affiche aussi les centrales
+    if (on && (id === 'chk-nuclear-zones' || id === 'chk-nuclear-ext') && !checkbox('chk-nuclear').checked) { checkbox('chk-nuclear').checked = true; await apply('chk-nuclear'); }
     // Étendues dans l'ordre : les aléas faibles dessous, les élevés dessus
     [1000, 100, 25].forEach((level) => { const layer = layers[`chk-flood${level}`]; if (layer && map.hasLayer(layer)) layer.bringToFront(); });
     if (on && NATIONAL.includes(id) && !fitted && !selectedCommune) { fitted = true; map.fitBounds(BELGIUM, { padding: [20, 20] }); }

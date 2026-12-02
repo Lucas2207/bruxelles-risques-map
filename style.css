@@ -257,3 +257,5 @@ body.country-open #commune-card { display: none; }
 .pane-table .bar { display: block; height: 3px; margin-top: 1px; margin-left: auto; opacity: .75; border-radius: 2px; }
 .pane-table tr.group th { padding-top: 6px; }
 @media (max-width: 800px) { #cmp-grid, #cmp-grid[data-count] { grid-template-columns: 1fr; } }
+.reactors { border-collapse: collapse; margin: 6px 0 4px; font-size: 12px; }
+.reactors th, .reactors td { padding: 2px 6px; text-align: left; border-bottom: 1px solid #d1d5db; }
