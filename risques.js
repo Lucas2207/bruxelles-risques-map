@@ -15,13 +15,13 @@ const riskApi = {};
     extension: { color: '#0f5f8c', weight: 2.2, dashArray: '3 7', fillColor: '#0ea5e9', fillOpacity: 0.07 },
   };
   const VOLT = (kv) => (kv >= 380 ? '#5b21b6' : kv >= 220 ? '#8b5cf6' : '#c4b5fd');
-  const NATIONAL = ['chk-seveso', 'chk-seveso-zones', 'chk-power', 'chk-subs', 'chk-nuclear', 'chk-nuclear-zones', 'chk-nuclear-ext', 'show-air'];
+  const NATIONAL = ['chk-seveso', 'chk-seveso-zones', 'chk-power', 'chk-subs', 'chk-lines', 'chk-nuclear', 'chk-nuclear-zones', 'chk-nuclear-ext', 'show-air'];
   // [identifiant de case, groupe, clé du libellé]
   const DEFS = [
     ['chk-flood25', 'naturalRisks', 'flood25'], ['chk-flood100', 'naturalRisks', 'flood100'], ['chk-flood1000', 'naturalRisks', 'flood1000'],
     ['chk-quake', 'naturalRisks', 'quake'],
     ['chk-seveso', 'industrialRisks', 'seveso'], ['chk-seveso-zones', 'industrialRisks', 'sevesoZones'],
-    ['chk-power', 'industrialRisks', 'power'], ['chk-subs', 'industrialRisks', 'subs'],
+    ['chk-power', 'industrialRisks', 'power'], ['chk-subs', 'industrialRisks', 'subs'], ['chk-lines', 'industrialRisks', 'lines'],
     ['chk-nuclear', 'industrialRisks', 'nuclear'], ['chk-nuclear-zones', 'industrialRisks', 'nuclearZones'], ['chk-nuclear-ext', 'industrialRisks', 'nuclearExt'],
   ];
   DEFS.forEach(([id, group, label]) => riskLayers.push({ id, group, label }));
@@ -85,6 +85,11 @@ const riskApi = {};
         [geometry.coordinates[1], geometry.coordinates[0]], { pane: 'riskMarkers', icon: icon('sub', '', 12) },
       ).on('add', (e) => { e.target.getElement().firstChild.style.background = VOLT(p.kv); })
         .bindPopup(() => `<b>${p.nom || t('subs')}</b><br>${row(t('voltage'), `${p.kv} kV`)}${row(t('operator'), p.exploitant)}${km(p)}`)));
+    },
+    // Lignes de 150 kV et plus : trait plus épais aux tensions élevées, pointillés pour les câbles souterrains
+    async lines() {
+      return L.geoJSON(await load('lignes_ht'), { pane: 'riskAreas', interactive: false,
+        style: ({ properties: p }) => ({ color: VOLT(p.kv), weight: p.kv >= 380 ? 2.6 : p.kv >= 220 ? 1.9 : 1.3, opacity: 0.95, dashArray: p.souterrain ? '3 4' : null }) });
     },
     async nuclear() {
       return L.layerGroup((await load('nucleaire_sites')).map(({ geometry, properties: p }) => L.marker(
@@ -154,6 +159,7 @@ const riskApi = {};
       on('chk-seveso-zones') ? dot('rgba(192,57,43,.2)', t('sevesoZones'), 'fill') : '',
       on('chk-power') ? sym('power', '⚡︎', t('power')) : '',
       on('chk-subs') ? dot(VOLT(380), '380 kV', 'sq') + dot(VOLT(220), '220 kV', 'sq') + dot(VOLT(150), '150 kV', 'sq') : '',
+      on('chk-lines') ? `<div><i class="swatch line" style="background:${VOLT(380)}"></i><span>380 kV</span></div><div><i class="swatch line" style="background:${VOLT(220)}"></i><span>220 kV</span></div><div><i class="swatch line" style="background:${VOLT(150)}"></i><span>150 kV</span></div>` : '',
       on('chk-nuclear') ? sym('nuclear', '☢︎', t('nuclear')) : '',
       on('chk-nuclear-zones') ? dot('rgba(239,68,68,.45)', t('nz_reflexe'), 'fill') + dot('rgba(249,115,22,.4)', t('nz_evacuation'), 'fill') + dot('rgba(245,197,24,.3)', t('nz_abri'), 'fill zone') : '',
       on('chk-nuclear-ext') ? dot('rgba(14,165,233,.25)', t('nuclearExt'), 'fill zone ext') : '',

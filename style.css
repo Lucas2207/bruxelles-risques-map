@@ -146,6 +146,7 @@ select, input[type="search"] { width: 100%; margin: 3px 0; padding: 5px 6px; bor
 .swatch.dot, .swatch.sq { width: 12px; height: 12px; margin: 0 4px; border: 1px solid rgba(0,0,0,.45); }
 .swatch.dot { border-radius: 50%; }
 .swatch.sq { transform: rotate(45deg) scale(.85); }
+.swatch.line { width: 18px; height: 3px; margin: 0 2px; border: 0; border-radius: 2px; }
 .swatch.fill.zone { border: 1.5px dashed #9a6b00; }
 .swatch.fill.zone.ext { border-color: #0f5f8c; }
 .swatch.sym { width: 20px; height: auto; font-style: normal; font-size: 14px; line-height: 1; text-align: center; }

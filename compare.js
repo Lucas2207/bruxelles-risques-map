@@ -1,4 +1,4 @@
-// Comparateur : communes entre elles, quartiers entre eux, ou dans le temps (années × communes / Région entière).
+// Comparateur : communes entre elles, quartiers entre eux, secteurs statistiques entre eux, ou dans le temps (années × communes / Région entière).
 // Une « colonne » = un territoire à une année. Tableau et cartes côte à côte lisent les mêmes colonnes.
 // Un territoire = { id, type, name(), searchNames, area, popAt(year), crimeAt(indicator, year) } ;
 // d'autres villes pourront suivre le même modèle (docs/extension.md).
@@ -8,6 +8,8 @@ let pickTerritory = () => false; // remplacé ici ; appelé par les noms cliquab
   const MAX = 4;
   const COLORS = ['#d95f02', '#1b9e77', '#7570b3', '#e7298a'];
   const BASE_YEAR = 2025;
+  const SECTOR_YEAR = 2026; // les secteurs statistiques n'ont que le 1er janvier 2026
+  const SINGLE = ['quarter', 'sector']; // niveaux sans criminalité ni série temporelle
   const panel = document.getElementById('compare');
   const state = { mode: 'territories', level: 'commune', chosen: [], scopes: [], years: [], year: BASE_YEAR, metric: 'rate', highlight: true, picking: false };
   let query = '';
@@ -16,7 +18,8 @@ let pickTerritory = () => false; // remplacé ici ; appelé par les noms cliquab
   let highlightLayer = null;
 
   const plain = (s) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
-  const typeOf = (id) => (id === 'r' ? 'region' : id[0] === 'q' ? 'quarter' : 'commune');
+  const typeOf = (id) => (id === 'r' ? 'region' : id[0] === 'q' ? 'quarter' : id[0] === 's' ? 'sector' : 'commune');
+  const onlyYear = (type) => (type === 'sector' ? SECTOR_YEAR : BASE_YEAR);
 
   // ---- Territoires -------------------------------------------------------------------------
   const communeTerritory = ({ properties: p, layer }) => ({
@@ -34,6 +37,14 @@ let pickTerritory = () => false; // remplacé ici ; appelé par les noms cliquab
       crimeAt: () => null,
     };
   };
+  const sectorTerritory = (feature) => {
+    const p = feature.properties;
+    return {
+      id: `s:${p.code}`, type: 'sector', code: p.code, name: () => p.nom[lang] || p.nom.fr, feature: () => feature, commune: p.commune,
+      searchNames: [p.nom.fr, p.nom.nl, p.code], area: p.superficie, popAt: (year) => (year === SECTOR_YEAR ? p.population : null), density: p.densite,
+      crimeAt: () => null,
+    };
+  };
   const regionTerritory = () => ({
     id: 'r', type: 'region', name: () => t('regionWhole'), searchNames: [t('regionWhole'), 'Brussels-Capital Region', 'Brussels Hoofdstedelijk Gewest', 'Region'],
     area: communes.reduce((sum, c) => sum + c.properties.AREA / 1e6, 0),
@@ -44,6 +55,7 @@ let pickTerritory = () => false; // remplacé ici ; appelé par les noms cliquab
   const territoriesOf = (type) => {
     if (type === 'commune') return communes.map(communeTerritory);
     if (type === 'quarter') return (quartersData?.features || []).map(quarterTerritory);
+    if (type === 'sector') return (sectorsData?.features || []).map(sectorTerritory);
     return [regionTerritory()];
   };
   const find = (id) => territoriesOf(typeOf(id)).find((x) => x.id === id);
@@ -69,7 +81,7 @@ let pickTerritory = () => false; // remplacé ici ; appelé par les noms cliquab
     return (count / territory.popAt(year)) * 1000;
   }
   const densityValue = ({ territory, year }) => {
-    if (territory.density !== undefined) return year === BASE_YEAR ? territory.density : null;
+    if (territory.density !== undefined) return year === onlyYear(territory.type) ? territory.density : null;
     const pop = territory.popAt(year);
     return pop === null ? null : pop / territory.area;
   };
@@ -81,7 +93,7 @@ let pickTerritory = () => false; // remplacé ici ; appelé par les noms cliquab
       { label: `${t('area')} (km²)`, values: cols.map((c) => c.territory.area), digits: 2 },
       { label: t('density'), values: cols.map(densityValue), digits: 0 },
     ];
-    if (crimeData && cols.some((c) => c.territory.type !== 'quarter')) {
+    if (crimeData && cols.some((c) => !SINGLE.includes(c.territory.type))) {
       list.push({ group: t('crime') });
       Object.keys(crimeData.indicateurs).forEach((key) => list.push({ label: t(`ind_${key}`), values: cols.map((c) => crimeValue(c, key)), crime: true }));
     }
@@ -92,7 +104,7 @@ let pickTerritory = () => false; // remplacé ici ; appelé par les noms cliquab
   const colTitle = (c) => (state.mode === 'time' ? `${colName(c)} · ${c.year}` : colName(c));
   const select = (name, options, value) => `<select data-setting="${name}">${options.map(([v, label]) => `<option value="${v}"${String(v) === String(value) ? ' selected' : ''}>${label}</option>`).join('')}</select>`;
   const metricSelect = () => select('metric', [['rate', t('rate')], ['count', t('count')], ['km2', t('km2')]], state.metric);
-  const yearSelect = () => select('year', population.annees.slice().reverse().map((y) => [y, y]), state.year);
+  const yearSelect = () => select('year', (SINGLE.includes(state.level) && state.mode === 'territories' ? [onlyYear(state.level)] : population.annees.slice().reverse()).map((y) => [y, y]), state.year);
 
   function table(cols) {
     if (!cols.length) return '';
@@ -102,11 +114,12 @@ let pickTerritory = () => false; // remplacé ici ; appelé par les noms cliquab
       if (r.group) return `<tr class="group"><th colspan="${cols.length + 1}">${r.group} ${metricSelect()}</th></tr>`;
       return `<tr><th scope="row">${r.label}</th>${r.values.map((v) => `<td>${show(v, r.crime ? crimeDigits(v) : r.digits)}</td>`).join('')}</tr>`;
     }).join('');
-    const quarters = cols.some((c) => c.territory.type === 'quarter');
+    const single = cols.some((c) => SINGLE.includes(c.territory.type));
+    const sectors = cols.some((c) => c.territory.type === 'sector');
     const notes = [
-      quarters ? t('noQuarterCrime') : '',
-      quarters && state.year !== BASE_YEAR ? t('quarterYearOnly') : t('crimeYears'),
-      t('compareCare'), crimeData ? t('crimeNote') : '', `${t('srcPop')} · ${t('srcQuarters')} · ${t('srcCrime')}`,
+      single ? t('noQuarterCrime') : '',
+      sectors ? t('sectorYearOnly') : (single && state.year !== BASE_YEAR ? t('quarterYearOnly') : t('crimeYears')),
+      t(sectors ? 'compareCareSectors' : 'compareCare'), crimeData ? t('crimeNote') : '', `${t('srcPop')} · ${t('srcQuarters')}${sectors ? ` · ${t('srcSectors')}` : ''} · ${t('srcCrime')}`,
     ].filter(Boolean).map((n) => `<p class="note">${n}</p>`).join('');
     return `<table class="compare-table"><thead><tr><td></td>${head}</tr></thead><tbody>${body}</tbody></table>${notes}`;
   }
@@ -123,7 +136,7 @@ let pickTerritory = () => false; // remplacé ici ; appelé par les noms cliquab
     const items = pool();
     const option = (x) => `<option value="${x.id}">${x.name()}</option>`;
     let html;
-    if (state.mode === 'territories' && state.level === 'quarter') {
+    if (state.mode === 'territories' && SINGLE.includes(state.level)) {
       const groups = new Map();
       items.forEach((x) => { if (!groups.has(x.commune)) groups.set(x.commune, []); groups.get(x.commune).push(x); });
       const named = [...groups.keys()].map((code) => ({ code, props: communes.find((c) => c.properties.NISCODE === code)?.properties }));
@@ -149,14 +162,14 @@ let pickTerritory = () => false; // remplacé ici ; appelé par les noms cliquab
     return `<div class="row">${dropdown()}</div>`
       + `<input type="search" id="compare-input" placeholder="${t('compareInput')}" aria-label="${t('compareInput')}" autocomplete="off"><ul id="compare-list">${matches()}</ul>`
       + `<button type="button" class="action" data-pick-map aria-pressed="${state.picking}">${state.picking ? t('pickStop') : t('pickOnMap')}</button>`
-      + (state.picking ? `<p class="note">${communeClick ? t('pickingCommune') : t('pickingQuarter')}</p>` : '');
+      + (state.picking ? `<p class="note">${communeClick ? t('pickingCommune') : state.level === 'sector' ? t('pickingSector') : t('pickingQuarter')}</p>` : '');
   }
 
   function controls() {
     const seg = (name, items, value) => `<div class="seg" role="group">${items.map(([v, label]) => `<button type="button" data-${name}="${v}" aria-pressed="${String(v) === String(value)}">${label}</button>`).join('')}</div>`;
     let html = `<div class="row">${seg('mode', [['territories', t('modeTerritories')], ['time', t('modeTime')]], state.mode)}</div>`;
     if (state.mode === 'territories') {
-      html += `<div class="row">${seg('level', [['commune', t('communes')], ['quarter', t('pluralQuarters')]], state.level)}<label class="inline">${t('year')} ${yearSelect()}</label></div>`;
+      html += `<div class="row">${seg('level', [['commune', t('communes')], ['quarter', t('pluralQuarters')], ['sector', t('pluralSectors')]], state.level)}<label class="inline">${t('year')} ${yearSelect()}</label></div>`;
     } else {
       html += `<p class="note">${t('timeHelp')}</p><div class="years"><b>${t('yearsPick')}</b> `
         + `${population.annees.map((y) => `<label class="inline"><input type="checkbox" data-year="${y}"${state.years.includes(y) ? ' checked' : ''}> ${y}</label>`).join(' ')}</div>`
@@ -212,11 +225,12 @@ let pickTerritory = () => false; // remplacé ici ; appelé par les noms cliquab
     message = '';
     const type = typeOf(id);
     if (state.mode === 'time') {
-      if (type === 'quarter') message = t('timeCommunesOnly');
+      if (SINGLE.includes(type)) message = t('timeCommunesOnly');
       else if (!state.scopes.includes(id) && state.scopes.length < MAX) state.scopes.push(id);
     } else if (type === 'region' || (state.chosen.length && type !== state.level)) message = t('sameTypeOnly');
     else {
       state.level = type;
+      if (SINGLE.includes(type)) state.year = onlyYear(type);
       if (!state.chosen.includes(id) && state.chosen.length < MAX) state.chosen.push(id);
     }
     query = '';
@@ -231,6 +245,29 @@ let pickTerritory = () => false; // remplacé ici ; appelé par les noms cliquab
     if (selection().length >= MAX) { state.picking = false; render(); }
     return true;
   };
+
+  // Choisir un secteur sur la carte : les secteurs n'ont pas de noms affichés, on retrouve celui qui contient le point cliqué
+  const inRing = (x, y, ring) => {
+    let inside = false;
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const [xi, yi] = ring[i];
+      const [xj, yj] = ring[j];
+      if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+    }
+    return inside;
+  };
+  const sectorAt = ({ lng, lat }) => (sectorsData?.features || []).find((f) => {
+    const polygons = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates;
+    return polygons.some((poly) => inRing(lng, lat, poly[0]) && !poly.slice(1).some((hole) => inRing(lng, lat, hole)));
+  });
+  map.getContainer().addEventListener('click', (e) => {
+    if (!state.picking || panel.hidden || state.mode !== 'territories' || state.level !== 'sector' || !sectorsData) return;
+    if (e.target.closest('.leaflet-control, .leaflet-popup, button, a')) return;
+    const found = sectorAt(map.mouseEventToLatLng(e));
+    if (!found) return;
+    e.stopPropagation();
+    pickTerritory(`s:${found.properties.code}`);
+  }, true);
 
   document.getElementById('compare-open').addEventListener('click', open);
   // Boutons placés dans les fiches de la carte
@@ -259,7 +296,13 @@ let pickTerritory = () => false; // remplacé ici ; appelé par les noms cliquab
       if (d.mode === 'time' && !state.years.length) state.years = [population.annees[0], BASE_YEAR];
       render(true);
     } else if (d.level) {
-      if (d.level !== state.level) { state.level = d.level; state.chosen = []; }
+      if (d.level !== state.level) {
+        state.level = d.level;
+        state.chosen = [];
+        if (SINGLE.includes(d.level)) state.year = onlyYear(d.level);
+        else if (!population.annees.includes(state.year)) state.year = BASE_YEAR;
+        if (d.level === 'sector') sectorsReady().then(() => render()).catch(console.error);
+      }
       state.picking = false;
       render();
     } else if ('side' in d) openSide();
@@ -295,7 +338,7 @@ let pickTerritory = () => false; // remplacé ici ; appelé par les noms cliquab
 
   function drawPane(col, mapObject) {
     const faint = { color: dark() ? '#6b7280' : '#94a3b8', weight: 0.8, fillColor: dark() ? '#2a2c35' : '#f8fafc', fillOpacity: 1, interactive: false };
-    const all = col.territory.type === 'quarter' ? quartersData.features : communes.map((c) => c.layer.feature);
+    const all = col.territory.type === 'quarter' ? quartersData.features : col.territory.type === 'sector' ? sectorsData.features : communes.map((c) => c.layer.feature);
     L.geoJSON({ type: 'FeatureCollection', features: all }, { style: faint }).addTo(mapObject);
     let bounds;
     if (col.territory.type === 'region') {
@@ -308,6 +351,8 @@ let pickTerritory = () => false; // remplacé ici ; appelé par les noms cliquab
     }
     mapObject.invalidateSize();
     mapObject.fitBounds(bounds, { padding: [24, 24] });
+    // La mise en page de la grille peut finir après l'ajout de la carte : on recadre une fois qu'elle est stable
+    setTimeout(() => { if (mapObject._container?.isConnected) { mapObject.invalidateSize(); mapObject.fitBounds(bounds, { padding: [24, 24], animate: false }); } }, 300);
   }
 
   function infoHtml(list, index, cols) {
@@ -330,7 +375,7 @@ let pickTerritory = () => false; // remplacé ici ; appelé par les noms cliquab
     document.getElementById('cmp-controls').innerHTML = `<label class="inline">${t('crime')} ${metricSelect()}</label>`
       + (state.mode === 'territories' ? ` <label class="inline">${t('year')} ${yearSelect()}</label>` : '');
     document.getElementById('cmp-note').textContent = state.mode === 'time' ? t('crimeYears')
-      : (cols.some((c) => c.territory.type === 'quarter') ? `${t('noQuarterCrime')} ${t('quarterYearOnly')}` : t('crimeYears'));
+      : (cols.some((c) => c.territory.type === 'sector') ? `${t('noQuarterCrime')} ${t('sectorYearOnly')}` : cols.some((c) => c.territory.type === 'quarter') ? `${t('noQuarterCrime')} ${t('quarterYearOnly')}` : t('crimeYears'));
     document.getElementById('cmp-back').textContent = t('backCompare');
     side.querySelectorAll('[data-lang]').forEach((el) => el.setAttribute('aria-pressed', String(el.dataset.lang === lang)));
     const list = rows(cols);
