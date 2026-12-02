@@ -43,6 +43,8 @@ const STRINGS = {
   floodNote: ["Région bruxelloise uniquement. Carte d'aléa 2025 de Bruxelles Environnement : débordement de cours d'eau et ruissellement. Les refoulements d'égouts ne sont pas affichés. « TR 25 ans » : une chance sur 25 chaque année.",
     'Alleen het Brusselse gewest. Overstromingskaart 2025 van Leefmilieu Brussel: overstromende waterlopen en afstromend water. Terugstromend rioolwater wordt niet getoond. « T25 »: één kans op 25 per jaar.',
     'Brussels Region only. 2025 hazard map from Brussels Environment: river overflow and surface run-off. Sewer back-flow is not shown. “25-year”: a 1-in-25 chance each year.'],
+  checkAll: ['Tout cocher', 'Alles aanvinken', 'Check all'],
+  uncheckAll: ['Tout décocher', 'Alles uitvinken', 'Uncheck all'],
   air: ['Qualité de l’air', 'Luchtkwaliteit', 'Air quality'],
   airLayer: ['Moyenne annuelle (Belgique)', 'Jaargemiddelde (België)', 'Annual mean (Belgium)'],
   air_no2: ['Dioxyde d’azote (NO₂)', 'Stikstofdioxide (NO₂)', 'Nitrogen dioxide (NO₂)'],

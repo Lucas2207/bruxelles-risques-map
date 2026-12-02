@@ -79,3 +79,24 @@ const mapLegend = (() => {
     },
   };
 })();
+
+// Chaque section de la barre latérale qui a plusieurs cases propose « Tout cocher » / « Tout décocher »
+(() => {
+  document.querySelectorAll('#layers details').forEach((section) => {
+    const boxes = () => [...section.querySelectorAll('input[type="checkbox"]')].filter((box) => !box.disabled);
+    if (section.querySelectorAll('input[type="checkbox"]').length < 2) return;
+    const bar = document.createElement('div');
+    bar.className = 'bulk';
+    bar.innerHTML = '<button type="button" data-all="1" data-i18n="checkAll"></button> · <button type="button" data-all="0" data-i18n="uncheckAll"></button>';
+    section.querySelector('summary').after(bar);
+    const label = () => bar.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
+    label();
+    onLanguage(label);
+    bar.addEventListener('click', (e) => {
+      const button = e.target.closest('button');
+      if (!button) return;
+      const on = button.dataset.all === '1';
+      boxes().forEach((box) => { if (box.checked !== on) box.click(); });
+    });
+  });
+})();

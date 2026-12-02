@@ -105,17 +105,21 @@ const riskApi = {};
     return key.startsWith('flood') ? () => builders.flood(Number(key.slice(5))) : builders[key];
   };
 
+  // Une seule construction par couche, même si plusieurs cases la demandent en même temps (« Tout cocher »)
+  const building = {};
+  const buildOnce = (id) => { building[id] = building[id] || builderOf(id)(); return building[id]; };
+
   let fitted = false;
   async function apply(id) {
     const on = checkbox(id).checked;
-    if (on && !layers[id]) layers[id] = await builderOf(id)();
+    if (on && !layers[id]) layers[id] = await buildOnce(id);
     if (layers[id]) toggle(layers[id], checkbox(id).checked);
     // Les zones partent des sites : le symbole de la centrale reste affiché tant qu'une zone l'est, même si la case des sites est décochée
     if (['chk-nuclear', 'chk-nuclear-zones', 'chk-nuclear-ext'].includes(id)) {
       const zonesOn = checkbox('chk-nuclear-zones').checked || checkbox('chk-nuclear-ext').checked;
       if (on && id !== 'chk-nuclear' && !checkbox('chk-nuclear').checked) checkbox('chk-nuclear').checked = true;
       const show = checkbox('chk-nuclear').checked || zonesOn;
-      if (show && !layers['chk-nuclear']) layers['chk-nuclear'] = await builders.nuclear();
+      if (show && !layers['chk-nuclear']) layers['chk-nuclear'] = await buildOnce('chk-nuclear');
       toggle(layers['chk-nuclear'], show);
     }
     // Étendues dans l'ordre : les aléas faibles dessous, les élevés dessus
@@ -132,6 +136,7 @@ const riskApi = {};
     if (!layers['chk-quake']) return;
     map.removeLayer(layers['chk-quake']);
     layers['chk-quake'] = null;
+    delete building['chk-quake'];
     if (checkbox('chk-quake').checked) await apply('chk-quake');
   });
   checkbox('chk-quake').addEventListener('change', (e) => { quakeMin.hidden = !e.target.checked; });
