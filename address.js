@@ -1,10 +1,9 @@
-// Recherche d'adresse (géocodeur régional UrbIS) : point sur la carte et fenêtre avec les chiffres du secteur, du quartier et de la commune
+// Recherche d'adresse dans le registre officiel BeSt Address (adresses.json, chargé au premier usage) : point sur la carte et fenêtre avec les chiffres du secteur, du quartier et de la commune
 (() => {
   const form = document.getElementById('address-form');
   const input = document.getElementById('address');
   const message = document.getElementById('address-msg');
   const results = document.getElementById('address-results');
-  const SERVICE = 'https://geoservices.irisnet.be/localization/Rest/Localize/getaddresses';
   const marker = L.layerGroup().addTo(map);
   let found = [];
   let areas = {};
@@ -17,10 +16,7 @@
   }
 
   const say = (text) => { message.textContent = text || ''; message.hidden = !text; };
-  const label = (r) => {
-    const { street, number } = r.address;
-    return `${street.name}${number ? ` ${number}` : ''}, ${street.postCode} ${street.municipality}`;
-  };
+  const label = (r) => r.label;
   const inFeature = (point, feature) => inGeometry([point.lng, point.lat], feature.geometry);
   const named = (names) => names[lang] || names.fr;
 
@@ -73,7 +69,7 @@
   }
 
   async function show(r) {
-    const latlng = L.latLng(r.point.y, r.point.x);
+    const latlng = L.latLng(r.lat, r.lon);
     results.hidden = true;
     say('');
     marker.clearLayers();
@@ -87,25 +83,104 @@
     outline('quarter');
   }
 
+
+  // --- Recherche dans le registre : rue, numéro, code postal ou commune ---
+  let registry;
+  const ABBREVIATIONS = { av: 'avenue', ave: 'avenue', bd: 'boulevard', bld: 'boulevard', boul: 'boulevard', ch: 'chaussee', chee: 'chaussee', pl: 'place', st: 'saint', ste: 'sainte', r: 'rue' };
+  const plain = (text) => text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').trim().split(/\s+/).filter(Boolean).map((w) => ABBREVIATIONS[w] || w);
+  const loadRegistry = () => registry || (registry = getJson('adresses.json').then((json) => {
+    json.rues.forEach((street) => {
+      street.tokens = [plain(street.fr), plain(street.nl)];
+      street.towns = [plain(street.m[0]).join(' '), plain(street.m[1]).join(' ')];
+      street.list = street.h.split(' ');
+    });
+    return json;
+  }));
+  const numeric = (n) => parseInt(n, 10) || 0;
+  const pointOf = (street, scale, index) => {
+    let lat = 0; let lon = 0;
+    for (let i = 0; i <= index; i += 1) { lat += street.p[2 * i]; lon += street.p[2 * i + 1]; }
+    return [lat / scale, lon / scale];
+  };
+  const resultFor = (street, scale, index) => {
+    const [lat, lon] = pointOf(street, scale, index);
+    const number = street.list[index];
+    const name = lang === 'nl' ? street.nl : street.fr;
+    const town = lang === 'nl' ? street.m[1] : street.m[0];
+    return { lat, lon, number, label: `${name}${number ? ` ${number}` : ''}, ${street.pc} ${town}` };
+  };
+
+  function parse(query) {
+    const [head, ...tail] = query.split(',');
+    const tokens = head.trim().split(/\s+/);
+    let number = null;
+    const rest = [];
+    // Le numéro est le dernier mot qui en a la forme (12, 12A, 12/3), sauf un code postal isolé
+    const isNumber = (w) => /^\d{1,4}[a-zA-Z]?([/-]\w+)?$/.test(w);
+    for (let i = tokens.length - 1; i >= 0; i -= 1) {
+      if (number === null && isNumber(tokens[i]) && i > 0) { number = tokens[i].toUpperCase().replace(/[/-].*$/, ''); tokens.splice(i, 1); break; }
+    }
+    let postcode = null;
+    const after = [...tail.join(' ').trim().split(/\s+/), ...(/^\d{4}$/.test(tokens[tokens.length - 1]) && tokens.length > 1 && number ? [tokens.pop()] : [])].filter(Boolean);
+    const town = [];
+    after.forEach((w) => { if (/^\d{4}$/.test(w)) postcode = w; else town.push(w); });
+    rest.push(...tokens);
+    return { street: plain(rest.join(' ')), number, postcode, town: plain(town.join(' ')).join(' ') };
+  }
+
+  async function search(query) {
+    const json = await loadRegistry();
+    const { street, number, postcode, town } = parse(query);
+    if (!street.length) return { results: [] };
+    const match = (words, townText) => {
+      const list = [];
+      json.rues.forEach((entry) => {
+        if (postcode && entry.pc !== postcode) return;
+        if (townText && !entry.towns.some((name) => name.includes(townText))) return;
+        const text = words.join(' ');
+        const best = Math.max(...entry.tokens.map((tokens) => {
+          if (tokens.join(' ') === text) return 3;
+          if (tokens.join(' ').startsWith(text)) return 2;
+          return words.every((w) => tokens.some((x) => x.startsWith(w))) ? 1 : 0;
+        }));
+        if (best) list.push({ entry, best });
+      });
+      return list;
+    };
+    let scored = match(street, town);
+    // « Chaussée de Mons 475 Anderlecht » : à défaut de rue, les derniers mots sont la commune
+    for (let k = 1; !scored.length && !town && k <= 2 && street.length > k; k += 1) {
+      scored = match(street.slice(0, -k), street.slice(-k).join(' '));
+    }
+    const top = Math.max(0, ...scored.map((x) => x.best));
+    const streets = scored.filter((x) => x.best === top).map((x) => x.entry).slice(0, 30);
+    if (!number) return { results: streets.slice(0, 8).map((entry) => ({ ...resultFor(entry, json.echelle, Math.floor(entry.list.length / 2)), label: `${lang === 'nl' ? entry.nl : entry.fr}, ${entry.pc} ${lang === 'nl' ? entry.m[1] : entry.m[0]}`, street: true })) };
+    const exact = streets.map((entry) => ({ entry, index: entry.list.indexOf(number) })).filter((x) => x.index >= 0);
+    if (exact.length) return { results: exact.map((x) => resultFor(x.entry, json.echelle, x.index)) };
+    // Numéro absent du registre : numéros existants les plus proches
+    const wanted = numeric(number);
+    const near = [];
+    streets.forEach((entry) => {
+      entry.list.map((n, index) => ({ index, gap: Math.abs(numeric(n) - wanted) + (numeric(n) % 2 === wanted % 2 ? 0 : 0.5) }))
+        .sort((x, y) => x.gap - y.gap).slice(0, 3).forEach(({ index, gap }) => near.push({ ...resultFor(entry, json.echelle, index), gap }));
+    });
+    near.sort((x, y) => x.gap - y.gap);
+    return { missing: number, results: near.slice(0, 6) };
+  }
+
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const query = input.value.trim();
     if (!query) return;
     say(t('addressSearching'));
     results.hidden = true;
+    results.innerHTML = '';
     try {
-      // Le service attend la langue de la rue : on interroge en français et en néerlandais, et on garde la réponse la mieux notée
-      const ask = (language) => fetch(`${SERVICE}?language=${language}&spatialReference=4326&address=${encodeURIComponent(query)}`)
-        .then((r) => r.json()).then((j) => j.result || []);
-      const top = (list) => Math.max(0, ...list.map((r) => r.score));
-      const [fr, nl] = await Promise.all([ask('fr'), ask('nl')]);
-      const json = { result: (lang === 'nl' ? top(nl) >= top(fr) : top(nl) > top(fr)) ? nl : fr };
-      // On ne garde que les points situés dans la Région
-      const region = await regionReady;
-      found = (json.result || []).filter((r) => r.point && inGeometry([r.point.x, r.point.y], region.features[0].geometry));
+      const outcome = await search(query);
+      found = outcome.results;
       if (!found.length) { say(t('addressNone')); return; }
-      if (found.length === 1 || found[0].score >= 100 && (found[1]?.score ?? 0) < 100) { show(found[0]); return; }
-      say(t('addressChoose'));
+      if (!outcome.missing && found.length === 1) { show(found[0]); return; }
+      say(outcome.missing ? t('addressMissing').replace('{n}', outcome.missing) : t('addressChoose'));
       results.innerHTML = found.slice(0, 8).map((r, i) => `<li><button type="button" class="action" data-i="${i}">${label(r)}</button></li>`).join('');
       results.hidden = false;
     } catch (error) {
