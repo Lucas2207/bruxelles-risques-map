@@ -18,11 +18,15 @@
   // Moyennes annuelles (µg/m³) : limite légale UE actuelle (directive 2008/50/CE, reprise par le tableau 2 de l'annexe I de la directive (UE) 2024/2881),
   // limite UE à atteindre au 1er janvier 2030 (tableau 1 de la même annexe) et valeur guide OMS 2021. L'ozone n'a pas de limite sur la moyenne annuelle.
   const LEGAL = { no2: { who: 10, y2030: 20, now: 40 }, pm10: { who: 15, y2030: 20, now: 40 }, pm25: { who: 5, y2030: 10, now: 25 } };
+  // Ozone : critère légal = nombre de jours par an où le maximum journalier de la moyenne sur 8 h dépasse 120 µg/m³, moyenné sur 3 ans (valeur cible :
+  // 25 jours aujourd'hui selon IRCELINE, 18 jours en 2030 selon l'annexe I de la directive (UE) 2024/2881). Pas de valeur OMS comparable (OMS : 60 µg/m³ en saison de pointe).
+  LEGAL.o3d = { y2030: 18, now: 25 };
   const THRESHOLDS = ['now', 'y2030', 'who'];
+  const thresholdsOf = () => THRESHOLDS.filter((k) => LEGAL[pollutant()] && k in LEGAL[pollutant()]);
   // Classes de couleur : bornes aux seuils (OMS, milieu OMS / UE 2030, UE 2030, UE actuelle) ; l'ozone n'a qu'une échelle indicative
-  const BREAKS = { o3: [40, 45, 50, 55] };
+  const BREAKS = { o3: [40, 45, 50, 55], o3d: [6, 12, 18, 25] };
   Object.entries(LEGAL).forEach(([k, v]) => { BREAKS[k] = [v.who, (v.who + v.y2030) / 2, v.y2030, v.now]; });
-  const NAME = { no2: 'NO₂', pm10: 'PM10', pm25: 'PM2,5', o3: 'O₃' };
+  const NAME = { no2: 'NO₂', pm10: 'PM10', pm25: 'PM2,5', o3: 'O₃', o3d: 'O₃' };
   map.createPane('air').style.zIndex = 361;
   map.getPane('air').style.pointerEvents = 'none';
   let data;
@@ -35,19 +39,21 @@
   const yearIndex = () => data.annees.indexOf(Number(yearSelect.value));
   const value = (p) => p[pollutant()][yearIndex()];
   const classOf = (v) => BREAKS[pollutant()].filter((b) => v > b).length;
-  const fmt = (v) => number(v, 1);
+  const fmt = (v) => number(v, pollutant() === 'o3d' ? 0 : 1);
+  const unit = () => (pollutant() === 'o3d' ? t('airDaysShort') : 'µg/m³');
   // Seuil comparé (µg/m³) ou null (échelle de classes) ; l'ozone n'a pas de seuil sur la moyenne annuelle
   const thr = () => (thresholdSelect.value !== 'none' && LEGAL[pollutant()] ? LEGAL[pollutant()][thresholdSelect.value] : null);
   const EXCEED = '#d73027';
   const OK = '#b7d7a8';
-  const thrLabel = (key) => `${t(`air_thr_${key}`)} (${fmt(LEGAL[pollutant()][key])} µg/m³)`;
+  const thrLabel = (key) => `${t(`air_thr_${key}`)} (${fmt(LEGAL[pollutant()][key])} ${unit()})`;
 
   const classLabel = (i) => { const b = BREAKS[pollutant()]; return i === 0 ? `≤ ${fmt(b[0])}` : i === COLORS.length - 1 ? `> ${fmt(b[3])}` : `${fmt(b[i - 1])} – ${fmt(b[i])}`; };
   function legend() {
     const limit = thr();
     const rows = limit === null ? COLORS.map((color, i) => [color, classLabel(i)])
       : [[EXCEED, `${t('airExceeds')} ${fmt(limit)}`], [OK, `≤ ${fmt(limit)}`]];
-    const sub = limit === null ? t('airUnit') : `${t(`air_thr_${thresholdSelect.value}`)}<br>${t('airUnit')}`;
+    const unitText = pollutant() === 'o3d' ? t('airUnitDays') : t('airUnit');
+    const sub = limit === null ? unitText : `${t(`air_thr_${thresholdSelect.value}`)}<br>${unitText}`;
     mapLegend.setTheme(`${t(`air_${pollutant()}`)}, ${yearSelect.value}<br>${sub}`, rows);
   }
 
@@ -80,8 +86,9 @@
     const p = cell.props;
     const i = yearIndex();
     tip.setLatLng(e.latlng)
-      .setContent(`<b>${t(`air_${pollutant()}`)} ${yearSelect.value} : ${fmt(value(p))} µg/m³</b><br>${['no2', 'pm10', 'pm25', 'o3'].filter((k) => k !== pollutant()).map((k) => `${NAME[k]} : ${fmt(p[k][i])}`).join(' · ')}`
-        + `${LEGAL[pollutant()] ? `<br>${THRESHOLDS.map((k) => `<small>${thrLabel(k)} : ${exceededYears(p, k) || t('airNever')}</small>`).join('<br>')}` : ''}<br><small>${t('airCell')}</small>`);
+      .setContent(`<b>${t(`air_${pollutant()}`)} ${yearSelect.value} : ${fmt(value(p))} ${unit()}</b><br>`
+        + `${pollutant() === 'o3d' ? `${t('airO3Year')} : ${number(p.o3dy[i], 0)}` : ['no2', 'pm10', 'pm25', 'o3'].filter((k) => k !== pollutant()).map((k) => `${NAME[k]} : ${number(p[k][i], 1)}`).join(' · ')}`
+        + `${LEGAL[pollutant()] ? `<br>${thresholdsOf().map((k) => `<small>${thrLabel(k)} : ${exceededYears(p, k) || t('airNever')}</small>`).join('<br>')}` : ''}<br><small>${t('airCell')}</small>`);
     if (!map.hasLayer(tip)) tip.addTo(map);
   }
 
@@ -149,7 +156,10 @@
     detailNote.textContent = detailSelect.value === 'street' ? t(pollutant() === 'o3' ? 'airStreetNoO3' : 'airStreetNote') : '';
     thresholdSelect.disabled = !LEGAL[pollutant()];
     if (!LEGAL[pollutant()]) thresholdSelect.value = 'none';
-    thresholdNote.textContent = LEGAL[pollutant()] ? '' : t('airO3Legal');
+    // Pas de valeur guide OMS comparable pour les jours de dépassement de l'ozone
+    [...thresholdSelect.options].forEach((o) => { o.hidden = o.value === 'who' && pollutant() === 'o3d'; });
+    if (thresholdSelect.value === 'who' && pollutant() === 'o3d') thresholdSelect.value = 'none';
+    thresholdNote.textContent = pollutant() === 'o3' ? t('airO3Legal') : pollutant() === 'o3d' ? t('airO3dNote') : '';
   }
 
   // Part des cellules de 4 km au-dessus de chaque seuil, par année : Belgique et cellules dont le centre est dans la Région bruxelloise
@@ -166,7 +176,7 @@
     const share = (list, key, i) => Math.round((100 * list.filter((c) => c.props[pollutant()][i] > LEGAL[pollutant()][key]).length) / list.length);
     const row = (label, list, key) => `<tr><th scope="row">${label}</th>${data.annees.map((y, i) => `<td>${share(list, key, i)} %</td>`).join('')}</tr>`;
     summaryBox.innerHTML = `<p class="note"><b>${t('airSummaryTitle')} (${NAME[pollutant()]})</b></p><table class="compare-table air-summary"><thead><tr><td></td>${data.annees.map((y) => `<th>${y}</th>`).join('')}</tr></thead><tbody>`
-      + THRESHOLDS.map((key) => `<tr class="group"><th colspan="${data.annees.length + 1}">${thrLabel(key)}</th></tr>${row(t('airBelgium'), cells, key)}${row(`${t('airBrussels')} (${brusselsCells.length})`, brusselsCells, key)}`).join('')
+      + thresholdsOf().map((key) => `<tr class="group"><th colspan="${data.annees.length + 1}">${thrLabel(key)}</th></tr>${row(t('airBelgium'), cells, key)}${row(`${t('airBrussels')} (${brusselsCells.length})`, brusselsCells, key)}`).join('')
       + `</tbody></table><p class="note">${t('airSummaryNote')}</p>`;
   }
 
