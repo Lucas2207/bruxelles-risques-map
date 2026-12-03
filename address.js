@@ -18,18 +18,18 @@
 
   function communeStats(commune) {
     const p = commune.properties;
-    let html = `<tr><th>${t('addressCommune')}</th><td>${communeName(p)}</td></tr>`;
+    let html = '';
     if (population) {
       const year = population.annees[population.annees.length - 1];
       const residents = getPopulation(p.NISCODE, year);
-      html += `<tr><td></td><td>${t('inhabitants')} (${year}) : ${number(residents)}<br>${t('density')} : ${number(Math.round(residents / (p.AREA / 1e6)))}<br>${t('area')} : ${number(p.AREA / 1e6, 2)} km²</td></tr>`;
+      html += `${t('inhabitants')} (${year}) : ${number(residents)}<br>${t('density')} : ${number(Math.round(residents / (p.AREA / 1e6)))}<br>${t('area')} : ${number(p.AREA / 1e6, 2)} km²`;
     }
     if (crimeData && population) {
       const i = crimeData.annees.length - 1;
       const year = crimeData.annees[i];
       if (population.annees.includes(year)) {
         const rate = (crimeData.communes[p.NISCODE].total[i] / getPopulation(p.NISCODE, year)) * 1000;
-        html += `<tr><td></td><td>${t('addressCrime')} (${year}) : ${number(crimeData.communes[p.NISCODE].total[i])} (${number(Math.round(rate))} ${t('addressPer1000')})</td></tr>`;
+        html += `<br>${t('addressCrime')} (${year}) : ${number(crimeData.communes[p.NISCODE].total[i])} (${number(Math.round(rate))} ${t('addressPer1000')})`;
       }
     }
     return html;
@@ -40,20 +40,22 @@
     const commune = communes.find((c) => inFeature(latlng, c.layer.feature));
     const quarter = quartersData.features.find((f) => inFeature(latlng, f));
     const sector = sectors.features.find((f) => inFeature(latlng, f));
+    const open = { sector: false, quarter: false, commune: false };
+    const part = (id, title, name, body) => `<details data-part="${id}"${open[id] ? ' open' : ''}><summary><b>${title}</b> : ${name}</summary>${body}</details>`;
     let rows = '';
     if (sector) {
       const p = sector.properties;
-      rows += `<tr><th>${t('addressSector')}</th><td>${named(p.nom)}<br>${t('inhabitants')} (2026) : ${number(p.population)}<br>${t('density')} : ${number(Math.round(p.densite))}</td></tr>`;
+      rows += part('sector', t('addressSector'), named(p.nom), `${t('inhabitants')} (2026) : ${number(p.population)}<br>${t('density')} : ${number(Math.round(p.densite))}`);
     }
     if (quarter) {
       const p = quarter.properties;
-      rows += `<tr><th>${t('addressQuarter')}</th><td>${quarterName(p)}`
-        + (p.code >= 900 ? '' : `<br>${t('inhabitants')} (2025) : ${number(p.population)}<br>${t('density')} : ${number(Math.round(p.densite))}`) + '</td></tr>';
+      rows += part('quarter', t('addressQuarter'), quarterName(p), p.code >= 900 ? t('naturalArea')
+        : `${t('inhabitants')} (2025) : ${number(p.population)}<br>${t('density')} : ${number(Math.round(p.densite))}`);
     }
-    if (commune) rows += communeStats(commune);
+    if (commune) rows += part('commune', t('addressCommune'), communeName(commune.properties), communeStats(commune));
     const buttons = `<div class="row">${commune ? `<button type="button" class="action" data-commune="${commune.properties.NISCODE}">${t('zoomCommune')}</button>` : ''}`
       + `${quarter ? compareButton(`q:${quarter.properties.code}`) : ''}</div>`;
-    return `<div class="address-popup"><b>${label(r)}</b><table>${rows}</table>${buttons}<small>${t('addressSource')}</small></div>`;
+    return `<div class="address-popup"><b>${label(r)}</b>${rows}${buttons}<small>${t('addressSource')}</small></div>`;
   }
 
   async function show(r) {
@@ -63,7 +65,7 @@
     marker.clearLayers();
     L.marker(latlng, { title: label(r) }).addTo(marker);
     map.setView(latlng, Math.max(map.getZoom(), 16), { animate: true });
-    L.popup({ maxWidth: 320, autoPan: true, autoPanPaddingTopLeft: window.innerWidth > 700 ? [330, 20] : [15, 15], autoPanPaddingBottomRight: [20, 20] }).setLatLng(latlng).setContent(await popup(r, latlng)).openOn(map);
+    L.popup({ maxWidth: 320, offset: [0, -45], autoPan: true, autoPanPaddingTopLeft: window.innerWidth > 700 ? [330, 20] : [15, 15], autoPanPaddingBottomRight: [20, 20] }).setLatLng(latlng).setContent(await popup(r, latlng)).openOn(map);
   }
 
   form.addEventListener('submit', async (e) => {
