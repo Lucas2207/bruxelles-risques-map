@@ -1,0 +1,101 @@
+// Recherche d'adresse (géocodeur régional UrbIS) : point sur la carte et fenêtre avec les chiffres du secteur, du quartier et de la commune
+(() => {
+  const form = document.getElementById('address-form');
+  const input = document.getElementById('address');
+  const message = document.getElementById('address-msg');
+  const results = document.getElementById('address-results');
+  const SERVICE = 'https://geoservices.irisnet.be/localization/Rest/Localize/getaddresses';
+  const marker = L.layerGroup().addTo(map);
+  let found = [];
+
+  const say = (text) => { message.textContent = text || ''; message.hidden = !text; };
+  const label = (r) => {
+    const { street, number } = r.address;
+    return `${street.name}${number ? ` ${number}` : ''}, ${street.postCode} ${street.municipality}`;
+  };
+  const inFeature = (point, feature) => inGeometry([point.lng, point.lat], feature.geometry);
+  const named = (names) => names[lang] || names.fr;
+
+  function communeStats(commune) {
+    const p = commune.properties;
+    let html = `<tr><th>${t('addressCommune')}</th><td>${communeName(p)}</td></tr>`;
+    if (population) {
+      const year = population.annees[population.annees.length - 1];
+      const residents = getPopulation(p.NISCODE, year);
+      html += `<tr><td></td><td>${t('inhabitants')} (${year}) : ${number(residents)}<br>${t('density')} : ${number(Math.round(residents / (p.AREA / 1e6)))}<br>${t('area')} : ${number(p.AREA / 1e6, 2)} km²</td></tr>`;
+    }
+    if (crimeData && population) {
+      const i = crimeData.annees.length - 1;
+      const year = crimeData.annees[i];
+      if (population.annees.includes(year)) {
+        const rate = (crimeData.communes[p.NISCODE].total[i] / getPopulation(p.NISCODE, year)) * 1000;
+        html += `<tr><td></td><td>${t('addressCrime')} (${year}) : ${number(crimeData.communes[p.NISCODE].total[i])} (${number(Math.round(rate))} ${t('addressPer1000')})</td></tr>`;
+      }
+    }
+    return html;
+  }
+
+  async function popup(r, latlng) {
+    const [sectors] = await Promise.all([sectorsReady(), quartersReady]);
+    const commune = communes.find((c) => inFeature(latlng, c.layer.feature));
+    const quarter = quartersData.features.find((f) => inFeature(latlng, f));
+    const sector = sectors.features.find((f) => inFeature(latlng, f));
+    let rows = '';
+    if (sector) {
+      const p = sector.properties;
+      rows += `<tr><th>${t('addressSector')}</th><td>${named(p.nom)}<br>${t('inhabitants')} (2026) : ${number(p.population)}<br>${t('density')} : ${number(Math.round(p.densite))}</td></tr>`;
+    }
+    if (quarter) {
+      const p = quarter.properties;
+      rows += `<tr><th>${t('addressQuarter')}</th><td>${quarterName(p)}`
+        + (p.code >= 900 ? '' : `<br>${t('inhabitants')} (2025) : ${number(p.population)}<br>${t('density')} : ${number(Math.round(p.densite))}`) + '</td></tr>';
+    }
+    if (commune) rows += communeStats(commune);
+    const buttons = `<div class="row">${commune ? `<button type="button" class="action" data-commune="${commune.properties.NISCODE}">${t('zoomCommune')}</button>` : ''}`
+      + `${quarter ? compareButton(`q:${quarter.properties.code}`) : ''}</div>`;
+    return `<div class="address-popup"><b>${label(r)}</b><table>${rows}</table>${buttons}<small>${t('addressSource')}</small></div>`;
+  }
+
+  async function show(r) {
+    const latlng = L.latLng(r.point.y, r.point.x);
+    results.hidden = true;
+    say('');
+    marker.clearLayers();
+    L.marker(latlng, { title: label(r) }).addTo(marker);
+    map.setView(latlng, Math.max(map.getZoom(), 16), { animate: true });
+    L.popup({ maxWidth: 320, autoPan: true, autoPanPaddingTopLeft: window.innerWidth > 700 ? [330, 20] : [15, 15], autoPanPaddingBottomRight: [20, 20] }).setLatLng(latlng).setContent(await popup(r, latlng)).openOn(map);
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const query = input.value.trim();
+    if (!query) return;
+    say(t('addressSearching'));
+    results.hidden = true;
+    try {
+      // Le service attend la langue de la rue : on interroge en français et en néerlandais, et on garde la réponse la mieux notée
+      const ask = (language) => fetch(`${SERVICE}?language=${language}&spatialReference=4326&address=${encodeURIComponent(query)}`)
+        .then((r) => r.json()).then((j) => j.result || []);
+      const top = (list) => Math.max(0, ...list.map((r) => r.score));
+      const [fr, nl] = await Promise.all([ask('fr'), ask('nl')]);
+      const json = { result: (lang === 'nl' ? top(nl) >= top(fr) : top(nl) > top(fr)) ? nl : fr };
+      // On ne garde que les points situés dans la Région
+      const region = await regionReady;
+      found = (json.result || []).filter((r) => r.point && inGeometry([r.point.x, r.point.y], region.features[0].geometry));
+      if (!found.length) { say(t('addressNone')); return; }
+      if (found.length === 1 || found[0].score >= 100 && (found[1]?.score ?? 0) < 100) { show(found[0]); return; }
+      say(t('addressChoose'));
+      results.innerHTML = found.slice(0, 8).map((r, i) => `<li><button type="button" class="action" data-i="${i}">${label(r)}</button></li>`).join('');
+      results.hidden = false;
+    } catch (error) {
+      console.error(error);
+      say(t('addressError'));
+    }
+  });
+  results.addEventListener('click', (e) => {
+    const button = e.target.closest('[data-i]');
+    if (button) show(found[Number(button.dataset.i)]);
+  });
+  input.addEventListener('input', () => { if (!input.value) { say(''); results.hidden = true; marker.clearLayers(); } });
+  onLanguage(() => { if (!results.hidden) { results.hidden = true; say(''); } });
+})();

@@ -265,3 +265,11 @@ body.country-open #commune-card { display: none; }
 .air-summary { font-size: 11px; margin-top: 4px; }
 .air-summary th, .air-summary td { padding: 2px 4px; text-align: right; }
 .air-summary tbody th[scope="row"] { text-align: left; font-weight: 400; }
+
+.address { display: grid; grid-template-columns: 1fr auto; gap: 6px; margin: 8px 0; }
+.address .note, .address ul { grid-column: 1 / -1; margin: 0; }
+.address ul { list-style: none; padding: 0; display: grid; gap: 4px; }
+.address li button { width: 100%; text-align: left; }
+.address-popup table { border-collapse: collapse; margin: 4px 0; }
+.address-popup th { text-align: left; font-weight: 600; padding-right: 8px; }
+.address-popup td { padding: 0 6px 0 0; }

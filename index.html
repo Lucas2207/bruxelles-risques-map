@@ -32,6 +32,13 @@
           <span class="thumb" aria-hidden="true">☀︎</span>
         </button>
       </div>
+      <form id="address-form" class="address" role="search" autocomplete="off">
+        <input id="address" type="search" data-i18n-placeholder="addressPlaceholder" data-i18n-aria="addressPlaceholder">
+        <button type="submit" class="action" data-i18n="addressGo"></button>
+        <p class="note" data-i18n="addressPrivacy"></p>
+        <p id="address-msg" class="note" role="status" hidden></p>
+        <ul id="address-results" hidden></ul>
+      </form>
       <div class="row">
         <button type="button" id="compare-open" class="action wide" data-i18n="compareTerritories"></button>
       </div>
@@ -252,5 +259,6 @@
   <script src="risques.js"></script>
   <script src="split.js"></script>
   <script src="country.js"></script>
+  <script src="address.js"></script>
 </body>
 </html>
