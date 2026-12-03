@@ -262,3 +262,6 @@ body.country-open #commune-card { display: none; }
 .reactors th, .reactors td { padding: 2px 6px; text-align: left; border-bottom: 1px solid #d1d5db; }
 .bulk { font-size: 11px; margin: 4px 0 2px; color: var(--muted); }
 .bulk button { padding: 0; border: 0; background: none; color: var(--accent); font: inherit; cursor: pointer; text-decoration: underline; }
+.air-summary { font-size: 11px; margin-top: 4px; }
+.air-summary th, .air-summary td { padding: 2px 4px; text-align: right; }
+.air-summary tbody th[scope="row"] { text-align: left; font-weight: 400; }
