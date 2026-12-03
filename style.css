@@ -273,3 +273,6 @@ body.country-open #commune-card { display: none; }
 .address-popup details { margin: 4px 0; }
 .address-popup summary { cursor: pointer; }
 .address-popup details > :not(summary) { margin-left: 14px; }
+.vs { white-space: nowrap; color: var(--muted, #6b7280); font-size: 11px; }
+.address-popup .sub { margin: 6px 0 2px; font-weight: 600; }
+.vs-line { padding-left: 2px; }

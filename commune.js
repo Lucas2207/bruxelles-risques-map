@@ -31,6 +31,12 @@
     };
     const active = crimeLayer?.active();
     const options = (list, value) => list.map(([v, text]) => `<option value="${v}"${String(v) === String(value) ? ' selected' : ''}>${text}</option>`).join('');
+    // Écart à la moyenne régionale (taux pour 1 000 habitants, année choisie)
+    const region = regionFigures();
+    const vsLine = (key) => {
+      if (metric !== 'rate' || !region || year !== region.crimeYear) return '';
+      return `<div class="vs-line">${vsRegion(valueOf(key, index), region.rate[key], region.rate[key] < 1 ? 2 : region.rate[key] < 10 ? 1 : 0)}</div>`;
+    };
     const rows = Object.keys(crimeData.indicateurs).map((key) => {
       const on = active?.indicator === key;
       const series = on
@@ -38,7 +44,7 @@
           + `<tr>${crimeData.annees.map((_, i) => `<td>${show(valueOf(key, i))}</td>`).join('')}</tr></table>`
         : '';
       return `<li><button type="button" data-indicator="${key}" aria-pressed="${on}"><span>${t(`ind_${key}`)}</span>`
-        + `<b>${show(valueOf(key, index))}</b></button>${series}</li>`;
+        + `<b>${show(valueOf(key, index))}</b></button>${vsLine(key)}${series}</li>`;
     }).join('');
     return `<div class="row"><select data-setting="year">${options([...crimeData.annees].reverse().map((y) => [y, y]), year)}</select>`
       + `<select data-setting="metric">${options([['rate', t('rate')], ['count', t('count')], ['km2', t('km2')]], metric)}</select></div>`
@@ -69,7 +75,7 @@
       + `<button type="button" class="fold" data-close aria-label="${t('close')}">×</button></header>`
       + '<dl class="facts">'
       + (residents ? `<dt>${t('inhabitants')} (${latest})</dt><dd>${number(residents)}</dd>`
-        + `<dt>${t('density')}</dt><dd>${number(Math.round(residents / (p.AREA / 1e6)))}</dd>` : '')
+        + `<dt>${t('density')}</dt><dd>${number(Math.round(residents / (p.AREA / 1e6)))}<br>${vsRegion(residents / (p.AREA / 1e6), regionFigures()?.density)}</dd>` : '')
       + `<dt>${t('area')}</dt><dd>${number(p.AREA / 1e6, 2)} km²</dd></dl>`
       + `<p class="police">${policeHtml(p.POLICEZONE)}</p>`
       + `<div class="row">${compareButton(`c:${p.NISCODE}`)}<button type="button" class="action" data-close>${t('back')}</button></div>`

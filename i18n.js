@@ -201,6 +201,8 @@ const STRINGS = {
   portLegend: ['Port', 'Haven', 'Port'],
   soon: ['à venir', 'binnenkort', 'coming soon'],
   addressPlaceholder: ['Chercher une adresse (ex. Rue de la Loi 16)…', 'Zoek een adres (bv. Wetstraat 16)…', 'Search an address (e.g. Rue de la Loi 16)…'],
+  regionAvg: ['Moy. Région', 'Gem. gewest', 'Region avg.'],
+  regionAvgNote: ['Moyenne régionale : total des 19 communes ÷ population (ou superficie) de la Région.', 'Gewestelijk gemiddelde: totaal van de 19 gemeenten ÷ bevolking (of oppervlakte) van het gewest.', 'Regional average: total of the 19 municipalities ÷ population (or area) of the Region.'],
   addressGo: ['Localiser', 'Zoeken', 'Locate'],
   addressSearching: ['Recherche…', 'Zoeken…', 'Searching…'],
   addressNone: ['Aucune adresse trouvée dans la Région de Bruxelles-Capitale.', 'Geen adres gevonden in het Brussels Hoofdstedelijk Gewest.', 'No address found in the Brussels-Capital Region.'],

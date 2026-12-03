@@ -18,19 +18,24 @@
 
   function communeStats(commune) {
     const p = commune.properties;
+    const region = regionFigures();
     let html = '';
     if (population) {
       const year = population.annees[population.annees.length - 1];
       const residents = getPopulation(p.NISCODE, year);
-      html += `${t('inhabitants')} (${year}) : ${number(residents)}<br>${t('density')} : ${number(Math.round(residents / (p.AREA / 1e6)))}<br>${t('area')} : ${number(p.AREA / 1e6, 2)} km²`;
+      html += `${t('inhabitants')} (${year}) : ${number(residents)}<br>${t('density')} : ${number(Math.round(residents / (p.AREA / 1e6)))} ${vsRegion(residents / (p.AREA / 1e6), region?.density)}<br>${t('area')} : ${number(p.AREA / 1e6, 2)} km²`;
     }
-    if (crimeData && population) {
-      const i = crimeData.annees.length - 1;
-      const year = crimeData.annees[i];
-      if (population.annees.includes(year)) {
-        const rate = (crimeData.communes[p.NISCODE].total[i] / getPopulation(p.NISCODE, year)) * 1000;
-        html += `<br>${t('addressCrime')} (${year}) : ${number(crimeData.communes[p.NISCODE].total[i])} (${number(Math.round(rate))} ${t('addressPer1000')})`;
-      }
+    if (crimeData && population && region && population.annees.includes(region.crimeYear)) {
+      const i = region.crimeIndex;
+      const record = crimeData.communes[p.NISCODE];
+      const residents = getPopulation(p.NISCODE, region.crimeYear);
+      const rows = Object.keys(crimeData.indicateurs).map((key) => {
+        const rate = (record[key][i] / residents) * 1000;
+        const gap = Math.round((rate / region.rate[key] - 1) * 100);
+        return `<tr><td>${t(`ind_${key}`)}</td><td>${number(rate, rate < 1 ? 2 : rate < 10 ? 1 : 0)}</td><td>${number(region.rate[key], region.rate[key] < 1 ? 2 : region.rate[key] < 10 ? 1 : 0)}</td>`
+          + `<td class="vs">${gap > 0 ? '▲ +' : gap < 0 ? '▼ ' : '= '}${number(gap)} %</td></tr>`;
+      }).join('');
+      html += `<p class="sub">${t('addressCrime')} (${region.crimeYear}), ${t('addressPer1000')}</p><table class="series"><tr><th></th><th>${communeName(p)}</th><th>${t('regionAvg')}</th><th></th></tr>${rows}</table>`;
     }
     return html;
   }
@@ -45,17 +50,17 @@
     let rows = '';
     if (sector) {
       const p = sector.properties;
-      rows += part('sector', t('addressSector'), named(p.nom), `${t('inhabitants')} (2026) : ${number(p.population)}<br>${t('density')} : ${number(Math.round(p.densite))}`);
+      rows += part('sector', t('addressSector'), named(p.nom), `${t('inhabitants')} (2026) : ${number(p.population)}<br>${t('density')} : ${number(Math.round(p.densite))} ${vsRegion(p.densite, regionFigures()?.density)}`);
     }
     if (quarter) {
       const p = quarter.properties;
       rows += part('quarter', t('addressQuarter'), quarterName(p), p.code >= 900 ? t('naturalArea')
-        : `${t('inhabitants')} (2025) : ${number(p.population)}<br>${t('density')} : ${number(Math.round(p.densite))}`);
+        : `${t('inhabitants')} (2025) : ${number(p.population)}<br>${t('density')} : ${number(Math.round(p.densite))} ${vsRegion(p.densite, regionFigures()?.density)}`);
     }
     if (commune) rows += part('commune', t('addressCommune'), communeName(commune.properties), communeStats(commune));
     const buttons = `<div class="row">${commune ? `<button type="button" class="action" data-commune="${commune.properties.NISCODE}">${t('zoomCommune')}</button>` : ''}`
       + `${quarter ? compareButton(`q:${quarter.properties.code}`) : ''}</div>`;
-    return `<div class="address-popup"><b>${label(r)}</b>${rows}${buttons}<small>${t('addressSource')}</small></div>`;
+    return `<div class="address-popup"><b>${label(r)}</b>${rows}${buttons}<small>${t('regionAvgNote')}<br>${t('addressSource')}</small></div>`;
   }
 
   async function show(r) {

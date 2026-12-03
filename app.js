@@ -183,3 +183,31 @@ document.getElementById('search').addEventListener('input', (e) => {
 const riskLayers = [];
 
 onLanguage(() => { map.closePopup(); refreshNames(); });
+
+// Moyennes régionales (total de la Région ÷ population ou superficie), pour situer une zone par rapport à Bruxelles
+let regionCache;
+function regionFigures() {
+  if (regionCache) return regionCache;
+  if (!population || !crimeData || !communes.length) return null;
+  const popYear = population.annees[population.annees.length - 1];
+  const people = communes.reduce((sum, c) => sum + getPopulation(c.properties.NISCODE, popYear), 0);
+  const area = communes.reduce((sum, c) => sum + c.properties.AREA / 1e6, 0);
+  const i = crimeData.annees.length - 1;
+  const crimeYear = crimeData.annees[i];
+  const rate = {};
+  if (population.annees.includes(crimeYear)) {
+    const residents = communes.reduce((sum, c) => sum + getPopulation(c.properties.NISCODE, crimeYear), 0);
+    Object.keys(crimeData.indicateurs).forEach((key) => {
+      rate[key] = (communes.reduce((sum, c) => sum + crimeData.communes[c.properties.NISCODE][key][i], 0) / residents) * 1000;
+    });
+  }
+  regionCache = { density: people / area, rate, crimeYear, crimeIndex: i };
+  return regionCache;
+}
+// « ▲ +28 % · Région : 6 005 » : écart à la moyenne régionale
+function vsRegion(value, reference, digits = 0) {
+  if (!reference) return '';
+  const gap = Math.round((value / reference - 1) * 100);
+  const arrow = gap > 0 ? '▲' : gap < 0 ? '▼' : '=';
+  return `<span class="vs">${arrow} ${gap > 0 ? '+' : ''}${number(gap)} % · ${t('regionAvg')} : ${number(reference, digits)}</span>`;
+}
