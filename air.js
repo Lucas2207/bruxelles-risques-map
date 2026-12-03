@@ -227,5 +227,6 @@
   [toggleBox, pollutantSelect, yearSelect, detailSelect, thresholdSelect].forEach((el) => el.addEventListener('change', () => render().catch(console.error)));
   // Pop. / criminalité colorent aussi les communes : une seule à la fois
   ['show-pop', 'show-crime'].forEach((id) => checkbox(id).addEventListener('change', (e) => { if (e.target.checked && toggleBox.checked) { toggleBox.checked = false; render().catch(console.error); } }));
-  onLanguage(() => { if (toggleBox.checked && layer) legend(); });
+  // Notes, tableau et légende sont construits en JavaScript : on les refait quand la langue change
+  onLanguage(() => { if (toggleBox.checked && data) render().catch(console.error); });
 })();
