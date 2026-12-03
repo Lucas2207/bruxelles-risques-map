@@ -7,6 +7,14 @@
   const SERVICE = 'https://geoservices.irisnet.be/localization/Rest/Localize/getaddresses';
   const marker = L.layerGroup().addTo(map);
   let found = [];
+  let areas = {};
+  const highlight = L.layerGroup().addTo(map);
+  // Contour du territoire dont la section est ouverte (quartier par défaut)
+  function outline(part) {
+    highlight.clearLayers();
+    const feature = areas[part] || areas.quarter;
+    if (feature) L.geoJSON(feature, { pane: 'highlight', interactive: false, style: { color: '#f59e0b', weight: 4, fillColor: '#f59e0b', fillOpacity: 0.12 } }).addTo(highlight);
+  }
 
   const say = (text) => { message.textContent = text || ''; message.hidden = !text; };
   const label = (r) => {
@@ -32,10 +40,10 @@
       const rows = Object.keys(crimeData.indicateurs).map((key) => {
         const rate = (record[key][i] / residents) * 1000;
         const gap = Math.round((rate / region.rate[key] - 1) * 100);
-        return `<tr><td>${t(`ind_${key}`)}</td><td>${number(rate, rate < 1 ? 2 : rate < 10 ? 1 : 0)}</td><td>${number(region.rate[key], region.rate[key] < 1 ? 2 : region.rate[key] < 10 ? 1 : 0)}</td>`
+        return `<tr><td><button type="button" class="pick" data-indicator="${key}" aria-pressed="false" title="${t('addressShowLayer')}">${t(`ind_${key}`)}</button></td><td>${number(rate, rate < 1 ? 2 : rate < 10 ? 1 : 0)}</td><td>${number(region.rate[key], region.rate[key] < 1 ? 2 : region.rate[key] < 10 ? 1 : 0)}</td>`
           + `<td class="vs">${gap > 0 ? '▲ +' : gap < 0 ? '▼ ' : '= '}${number(gap)} %</td></tr>`;
       }).join('');
-      html += `<p class="sub">${t('addressCrime')} (${region.crimeYear}), ${t('addressPer1000')}</p><table class="series"><tr><th></th><th>${communeName(p)}</th><th>${t('regionAvg')}</th><th></th></tr>${rows}</table>`;
+      html += `<p class="sub">${t('addressCrime')} (${region.crimeYear}), ${t('addressPer1000')}</p><p class="note">${t('addressPickHint')}</p><table class="series"><tr><th></th><th>${communeName(p)}</th><th>${t('regionAvg')}</th><th></th></tr>${rows}</table>`;
     }
     return html;
   }
@@ -60,6 +68,7 @@
     if (commune) rows += part('commune', t('addressCommune'), communeName(commune.properties), communeStats(commune));
     const buttons = `<div class="row">${commune ? `<button type="button" class="action" data-commune="${commune.properties.NISCODE}">${t('zoomCommune')}</button>` : ''}`
       + `${quarter ? compareButton(`q:${quarter.properties.code}`) : ''}</div>`;
+    areas = { sector, quarter, commune: commune?.layer.feature };
     return `<div class="address-popup"><b>${label(r)}</b>${rows}${buttons}<small>${t('regionAvgNote')}<br>${t('addressSource')}</small></div>`;
   }
 
@@ -70,7 +79,12 @@
     marker.clearLayers();
     L.marker(latlng, { title: label(r) }).addTo(marker);
     map.setView(latlng, Math.max(map.getZoom(), 16), { animate: true });
-    L.popup({ maxWidth: 320, offset: [0, -45], autoPan: true, autoPanPaddingTopLeft: window.innerWidth > 700 ? [330, 20] : [15, 15], autoPanPaddingBottomRight: [20, 20] }).setLatLng(latlng).setContent(await popup(r, latlng)).openOn(map);
+    const content = await popup(r, latlng);
+    const box = L.popup({ maxWidth: 320, offset: [0, -45], autoPan: true, autoPanPaddingTopLeft: window.innerWidth > 700 ? [330, 20] : [15, 15], autoPanPaddingBottomRight: [20, 20] })
+      .setLatLng(latlng).setContent(content);
+    box.once('remove', () => highlight.clearLayers());
+    box.openOn(map);
+    outline('quarter');
   }
 
   form.addEventListener('submit', async (e) => {
@@ -98,6 +112,25 @@
       console.error(error);
       say(t('addressError'));
     }
+  });
+  // Section ouverte : son territoire est mis en évidence sur la carte
+  document.addEventListener('toggle', (e) => {
+    const part = e.target.closest?.('.address-popup') && e.target.dataset?.part;
+    if (part) outline(e.target.open ? part : 'quarter');
+  }, true);
+  // Un type de fait : couche de criminalité sur la carte (un second clic la retire)
+  document.addEventListener('click', (e) => {
+    const button = e.target.closest('.address-popup [data-indicator]');
+    if (!button) return;
+    const on = button.getAttribute('aria-pressed') === 'true';
+    if (on) crimeLayer.hide();
+    else {
+      // Le tableau compare à la moyenne régionale : la carte montre le même écart
+      const metric = document.getElementById('crime-metric');
+      if (metric.value !== 'vs') { metric.value = 'vs'; metric.dispatchEvent(new Event('change')); }
+      crimeLayer.show(button.dataset.indicator, regionFigures().crimeYear);
+    }
+    document.querySelectorAll('.address-popup [data-indicator]').forEach((b) => b.setAttribute('aria-pressed', String(!on && b === button)));
   });
   results.addEventListener('click', (e) => {
     const button = e.target.closest('[data-i]');

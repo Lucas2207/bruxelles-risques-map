@@ -12,12 +12,23 @@ const crimeReady = new Promise((resolve) => { crimeReadyResolve = resolve; });
   const metricSelect = document.getElementById('crime-metric');
   let data;
 
-  const UNITS = { rate: 'unitRate', count: 'unitCount', km2: 'unitKm2' };
+  const UNITS = { rate: 'unitRate', count: 'unitCount', km2: 'unitKm2', vs: 'unitVs' };
+  // Écart à la moyenne régionale : bleu sous la moyenne, rouge au-dessus, en transparence
+  const DIVERGING = ['#2166ac', '#67a9cf', '#b8d5e8', '#d9d9d9', '#f4b9a0', '#ef8a62', '#b2182b'];
+  const VS_LIMITS = [-50, -25, -10, 10, 25, 50];
+  const gapText = (v) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v)} %`;
+  const regionRate = (yearIndex) => {
+    const key = indicatorSelect.value;
+    const year = data.annees[yearIndex];
+    const total = communes.reduce((sum, c) => sum + data.communes[c.properties.NISCODE][key][yearIndex], 0);
+    return (total / communes.reduce((sum, c) => sum + getPopulation(c.properties.NISCODE, year), 0)) * 1000;
+  };
   const format = (v) => number(v, v < 1 ? 2 : v < 10 ? 1 : 0);
   const label = () => t(`ind_${indicatorSelect.value}`);
   const rate = (p, count, year) => (count / getPopulation(p.NISCODE, year)) * 1000;
   const value = (p, yearIndex) => {
     const count = data.communes[p.NISCODE][indicatorSelect.value][yearIndex];
+    if (metricSelect.value === 'vs') return (rate(p, count, data.annees[yearIndex]) / regionRate(yearIndex) - 1) * 100;
     if (metricSelect.value === 'rate') return rate(p, count, data.annees[yearIndex]);
     return metricSelect.value === 'km2' ? count / (p.AREA / 1e6) : count;
   };
@@ -34,8 +45,18 @@ const crimeReady = new Promise((resolve) => { crimeReadyResolve = resolve; });
     options.hidden = !toggleBox.checked;
     if (on) {
       if (checkbox('show-pop').checked) checkbox('show-pop').click();
-      const limits = breaks();
       const yearIndex = data.annees.indexOf(Number(yearSelect.value));
+      if (metricSelect.value === 'vs') {
+        const reference = regionRate(yearIndex);
+        const classOf = (feature) => VS_LIMITS.filter((limit) => value(feature.properties, yearIndex) > limit).length;
+        styleFor = (feature) => ({ ...COMMUNE_STYLE, fillOpacity: 0.55, fillColor: DIVERGING[classOf(feature)] });
+        const labels = ['−50 % ' + t('orLess'), '−50 → −25 %', '−25 → −10 %', `−10 → +10 % (${t('closeToAverage')})`, '+10 → +25 %', '+25 → +50 %', `+50 % ${t('orMore')}`];
+        mapLegend.setTheme(`${label()}<br>${t('unitVs')}, ${yearSelect.value}<br>${t('regionAvg')} : ${format(reference)} ${t('addressPer1000')}`, DIVERGING.map((color, i) => [color, labels[i]]));
+        if (!checkbox('show-communes').checked) checkbox('show-communes').click();
+        refreshCommunes();
+        return;
+      }
+      const limits = breaks();
       styleFor = (feature) => ({
         ...COMMUNE_STYLE,
         fillOpacity: 0.72,
