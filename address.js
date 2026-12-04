@@ -45,12 +45,82 @@
     return html;
   }
 
+
+  // --- Qualité de l'air à l'adresse : cellule de 4 km (RIO) et pixel de 10 m (ATMO-Street) ---
+  const streetImages = {};
+  function streetClass(pollutant, year, latlng) {
+    const api = window.airApi;
+    const [[south, west], [north, east]] = api.STREET.bbox;
+    if (latlng.lng < west || latlng.lng > east || latlng.lat < south || latlng.lat > north) return Promise.resolve(null);
+    const key = `${pollutant}_${year}`;
+    streetImages[key] = streetImages[key] || new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = img.naturalWidth; canvas.height = img.naturalHeight;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        ctx.drawImage(img, 0, 0);
+        resolve(ctx);
+      };
+      img.onerror = () => resolve(null);
+      img.src = `${DATA}atmostreet/${key}.png`;
+    });
+    return streetImages[key].then((ctx) => {
+      if (!ctx) return null;
+      const { width, height } = ctx.canvas;
+      const [r, g, b, a] = ctx.getImageData(Math.floor(((latlng.lng - west) / (east - west)) * width), Math.floor(((north - latlng.lat) / (north - south)) * height), 1, 1).data;
+      if (a === 0) return null;
+      const dist = (c) => (c[0] - r) ** 2 + (c[1] - g) ** 2 + (c[2] - b) ** 2;
+      return api.RGB.reduce((best, c, i) => (dist(c) < dist(api.RGB[best]) ? i : best), 0);
+    });
+  }
+  async function airFor(latlng) {
+    const api = window.airApi;
+    if (!api) return null;
+    const data = await api.load();
+    const cell = data.features.find((f) => inGeometry([latlng.lng, latlng.lat], f.geometry));
+    const years = data.annees;
+    const grid = cell ? { props: cell.properties, year: years[years.length - 1], index: years.length - 1 } : null;
+    const streetYear = api.STREET.years[0];
+    const street = {};
+    await Promise.all(api.STREET.pollutants.map(async (k) => { street[k] = await streetClass(k, streetYear, latlng); }));
+    return { grid, street, streetYear };
+  }
+  function airHtml(air) {
+    if (!air || (!air.grid && Object.values(air.street).every((v) => v === null))) return `<p class="note">${t('addressAirNone')}</p>`;
+    const { LEGAL, BREAKS } = window.airApi;
+    const NAME = { no2: 'NO₂', pm10: 'PM10', pm25: 'PM2,5' };
+    const classText = (k, i) => { const b = BREAKS[k]; return i === 0 ? `≤ ${number(b[0], 1)}` : i === 4 ? `> ${number(b[3], 1)}` : `${number(b[i - 1], 1)} – ${number(b[i], 1)}`; };
+    let html = '';
+    if (air.grid) {
+      const { props, index, year } = air.grid;
+      const rows = ['no2', 'pm10', 'pm25'].map((k) => {
+        const v = props[k][index];
+        const l = LEGAL[k];
+        return `<tr><td>${NAME[k]}</td><td>${number(v, 1)}</td><td>${l.now}${v > l.now ? ' <b class="vs">▲</b>' : ''}</td><td>${l.y2030}${v > l.y2030 ? ' <b class="vs">▲</b>' : ''}</td><td>${l.who}${v > l.who ? ' <b class="vs">▲</b>' : ''}</td></tr>`;
+      }).join('');
+      const days = props.o3d[index];
+      html += `<p class="sub">${t('addressAirGrid')} (${year}, µg/m³)</p><table class="series"><tr><th></th><th>${t('addressHere')}</th><th>${t('air_thr_now')}</th><th>${t('air_thr_y2030')}</th><th>${t('air_thr_who')}</th></tr>${rows}</table>`
+        + `<p class="note">O₃ : ${number(days, 0)} ${t('airDaysShort')} > 120 µg/m³ (${t('addressO3Avg')}, ${t('air_thr_now')} : ${LEGAL.o3d.now})${days > LEGAL.o3d.now ? ' <b class="vs">▲</b>' : ''}</p>`;
+    }
+    const streetRows = ['no2', 'pm10', 'pm25'].filter((k) => air.street[k] !== null && air.street[k] !== undefined)
+      .map((k) => `<tr><td>${NAME[k]}</td><td>${classText(k, air.street[k])}</td></tr>`).join('');
+    if (streetRows) html += `<p class="sub">${t('addressAirStreet')} (${air.streetYear}, µg/m³)</p><table class="series">${streetRows}</table>`;
+    return `${html}<p class="note">${t('addressAirNote')}</p>`;
+  }
+
+  // --- Eau du robinet : lien vers l'outil officiel de Vivaqua (pas de jeu de données ouvert) ---
+  const VIVAQUA = { fr: 'https://www.vivaqua.be/fr/durete-de-leau/', nl: 'https://www.vivaqua.be/nl/kwaliteit-van-het-water-in-uw-straat/', en: 'https://www.vivaqua.be/en/water-quality-on-your-street/' };
+  const waterHtml = (r) => `<p class="note">${t('addressWaterText')}</p>`
+    + `<p class="note">${t('addressWaterHint')} : <b>${r.pc}</b> · <b>${r.street}</b>${r.number ? ` · <b>${r.number}</b>` : ''}</p>`
+    + `<p><a class="action link" href="${VIVAQUA[lang] || VIVAQUA.fr}" target="_blank" rel="noopener">${t('addressWaterLink')}</a></p>`;
+
   async function popup(r, latlng) {
-    const [sectors] = await Promise.all([sectorsReady(), quartersReady]);
+    const [sectors, , air] = await Promise.all([sectorsReady(), quartersReady, airFor(latlng).catch((error) => { console.error(error); return null; })]);
     const commune = communes.find((c) => inFeature(latlng, c.layer.feature));
     const quarter = quartersData.features.find((f) => inFeature(latlng, f));
     const sector = sectors.features.find((f) => inFeature(latlng, f));
-    const open = { sector: false, quarter: false, commune: false };
+    const open = { sector: false, quarter: false, commune: false, air: false, water: false };
     const part = (id, title, name, body) => `<details data-part="${id}"${open[id] ? ' open' : ''}><summary><b>${title}</b> : ${name}</summary>${body}</details>`;
     let rows = '';
     if (sector) {
@@ -63,6 +133,8 @@
         : `${t('inhabitants')} (2025) : ${number(p.population)}<br>${t('density')} : ${number(Math.round(p.densite))} ${vsRegion(p.densite, regionFigures()?.density)}`);
     }
     if (commune) rows += part('commune', t('addressCommune'), communeName(commune.properties), communeStats(commune));
+    rows += part('air', t('air'), '', airHtml(air)).replace(' : </summary>', '</summary>');
+    if (r.street) rows += part('water', t('addressWater'), '', waterHtml(r)).replace(' : </summary>', '</summary>');
     const buttons = `<div class="row">${commune ? `<button type="button" class="action" data-commune="${commune.properties.NISCODE}">${t('zoomCommune')}</button>` : ''}`
       + `${quarter ? compareButton(`q:${quarter.properties.code}`) : ''}</div>`;
     areas = { sector, quarter, commune: commune?.layer.feature };
@@ -108,7 +180,7 @@
     const number = street.list[index];
     const name = lang === 'nl' ? street.nl : street.fr;
     const town = lang === 'nl' ? street.m[1] : street.m[0];
-    return { lat, lon, number, label: `${name}${number ? ` ${number}` : ''}, ${street.pc} ${town}` };
+    return { lat, lon, number, street: name, pc: street.pc, label: `${name}${number ? ` ${number}` : ''}, ${street.pc} ${town}` };
   };
 
   function parse(query) {
@@ -170,7 +242,7 @@
         const a = pointOf(entry, json.echelle, lower.index);
         const c = pointOf(entry, json.echelle, upper.index);
         const name = lang === 'nl' ? entry.nl : entry.fr;
-        estimates.push({ lat: (a[0] + c[0]) / 2, lon: (a[1] + c[1]) / 2, estimated: true,
+        estimates.push({ lat: (a[0] + c[0]) / 2, lon: (a[1] + c[1]) / 2, estimated: true, number, street: name, pc: entry.pc,
           label: `${name} ${number}, ${entry.pc} ${lang === 'nl' ? entry.m[1] : entry.m[0]}` });
       }
       entry.list.map((n, index) => ({ index, gap: Math.abs(numeric(n) - wanted) + (numeric(n) % 2 === wanted % 2 ? 0 : 0.5) }))

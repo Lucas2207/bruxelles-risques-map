@@ -225,6 +225,12 @@
     if (!window.__airFitted && !selectedCommune) { window.__airFitted = true; map.fitBounds(BELGIUM, { padding: [20, 20] }); }
   }
 
+  // Utilisé par la fenêtre d'adresse : mêmes seuils, mêmes données
+  window.airApi = {
+    LEGAL, BREAKS, STREET, RGB, COLORS,
+    load: () => (data ? Promise.resolve(data) : getJson('air.geojson').then((json) => { data = json; return json; })),
+  };
+
   [toggleBox, pollutantSelect, yearSelect, detailSelect, thresholdSelect].forEach((el) => el.addEventListener('change', () => render().catch(console.error)));
   // Pop. / criminalité colorent aussi les communes : une seule à la fois
   ['show-pop', 'show-crime'].forEach((id) => checkbox(id).addEventListener('change', (e) => { if (e.target.checked && toggleBox.checked) { toggleBox.checked = false; render().catch(console.error); } }));
