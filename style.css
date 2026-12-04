@@ -294,3 +294,5 @@ body.country-open #commune-card { display: none; }
 .compare-table td .arrow { font-size: 10px; margin-right: 2px; cursor: help; }
 .compare-table td .arrow.up { color: #ff4d4f; }
 .compare-table td .arrow.down { color: #339af0; }
+
+.commune-card .sub { margin: 8px 0 2px; font-weight: 600; font-size: 12px; }

@@ -72,12 +72,13 @@
       return `<select data-air="${id}" aria-label="${el.getAttribute('aria-label') || ''}">${[...el.options].map((o) => `<option value="${o.value}"${o.value === el.value ? ' selected' : ''}>${o.textContent}</option>`).join('')}</select>`;
     };
     return `<label><input type="checkbox" data-air-toggle${on ? ' checked' : ''}> ${t('airLayer')}</label>`
-      + (on ? `${select('air-pollutant')}${select('air-year')}${select('air-detail')}${select('air-threshold')}` : '');
+      + (on ? `${select('air-pollutant')}<p class="note">${t(`airInfo_${document.getElementById('air-pollutant').value}`)}</p>${select('air-year')}${select('air-detail')}${select('air-threshold')}` : '');
   }
 
   const waterSection = (p) => `<p class="note">${t('addressWaterText')}</p>`
     + `<p class="note">${t('addressWaterHint')} : <b>${POSTCODES[p.NISCODE] || ''}</b></p>`
-    + `<p><a class="action link" href="${VIVAQUA[lang] || VIVAQUA.fr}" target="_blank" rel="noopener">${t('addressWaterLink')}</a></p>`;
+    + `<p><a class="action link" href="${VIVAQUA[lang] || VIVAQUA.fr}" target="_blank" rel="noopener">${t('addressWaterLink')}</a></p>`
+    + pfasHtml();
 
   function render() {
     const commune = current();

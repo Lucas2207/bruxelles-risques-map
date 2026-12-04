@@ -242,5 +242,15 @@ function vsRegion(value, reference, digits = 0) {
 
 // Outil officiel de Vivaqua (qualité de l'eau du robinet par rue) et codes postaux des communes
 const VIVAQUA = { fr: 'https://www.vivaqua.be/fr/durete-de-leau/', nl: 'https://www.vivaqua.be/nl/kwaliteit-van-het-water-in-uw-straat/', en: 'https://www.vivaqua.be/en/water-quality-on-your-street/' };
+// Note PFAS de l'eau du robinet, avec ses trois sources (aucun chiffre repris)
+const PFAS_LINKS = {
+  faq: { fr: 'https://www.vivaqua.be/fr/faqs-slug/les-resultats-pfas-dans-leau-de-distribution-sont-ils-disponibles/', nl: 'https://www.vivaqua.be/en/faqs-slug/are-pfas-results-available-for-tap-water/', en: 'https://www.vivaqua.be/en/faqs-slug/are-pfas-results-available-for-tap-water/' },
+  bxl: 'https://environnement.brussels/blog-citoyen/dossiers/les-10-questions-les-plus-frequentes-sur-les-pfas',
+  press: 'https://www.rtbf.be/article/pfas-les-concentrations-de-tfa-dans-l-eau-des-bruxellois-depassent-la-future-norme-europeenne-11453049',
+};
+const pfasHtml = () => `<p class="sub">${t('pfasTitle')}</p><p class="note">${t('pfasText')}</p>`
+  + `<p class="note"><a href="${PFAS_LINKS.faq[lang] || PFAS_LINKS.faq.fr}" target="_blank" rel="noopener">${t('pfasFaq')}</a> · `
+  + `<a href="${PFAS_LINKS.bxl}" target="_blank" rel="noopener">${t('pfasBxl')}</a> · `
+  + `<a href="${PFAS_LINKS.press}" target="_blank" rel="noopener">${t('pfasPress')}</a></p>`;
 const POSTCODES = { 21001: '1070', 21002: '1160', 21003: '1082', 21004: '1000, 1020, 1120, 1130', 21005: '1040', 21006: '1140', 21007: '1190', 21008: '1083', 21009: '1050',
   21010: '1090', 21011: '1081', 21012: '1080', 21013: '1060', 21014: '1210', 21015: '1030', 21016: '1180', 21017: '1170', 21018: '1200', 21019: '1150' };

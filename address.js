@@ -112,7 +112,8 @@
   // --- Eau du robinet : lien vers l'outil officiel de Vivaqua (pas de jeu de données ouvert) ---
   const waterHtml = (r) => `<p class="note">${t('addressWaterText')}</p>`
     + `<p class="note">${t('addressWaterHint')} : <b>${r.pc}</b> · <b>${r.street}</b>${r.number ? ` · <b>${r.number}</b>` : ''}</p>`
-    + `<p><a class="action link" href="${VIVAQUA[lang] || VIVAQUA.fr}" target="_blank" rel="noopener">${t('addressWaterLink')}</a></p>`;
+    + `<p><a class="action link" href="${VIVAQUA[lang] || VIVAQUA.fr}" target="_blank" rel="noopener">${t('addressWaterLink')}</a></p>`
+    + pfasHtml();
 
   async function popup(r, latlng) {
     const [sectors, , air] = await Promise.all([sectorsReady(), quartersReady, airFor(latlng).catch((error) => { console.error(error); return null; })]);

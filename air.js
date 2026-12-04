@@ -235,5 +235,9 @@
   // Pop. / criminalité colorent aussi les communes : une seule à la fois
   ['show-pop', 'show-crime'].forEach((id) => checkbox(id).addEventListener('change', (e) => { if (e.target.checked && toggleBox.checked) { toggleBox.checked = false; render().catch(console.error); } }));
   // Notes, tableau et légende sont construits en JavaScript : on les refait quand la langue change
-  onLanguage(() => { if (toggleBox.checked && data) render().catch(console.error); });
+  const infoText = document.getElementById('air-info');
+  const showInfo = () => { infoText.textContent = t(`airInfo_${pollutantSelect.value}`); };
+  pollutantSelect.addEventListener('change', showInfo);
+  showInfo();
+  onLanguage(() => { showInfo(); if (toggleBox.checked && data) render().catch(console.error); });
 })();
