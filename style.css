@@ -277,8 +277,8 @@ body.country-open #commune-card { display: none; }
 .vs { white-space: nowrap; color: var(--muted, #6b7280); font-size: 11px; }
 .address-popup .sub { margin: 6px 0 2px; font-weight: 600; }
 .vs .arrow { font-weight: 700; }
-.vs .arrow.up { color: #b2182b; }
-.vs .arrow.down { color: #2166ac; }
+.vs .arrow.up { color: #ff4d4f; }
+.vs .arrow.down { color: #339af0; }
 .vs-line { padding-left: 2px; }
 .address-popup .pick { all: unset; cursor: pointer; text-align: left; color: var(--accent); }
 .address-popup .pick:hover { text-decoration: underline; }
