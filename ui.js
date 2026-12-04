@@ -40,7 +40,7 @@ const mapLegend = (() => {
       + (folded ? '' : row('line-region', 'legendRegion')
         + (checkbox('show-communes').checked ? row('line-commune', 'legendCommune') : '')
         + (quarters ? row('line-quarter', 'legendQuarter') : '')
-        + (checkbox('show-police').checked ? row('line-police', 'legendPolice') : '')
+        + (checkbox('show-police').checked ? Object.keys(POLICE_COLORS).map((code) => `<div><i class="swatch" style="height:10px;background:${policeColor(code)}55;border:2px solid ${policeColor(code)}"></i><span>${t('policeZone')} ${code}${contacts?.zones[code] ? ` – ${contacts.zones[code].nom[lang]}` : ''}</span></div>`).join('') : '')
         + (selectedCommune ? row('line-selected', 'legendSelected') : '')
         + row('fill-outside', 'legendOutside')
         + (checkbox('show-names').checked ? `<div><i class="swatch natural">Aa</i><span>${t('legendNatural')}</span></div>` : '')

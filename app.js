@@ -183,9 +183,12 @@ getJson('communes.geojson').then((data) => {
   document.getElementById('communes-list').textContent = t('loadError');
 });
 
+// Une couleur par zone de police (palette distinguable, y compris pour le daltonisme)
+const POLICE_COLORS = { 5339: '#e69f00', 5340: '#56b4e9', 5341: '#009e73', 5342: '#cc79a7', 5343: '#0072b2', 5344: '#d55e00' };
+const policeColor = (code) => POLICE_COLORS[code] || '#c0392b';
 const policeLayer = L.geoJSON(null, {
   pane: 'boundaries', interactive: false,
-  style: { color: '#c0392b', weight: 3, dashArray: '8 6', fill: false },
+  style: (feature) => ({ color: policeColor(feature.properties.POLICEZONE), weight: 3, fillColor: policeColor(feature.properties.POLICEZONE), fillOpacity: 0.3 }),
 });
 getJson('zones_police.geojson').then((data) => policeLayer.addData(data)).catch(console.error);
 

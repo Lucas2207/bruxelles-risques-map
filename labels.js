@@ -62,6 +62,16 @@ const quartersReady = getJson('quartiers.geojson').then((data) => { quartersData
     return list.concat(hubNames.filter((h) => h.kind !== 'airport'));
   }
 
+  // Fenêtre du quartier + contour du quartier tant qu'elle est ouverte
+  let quarterOutline = null;
+  function openQuarter(quarter, position) {
+    if (quarterOutline) { map.removeLayer(quarterOutline); quarterOutline = null; }
+    const feature = (quartersData?.features || []).find((f) => f.properties.code === quarter.code);
+    if (feature) quarterOutline = L.geoJSON(feature, { pane: 'highlight', interactive: false, style: { color: '#f59e0b', weight: 3.5, fillColor: '#f59e0b', fillOpacity: 0.15 } }).addTo(map);
+    const popup = L.popup().setLatLng(position).setContent(quarterPopup(quarter)).openOn(map);
+    popup.once('remove', () => { if (quarterOutline) { map.removeLayer(quarterOutline); quarterOutline = null; } });
+  }
+
   function render() {
     labelLayer.clearLayers();
     if (!checkbox('show-names').checked) return;
@@ -95,7 +105,7 @@ const quartersReady = getJson('quartiers.geojson').then((data) => { quartersData
       // Commune : zoom et mise en évidence ; quartier : fenêtre avec ses chiffres (le territoire lui-même ne réagit pas au clic)
       if (code) marker.on('click keypress', () => { if (!pickTerritory(`c:${code}`)) selectCommune(code); });
       if (country) marker.on('click keypress', () => showCountry());
-      if (quarter) marker.on('click keypress', () => { if (!pickTerritory(`q:${quarter.code}`)) L.popup().setLatLng(position).setContent(quarterPopup(quarter)).openOn(map); });
+      if (quarter) marker.on('click keypress', () => { if (!pickTerritory(`q:${quarter.code}`)) openQuarter(quarter, position); });
     });
   }
 
