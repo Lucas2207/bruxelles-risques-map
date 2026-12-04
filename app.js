@@ -233,7 +233,8 @@ function vsRegion(value, reference, digits = 0) {
   if (!reference) return '';
   const gap = Math.round((value / reference - 1) * 100);
   const arrow = gap > 0 ? '▲' : gap < 0 ? '▼' : '=';
-  return `<span class="vs">${arrow} ${gap > 0 ? '+' : ''}${number(gap)} % · ${t('regionAvg')} : ${number(reference, digits)}</span>`;
+  const side = gap > 0 ? 'up' : gap < 0 ? 'down' : 'eq';
+  return `<span class="vs"><span class="arrow ${side}">${arrow}</span> ${gap > 0 ? '+' : ''}${number(gap)} % · ${t('regionAvg')} : ${number(reference, digits)}</span>`;
 }
 
 // Outil officiel de Vivaqua (qualité de l'eau du robinet par rue) et codes postaux des communes

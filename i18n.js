@@ -218,7 +218,7 @@ const STRINGS = {
   regionAvgNote: ['Moyenne régionale : total des 19 communes ÷ population (ou superficie) de la Région.', 'Gewestelijk gemiddelde: totaal van de 19 gemeenten ÷ bevolking (of oppervlakte) van het gewest.', 'Regional average: total of the 19 municipalities ÷ population (or area) of the Region.'],
   addressShowLayer: ['Afficher sur la carte', 'Tonen op de kaart', 'Show on the map'],
   addressPickHint: ['Cliquez sur un type de fait pour le voir sur la carte.', 'Klik op een soort feit om het op de kaart te zien.', 'Click an offence type to see it on the map.'],
-  addressAllFacts: ['Tous les types de faits', 'Alle soorten feiten', 'All offence types'],
+  addressAllFacts: ['Afficher tous les types', 'Alle soorten tonen', 'Show all types'],
   addressFactChoice: ['Type de fait à afficher', 'Soort feit om te tonen', 'Offence type to show'],
   quartersSpill: ['Quartiers découpés aux limites de la commune : chaque valeur est celle du quartier entier.', 'Wijken afgesneden aan de gemeentegrens: elke waarde is die van de volledige wijk.', 'Neighbourhoods cut at the municipality boundary: each value is that of the whole neighbourhood.'],
   addressAirNone: ['Pas de donnée de qualité de l’air pour ce point.', 'Geen luchtkwaliteitsgegevens voor dit punt.', 'No air quality data for this point.'],

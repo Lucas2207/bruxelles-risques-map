@@ -49,7 +49,7 @@ select, input[type="search"] { width: 100%; margin: 3px 0; padding: 5px 6px; bor
 @media (prefers-reduced-motion: reduce) { .theme-switch, .theme-switch .thumb { transition: none; } }
 
 /* Fiche de commune */
-.commune-card { position: absolute; z-index: 1000; right: 12px; top: 12px; width: 330px; max-height: calc(100% - 90px); overflow: auto; padding: 12px 14px; font-size: 13px; }
+.commune-card { position: absolute; z-index: 1000; right: 12px; top: 12px; width: 330px; max-height: calc(100% - 112px); overflow: auto; padding: 12px 14px; font-size: 13px; }
 .facts { display: grid; grid-template-columns: 1fr auto; gap: 3px 10px; margin: 8px 0; }
 .facts dt { color: var(--muted); }
 .facts dd { margin: 0; text-align: right; font-weight: 600; }
@@ -138,6 +138,7 @@ select, input[type="search"] { width: 100%; margin: 3px 0; padding: 5px 6px; bor
 @media (max-width: 700px) {
   .layer-box { width: calc(100% - 24px); max-height: 60%; }
   .commune-card { left: 8px; right: 8px; top: auto; bottom: 8px; width: auto; max-height: 55%; }
+  body:has(#commune-card:not([hidden])) .leaflet-bottom.leaflet-right { bottom: calc(55% + 8px); }
   .compare-panel { left: 8px; right: 8px; top: 8px; width: auto; }
   .legend { max-width: 200px; font-size: 10.5px; }
 }
@@ -275,6 +276,9 @@ body.country-open #commune-card { display: none; }
 .address-popup details > :not(summary) { margin-left: 14px; }
 .vs { white-space: nowrap; color: var(--muted, #6b7280); font-size: 11px; }
 .address-popup .sub { margin: 6px 0 2px; font-weight: 600; }
+.vs .arrow { font-weight: 700; }
+.vs .arrow.up { color: #b2182b; }
+.vs .arrow.down { color: #2166ac; }
 .vs-line { padding-left: 2px; }
 .address-popup .pick { all: unset; cursor: pointer; text-align: left; color: var(--accent); }
 .address-popup .pick:hover { text-decoration: underline; }
