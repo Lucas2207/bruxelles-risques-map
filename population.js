@@ -42,7 +42,22 @@ let popLayer;
       i === colors.length - 1 ? `${t('moreThan')} ${format(bounds[i])}` : `${i ? number(Math.round(bounds[i]) + 1) : 0} – ${format(bounds[i + 1])}`]));
   }
 
+  // Commune choisie : les quartiers qui débordent sont découpés à ses limites (clip-path sur le calque, recalculé au zoom)
+  function applyClip() {
+    const pane = map.getPane('quarters');
+    const commune = communes.find((c) => c.properties.NISCODE === selectedCommune);
+    if (!pane) return;
+    if (!commune || !quarters || levelSelect.value === 'secteurs' || !map.hasLayer(quarters)) { pane.style.clipPath = ''; return; }
+    const { geometry } = commune.layer.feature;
+    const polygons = geometry.type === 'MultiPolygon' ? geometry.coordinates : [geometry.coordinates];
+    const path = polygons.flat().map((ring) => `M${ring.map(([lon, lat]) => { const point = map.latLngToLayerPoint([lat, lon]); return `${point.x.toFixed(1)} ${point.y.toFixed(1)}`; }).join(' L')}Z`).join(' ');
+    pane.style.clipPath = `path(evenodd, '${path}')`;
+  }
+  map.on('zoomend viewreset', applyClip);
+
   function removeQuarters() {
+    const pane = map.getPane('quarters');
+    if (pane) pane.style.clipPath = '';
     if (quarters) map.removeLayer(quarters);
     if (outlines) map.removeLayer(outlines);
   }
@@ -63,9 +78,7 @@ let popLayer;
       // Commune choisie : seuls ses quartiers sont affichés
       filter: (f) => !selectedCommune || (sectors ? f.properties.commune === selectedCommune : spill.has(f.properties.code)),
       style: (f) => ({
-        color: '#fff', weight: 0.8,
-        // Quartier qui déborde sur une autre commune : plus clair
-        fillOpacity: !sectors && selectedCommune && communeOfQuarter(f.properties) !== selectedCommune ? 0.5 : 0.8,
+        color: '#fff', weight: 0.8, fillOpacity: 0.8,
         fillColor: f.properties[field] === null ? NO_DATA : colorFor(f.properties[field], limits, QUARTER_COLORS),
       }),
       interactive: sectors,
@@ -79,6 +92,7 @@ let popLayer;
       pane: 'outlines', interactive: false, style: { color: '#111827', weight: 1.8, fill: false },
     });
     outlines.addTo(map);
+    applyClip();
     showLegend(`${field === 'densite' ? t('density') : t('population')} ${t(sectors ? 'perSector' : 'perQuarter')}, ${sectors ? 2026 : 2025}${spill.size && [...spill].some((c) => communeOfQuarter(quartersData.features.find((f) => f.properties.code === c).properties) !== selectedCommune) ? `<br>${t('quartersSpill')}` : ''}`, limits, QUARTER_COLORS);
   }
 
