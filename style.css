@@ -280,3 +280,7 @@ body.country-open #commune-card { display: none; }
 .address-popup .pick:hover { text-decoration: underline; }
 .address-popup .pick[aria-pressed="true"] { font-weight: 700; text-decoration: underline; }
 .indicators li[hidden] { display: none; }
+.swatch.sym.water { color: #075985; }
+.risk-icon.water span { font-size: 13px; font-weight: 700; color: #075985; background: #bae6fd; border: 1.5px solid #0369a1; border-radius: 50%; }
+.risk-icon.water.station span { border-radius: 3px; }
+.risk-icon.water.cuve span { font-size: 10px; }

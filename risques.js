@@ -15,13 +15,13 @@ const riskApi = {};
     extension: { color: '#0f5f8c', weight: 2.2, dashArray: '3 7', fillColor: '#0ea5e9', fillOpacity: 0.07 },
   };
   const VOLT = (kv) => (kv >= 380 ? '#5b21b6' : kv >= 220 ? '#8b5cf6' : '#c4b5fd');
-  const NATIONAL = ['chk-seveso', 'chk-seveso-zones', 'chk-power', 'chk-subs', 'chk-lines', 'chk-nuclear', 'chk-nuclear-zones', 'chk-nuclear-ext', 'show-air'];
+  const NATIONAL = ['chk-seveso', 'chk-seveso-zones', 'chk-power', 'chk-subs', 'chk-lines', 'chk-water', 'chk-nuclear', 'chk-nuclear-zones', 'chk-nuclear-ext', 'show-air'];
   // [identifiant de case, groupe, clé du libellé]
   const DEFS = [
     ['chk-flood25', 'naturalRisks', 'flood25'], ['chk-flood100', 'naturalRisks', 'flood100'], ['chk-flood1000', 'naturalRisks', 'flood1000'],
     ['chk-quake', 'naturalRisks', 'quake'],
     ['chk-seveso', 'industrialRisks', 'seveso'], ['chk-seveso-zones', 'industrialRisks', 'sevesoZones'],
-    ['chk-power', 'industrialRisks', 'power'], ['chk-subs', 'industrialRisks', 'subs'], ['chk-lines', 'industrialRisks', 'lines'],
+    ['chk-power', 'industrialRisks', 'power'], ['chk-subs', 'industrialRisks', 'subs'], ['chk-lines', 'industrialRisks', 'lines'], ['chk-water', 'industrialRisks', 'waterSites'],
     ['chk-nuclear', 'industrialRisks', 'nuclear'], ['chk-nuclear-zones', 'industrialRisks', 'nuclearZones'], ['chk-nuclear-ext', 'industrialRisks', 'nuclearExt'],
   ];
   DEFS.forEach(([id, group, label]) => riskLayers.push({ id, group, label }));
@@ -90,6 +90,15 @@ const riskApi = {};
     async lines() {
       return L.geoJSON(await load('lignes_ht'), { pane: 'riskAreas', interactive: false,
         style: ({ properties: p }) => ({ color: VOLT(p.kv), weight: p.kv >= 380 ? 2.6 : p.kv >= 220 ? 1.9 : 1.3, opacity: 0.95, dashArray: p.souterrain ? '3 4' : null }) });
+    },
+    // Châteaux d'eau, réservoirs, cuves et stations d'eau (OpenStreetMap, incomplet)
+    async water() {
+      const size = { tour: 20, reservoir: 18, cuve: 14, station: 18 };
+      return L.layerGroup((await load('reservoirs_eau')).map(({ geometry, properties: p }) => L.marker(
+        [geometry.coordinates[1], geometry.coordinates[0]], { pane: 'riskMarkers', icon: icon(`water ${p.kind}`, p.kind === 'station' ? '⚙︎' : '≋', size[p.kind]) },
+      ).bindPopup(() => `<b>${p.nom || t(`water_${p.kind}`)}</b>${p.nom ? `<br>${t(`water_${p.kind}`)}` : ''}<br>${row(t('operator'), p.exploitant)}`
+        + `${row(t('capacity'), p.capacite ? `${number(p.capacite)} m³` : '')}${row(t('heightLabel'), p.hauteur ? `${p.hauteur} m` : '')}${row(t('since'), p.depuis)}${km(p)}`
+        + `<small><a href="https://www.openstreetmap.org/${p.osm}" target="_blank" rel="noopener">OpenStreetMap</a></small>`)));
     },
     async nuclear() {
       return L.layerGroup((await load('nucleaire_sites')).map(({ geometry, properties: p }) => L.marker(
@@ -160,6 +169,7 @@ const riskApi = {};
       on('chk-power') ? sym('power', '⚡︎', t('power')) : '',
       on('chk-subs') ? dot(VOLT(380), '380 kV', 'sq') + dot(VOLT(220), '220 kV', 'sq') + dot(VOLT(150), '150 kV', 'sq') : '',
       on('chk-lines') ? `<div><i class="swatch line" style="background:${VOLT(380)}"></i><span>380 kV</span></div><div><i class="swatch line" style="background:${VOLT(220)}"></i><span>220 kV</span></div><div><i class="swatch line" style="background:${VOLT(150)}"></i><span>150 kV</span></div>` : '',
+      on('chk-water') ? sym('water', '≋', t('water_tour')) + sym('water', '≋', t('water_reservoir')) + sym('water', '≋', t('water_cuve')) + sym('water', '⚙︎', t('water_station')) : '',
       on('chk-nuclear') ? sym('nuclear', '☢︎', t('nuclear')) : '',
       on('chk-nuclear-zones') ? dot('rgba(239,68,68,.45)', t('nz_reflexe'), 'fill') + dot('rgba(249,115,22,.4)', t('nz_evacuation'), 'fill') + dot('rgba(245,197,24,.3)', t('nz_abri'), 'fill zone') : '',
       on('chk-nuclear-ext') ? dot('rgba(14,165,233,.25)', t('nuclearExt'), 'fill zone ext') : '',
