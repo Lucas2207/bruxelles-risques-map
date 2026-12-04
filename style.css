@@ -291,3 +291,6 @@ body.country-open #commune-card { display: none; }
 
 .compare-table .ref { color: var(--muted, #6b7280); border-top: 4px solid #9aa3b2; background: rgba(154,163,178,.12); }
 .compare-table td.ref { border-top: 0; }
+.compare-table td .arrow { font-size: 10px; margin-right: 2px; cursor: help; }
+.compare-table td .arrow.up { color: #ff4d4f; }
+.compare-table td .arrow.down { color: #339af0; }

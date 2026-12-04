@@ -92,11 +92,11 @@ let pickTerritory = () => false; // remplacé ici ; appelé par les noms cliquab
     const list = [
       { label: t('inhabitants'), values: all.map((c) => c.territory.popAt(c.year)), digits: 0 },
       { label: `${t('area')} (km²)`, values: all.map((c) => c.territory.area), digits: 2 },
-      { label: t('density'), values: all.map(densityValue), digits: 0 },
+      { label: t('density'), values: all.map(densityValue), digits: 0, vs: true },
     ];
     if (crimeData && cols.some((c) => !SINGLE.includes(c.territory.type))) {
       list.push({ group: t('crime') });
-      Object.keys(crimeData.indicateurs).forEach((key) => list.push({ label: t(`ind_${key}`), values: all.map((c) => crimeValue(c, key)), crime: true }));
+      Object.keys(crimeData.indicateurs).forEach((key) => list.push({ label: t(`ind_${key}`), values: all.map((c) => crimeValue(c, key)), crime: true, vs: state.metric !== 'count' }));
     }
     return list;
   }
@@ -107,6 +107,14 @@ let pickTerritory = () => false; // remplacé ici ; appelé par les noms cliquab
   const metricSelect = () => select('metric', [['rate', t('rate')], ['count', t('count')], ['km2', t('km2')]], state.metric);
   const yearSelect = () => select('year', (SINGLE.includes(state.level) && state.mode === 'territories' ? [onlyYear(state.level)] : population.annees.slice().reverse()).map((y) => [y, y]), state.year);
 
+  // ▲ rouge / ▼ bleue : valeur au-dessus / en dessous de la Région (écart ≥ 1 %, pourcentage au survol)
+  function gapArrow(value, reference) {
+    if (value === null || !reference) return '';
+    const gap = Math.round((value / reference - 1) * 100);
+    if (Math.abs(gap) < 1) return '';
+    return `<span class="arrow ${gap > 0 ? 'up' : 'down'}" title="${gap > 0 ? '+' : ''}${number(gap)} % · ${t('regionAvg')}">${gap > 0 ? '▲' : '▼'}</span> `;
+  }
+
   function table(cols) {
     if (!cols.length) return '';
     const head = cols.map((c) => `<th scope="col" style="border-top:4px solid ${c.color}">${state.mode === 'time' ? `${colName(c)}<br>${c.year}` : colName(c)}`
@@ -116,7 +124,7 @@ let pickTerritory = () => false; // remplacé ici ; appelé par les noms cliquab
     const refHead = ref ? `<th scope="col" class="ref">${t('regionColumn')}</th>` : '';
     const body = rows(cols, ref).map((r) => {
       if (r.group) return `<tr class="group"><th colspan="${cols.length + (ref ? 2 : 1)}">${r.group} ${metricSelect()}</th></tr>`;
-      return `<tr><th scope="row">${r.label}</th>${r.values.map((v, i) => `<td${ref && i === 0 ? ' class="ref"' : ''}>${show(v, r.crime ? crimeDigits(v) : r.digits)}</td>`).join('')}</tr>`;
+      return `<tr><th scope="row">${r.label}</th>${r.values.map((v, i) => `<td${ref && i === 0 ? ' class="ref"' : ''}>${ref && i > 0 && r.vs ? gapArrow(v, r.values[0]) : ''}${show(v, r.crime ? crimeDigits(v) : r.digits)}</td>`).join('')}</tr>`;
     }).join('');
     const single = cols.some((c) => SINGLE.includes(c.territory.type));
     const sectors = cols.some((c) => c.territory.type === 'sector');
