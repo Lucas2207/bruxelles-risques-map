@@ -79,6 +79,30 @@ function communeOfQuarter(p) {
   return quarterCommunes.get(p.code);
 }
 
+// Quartiers qui recouvrent une commune, même partiellement (les quartiers de l'IBSA ne suivent pas les limites communales) :
+// échantillonnage d'une grille d'environ 60 m dans la commune
+const quarterOverlaps = new Map();
+function quartersOverlapping(niscode) {
+  if (!quarterOverlaps.has(niscode)) {
+    const commune = communes.find((c) => c.properties.NISCODE === niscode);
+    const codes = new Set();
+    if (commune && quartersData) {
+      const b = commune.layer.getBounds();
+      for (let lat = b.getSouth(); lat <= b.getNorth(); lat += 0.0005) {
+        for (let lon = b.getWest(); lon <= b.getEast(); lon += 0.0008) {
+          if (!inGeometry([lon, lat], commune.layer.feature.geometry)) continue;
+          const q = quartersData.features.find((f) => inGeometry([lon, lat], f.geometry));
+          if (q) codes.add(q.properties.code);
+        }
+      }
+      quartersData.features.forEach((f) => { if (communeOfQuarter(f.properties) === niscode) codes.add(f.properties.code); });
+      quarterOverlaps.set(niscode, codes);
+    }
+    return codes;
+  }
+  return quarterOverlaps.get(niscode);
+}
+
 function policeHtml(zoneCode) {
   const zone = contacts?.zones[zoneCode];
   if (!zone) return `${t('policeZone')} ${zoneCode}`;

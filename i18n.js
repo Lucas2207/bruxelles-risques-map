@@ -212,6 +212,7 @@ const STRINGS = {
   addressPickHint: ['Cliquez sur un type de fait pour le voir sur la carte.', 'Klik op een soort feit om het op de kaart te zien.', 'Click an offence type to see it on the map.'],
   addressAllFacts: ['Tous les types de faits', 'Alle soorten feiten', 'All offence types'],
   addressFactChoice: ['Type de fait à afficher', 'Soort feit om te tonen', 'Offence type to show'],
+  quartersSpill: ['Les quartiers qui débordent sur la commune sont montrés en entier (teinte plus claire).', 'Wijken die over de gemeente heen lopen, worden volledig getoond (lichtere tint).', 'Neighbourhoods that extend into the municipality are shown in full (lighter tint).'],
   addressGo: ['Localiser', 'Zoeken', 'Locate'],
   addressSearching: ['Recherche…', 'Zoeken…', 'Searching…'],
   addressNone: ['Aucune adresse trouvée dans le registre des adresses de la Région de Bruxelles-Capitale.', 'Geen adres gevonden in het adressenregister van het Brussels Hoofdstedelijk Gewest.', 'No address found in the address register of the Brussels-Capital Region.'],

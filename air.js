@@ -189,6 +189,7 @@
     data = data || await getJson('air.geojson');
     if (!toggleBox.checked) return;
     fillYears();
+    document.dispatchEvent(new Event('air-ready')); // la fiche de commune reprend les années
     const myToken = ++token;
     if (street()) {
       streetPixels = null;

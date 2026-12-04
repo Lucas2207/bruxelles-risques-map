@@ -4,7 +4,7 @@
   const highlight = L.layerGroup().addTo(map);
   let year = 2025;
   let metric = 'rate';
-  const open = { stats: false, crime: true, risks: false };
+  const open = { stats: false, crime: true, air: false, risks: false };
 
   const current = () => communes.find((c) => c.properties.NISCODE === selectedCommune);
   const show = (v) => number(v, v < 1 ? 2 : v < 10 ? 1 : 0);
@@ -62,6 +62,17 @@
 
   const risksSection = (commune) => (typeof riskApi === 'undefined' || !riskApi.sectionHtml ? '' : riskApi.sectionHtml(commune));
 
+  // Qualité de l'air : mêmes réglages que dans le panneau des couches (les deux restent synchronisés)
+  function airSection() {
+    const on = checkbox('show-air').checked;
+    const select = (id) => {
+      const el = document.getElementById(id);
+      return `<select data-air="${id}" aria-label="${el.getAttribute('aria-label') || ''}">${[...el.options].map((o) => `<option value="${o.value}"${o.value === el.value ? ' selected' : ''}>${o.textContent}</option>`).join('')}</select>`;
+    };
+    return `<label><input type="checkbox" data-air-toggle${on ? ' checked' : ''}> ${t('airLayer')}</label>`
+      + (on ? `${select('air-pollutant')}${select('air-year')}${select('air-detail')}${select('air-threshold')}` : '');
+  }
+
   function render() {
     const commune = current();
     card.hidden = !commune;
@@ -81,6 +92,7 @@
       + `<div class="row">${compareButton(`c:${p.NISCODE}`)}<button type="button" class="action" data-close>${t('back')}</button></div>`
       + section('stats', t('statistics'), statsSection(p))
       + section('crime', t('crime'), crimeSection(p))
+      + section('air', t('air'), airSection())
       + section('risks', t('risks'), risksSection(commune));
     card.scrollTop = scroll;
     card.querySelectorAll('details').forEach((el) => el.addEventListener('toggle', () => { open[el.dataset.section] = el.open; }));
@@ -96,6 +108,17 @@
     render();
   });
   card.addEventListener('change', (e) => {
+    if (e.target.matches('[data-air-toggle]')) {
+      checkbox('show-air').checked = e.target.checked;
+      checkbox('show-air').dispatchEvent(new Event('change'));
+      return;
+    }
+    if (e.target.dataset.air) {
+      const source = document.getElementById(e.target.dataset.air);
+      source.value = e.target.value;
+      source.dispatchEvent(new Event('change'));
+      return;
+    }
     if (e.target.dataset.risk) { riskApi.set(e.target.dataset.risk, e.target.checked); return; }
     const { setting } = e.target.dataset;
     if (!setting) return;
@@ -112,11 +135,12 @@
     render();
   });
   // La fiche suit les réglages faits dans l'encart des couches
-  ['show-crime', 'crime-indicator', 'crime-year', 'show-pop', 'pop-level'].forEach((id) => {
+  ['show-crime', 'crime-indicator', 'crime-year', 'show-pop', 'pop-level', 'show-air', 'air-pollutant', 'air-year', 'air-detail', 'air-threshold'].forEach((id) => {
     document.getElementById(id).addEventListener('change', render);
   });
 
   document.addEventListener('risks-changed', render);
+  document.addEventListener('air-ready', render);
   onSelection(() => { drawHighlight(); render(); });
   onLanguage(render);
   Promise.all([crimeReady, populationReady, contactsReady]).then(render).catch(console.error);

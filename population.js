@@ -57,12 +57,15 @@ let popLayer;
     const field = metricSelect.value === 'density' ? 'densite' : 'population';
     const all = data.features.map((f) => f.properties[field]).filter((v) => v !== null).sort((a, b) => a - b);
     const limits = Array.from({ length: QUARTER_COLORS.length - 1 }, (_, i) => all[Math.floor(((i + 1) / QUARTER_COLORS.length) * (all.length - 1))]);
+    const spill = !sectors && selectedCommune ? quartersOverlapping(selectedCommune) : new Set();
     quarters = L.geoJSON(data, {
       pane: 'quarters',
       // Commune choisie : seuls ses quartiers sont affichés
-      filter: (f) => !selectedCommune || (sectors ? f.properties.commune : communeOfQuarter(f.properties)) === selectedCommune,
+      filter: (f) => !selectedCommune || (sectors ? f.properties.commune === selectedCommune : spill.has(f.properties.code)),
       style: (f) => ({
-        color: '#fff', weight: 0.8, fillOpacity: 0.8,
+        color: '#fff', weight: 0.8,
+        // Quartier qui déborde sur une autre commune : plus clair
+        fillOpacity: !sectors && selectedCommune && communeOfQuarter(f.properties) !== selectedCommune ? 0.5 : 0.8,
         fillColor: f.properties[field] === null ? NO_DATA : colorFor(f.properties[field], limits, QUARTER_COLORS),
       }),
       interactive: sectors,
@@ -76,7 +79,7 @@ let popLayer;
       pane: 'outlines', interactive: false, style: { color: '#111827', weight: 1.8, fill: false },
     });
     outlines.addTo(map);
-    showLegend(`${field === 'densite' ? t('density') : t('population')} ${t(sectors ? 'perSector' : 'perQuarter')}, ${sectors ? 2026 : 2025}`, limits, QUARTER_COLORS);
+    showLegend(`${field === 'densite' ? t('density') : t('population')} ${t(sectors ? 'perSector' : 'perQuarter')}, ${sectors ? 2026 : 2025}${spill.size && [...spill].some((c) => communeOfQuarter(quartersData.features.find((f) => f.properties.code === c).properties) !== selectedCommune) ? `<br>${t('quartersSpill')}` : ''}`, limits, QUARTER_COLORS);
   }
 
   function render() {
