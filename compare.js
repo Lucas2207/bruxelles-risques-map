@@ -87,15 +87,16 @@ let pickTerritory = () => false; // remplacé ici ; appelé par les noms cliquab
   };
 
   // Lignes communes au tableau et aux cartes : { label, values, digits | crime, group }
-  function rows(cols) {
+  function rows(cols, ref) {
+    const all = ref ? [ref, ...cols] : cols;
     const list = [
-      { label: t('inhabitants'), values: cols.map((c) => c.territory.popAt(c.year)), digits: 0 },
-      { label: `${t('area')} (km²)`, values: cols.map((c) => c.territory.area), digits: 2 },
-      { label: t('density'), values: cols.map(densityValue), digits: 0 },
+      { label: t('inhabitants'), values: all.map((c) => c.territory.popAt(c.year)), digits: 0 },
+      { label: `${t('area')} (km²)`, values: all.map((c) => c.territory.area), digits: 2 },
+      { label: t('density'), values: all.map(densityValue), digits: 0 },
     ];
     if (crimeData && cols.some((c) => !SINGLE.includes(c.territory.type))) {
       list.push({ group: t('crime') });
-      Object.keys(crimeData.indicateurs).forEach((key) => list.push({ label: t(`ind_${key}`), values: cols.map((c) => crimeValue(c, key)), crime: true }));
+      Object.keys(crimeData.indicateurs).forEach((key) => list.push({ label: t(`ind_${key}`), values: all.map((c) => crimeValue(c, key)), crime: true }));
     }
     return list;
   }
@@ -110,9 +111,12 @@ let pickTerritory = () => false; // remplacé ici ; appelé par les noms cliquab
     if (!cols.length) return '';
     const head = cols.map((c) => `<th scope="col" style="border-top:4px solid ${c.color}">${state.mode === 'time' ? `${colName(c)}<br>${c.year}` : colName(c)}`
       + `${state.mode === 'territories' ? `<button type="button" class="remove" data-remove="${c.territory.id}" title="${t('remove')}" aria-label="${t('remove')} ${colName(c)}">×</button>` : ''}</th>`).join('');
-    const body = rows(cols).map((r) => {
-      if (r.group) return `<tr class="group"><th colspan="${cols.length + 1}">${r.group} ${metricSelect()}</th></tr>`;
-      return `<tr><th scope="row">${r.label}</th>${r.values.map((v) => `<td>${show(v, r.crime ? crimeDigits(v) : r.digits)}</td>`).join('')}</tr>`;
+    // Colonne de référence : la Région entière (sauf si elle est déjà comparée)
+    const ref = state.mode === 'territories' && !cols.some((c) => c.territory.type === 'region') ? { territory: regionTerritory(), year: state.year } : null;
+    const refHead = ref ? `<th scope="col" class="ref">${t('regionColumn')}</th>` : '';
+    const body = rows(cols, ref).map((r) => {
+      if (r.group) return `<tr class="group"><th colspan="${cols.length + (ref ? 2 : 1)}">${r.group} ${metricSelect()}</th></tr>`;
+      return `<tr><th scope="row">${r.label}</th>${r.values.map((v, i) => `<td${ref && i === 0 ? ' class="ref"' : ''}>${show(v, r.crime ? crimeDigits(v) : r.digits)}</td>`).join('')}</tr>`;
     }).join('');
     const single = cols.some((c) => SINGLE.includes(c.territory.type));
     const sectors = cols.some((c) => c.territory.type === 'sector');
@@ -121,7 +125,7 @@ let pickTerritory = () => false; // remplacé ici ; appelé par les noms cliquab
       sectors ? t('sectorYearOnly') : (single && state.year !== BASE_YEAR ? t('quarterYearOnly') : t('crimeYears')),
       t(sectors ? 'compareCareSectors' : 'compareCare'), crimeData ? t('crimeNote') : '', `${t('srcPop')} · ${t('srcQuarters')}${sectors ? ` · ${t('srcSectors')}` : ''} · ${t('srcCrime')}`,
     ].filter(Boolean).map((n) => `<p class="note">${n}</p>`).join('');
-    return `<table class="compare-table"><thead><tr><td></td>${head}</tr></thead><tbody>${body}</tbody></table>${notes}`;
+    return `<table class="compare-table"><thead><tr><td></td>${refHead}${head}</tr></thead><tbody>${body}</tbody></table>${notes}`;
   }
 
   // ---- Sélection ---------------------------------------------------------------------------

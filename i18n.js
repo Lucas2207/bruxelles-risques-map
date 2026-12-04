@@ -346,6 +346,7 @@ const STRINGS = {
   highlightOnMap: ['Surligner sur la carte', 'Markeren op de kaart', 'Highlight on the map'],
   sideBySide: ['Cartes côte à côte', 'Kaarten naast elkaar', 'Side-by-side maps'],
   sideNeedTwo: ['Cartes côte à côte : il faut entre 2 et 4 colonnes à comparer.', 'Kaarten naast elkaar: kies 2 tot 4 kolommen.', 'Side-by-side maps need between 2 and 4 columns.'],
+  regionColumn: ['Région', 'Gewest', 'Region'],
   regionWhole: ['Région de Bruxelles-Capitale (ensemble)', 'Brussels Hoofdstedelijk Gewest (geheel)', 'Brussels-Capital Region (whole)'],
   typeRegion: ['Région', 'Gewest', 'Region'],
   yearsPick: ['Années (jusqu’à 4)', 'Jaren (maximaal 4)', 'Years (up to 4)'],
