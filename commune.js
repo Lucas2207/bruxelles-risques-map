@@ -4,7 +4,8 @@
   const highlight = L.layerGroup().addTo(map);
   let year = 2025;
   let metric = 'rate';
-  const open = { stats: false, crime: true, air: false, risks: false };
+  const open = { stats: false, crime: true, air: false, water: false, risks: false };
+  let factFilter = 'all';
 
   const current = () => communes.find((c) => c.properties.NISCODE === selectedCommune);
   const show = (v) => number(v, v < 1 ? 2 : v < 10 ? 1 : 0);
@@ -43,12 +44,13 @@
         ? `<table class="series"><tr>${crimeData.annees.map((y) => `<th>${y}</th>`).join('')}</tr>`
           + `<tr>${crimeData.annees.map((_, i) => `<td>${show(valueOf(key, i))}</td>`).join('')}</tr></table>`
         : '';
-      return `<li><button type="button" data-indicator="${key}" aria-pressed="${on}"><span>${t(`ind_${key}`)}</span>`
+      return `<li data-fact="${key}"${factFilter !== 'all' && factFilter !== key ? ' hidden' : ''}><button type="button" data-indicator="${key}" aria-pressed="${on}"><span>${t(`ind_${key}`)}</span>`
         + `<b>${show(valueOf(key, index))}</b></button>${vsLine(key)}${series}</li>`;
     }).join('');
+    const factSelect = `<select data-setting="fact" aria-label="${t('addressFactChoice')}"><option value="all">${t('addressAllFacts')}</option>${Object.keys(crimeData.indicateurs).map((key) => `<option value="${key}"${key === factFilter ? ' selected' : ''}>${t(`ind_${key}`)}</option>`).join('')}</select>`;
     return `<div class="row"><select data-setting="year">${options([...crimeData.annees].reverse().map((y) => [y, y]), year)}</select>`
       + `<select data-setting="metric">${options([['rate', t('rate')], ['count', t('count')], ['km2', t('km2')]], metric)}</select></div>`
-      + `<p class="note">${t('crimeHelp')}</p><ul class="indicators">${rows}</ul><p class="note">${t('crimeNote')}</p>`;
+      + `${factSelect}<p class="note">${t('crimeHelp')}</p><ul class="indicators">${rows}</ul><p class="note">${t('crimeNote')}</p>`;
   }
 
   function statsSection(p) {
@@ -73,6 +75,10 @@
       + (on ? `${select('air-pollutant')}${select('air-year')}${select('air-detail')}${select('air-threshold')}` : '');
   }
 
+  const waterSection = (p) => `<p class="note">${t('addressWaterText')}</p>`
+    + `<p class="note">${t('addressWaterHint')} : <b>${POSTCODES[p.NISCODE] || ''}</b></p>`
+    + `<p><a class="action link" href="${VIVAQUA[lang] || VIVAQUA.fr}" target="_blank" rel="noopener">${t('addressWaterLink')}</a></p>`;
+
   function render() {
     const commune = current();
     card.hidden = !commune;
@@ -93,6 +99,7 @@
       + section('stats', t('statistics'), statsSection(p))
       + section('crime', t('crime'), crimeSection(p))
       + section('air', t('air'), airSection())
+      + section('water', t('addressWater'), waterSection(p))
       + section('risks', t('risks'), risksSection(commune));
     card.scrollTop = scroll;
     card.querySelectorAll('details').forEach((el) => el.addEventListener('toggle', () => { open[el.dataset.section] = el.open; }));
@@ -131,6 +138,8 @@
       const select = document.getElementById('crime-metric');
       select.value = metric;
       select.dispatchEvent(new Event('change'));
+    } else if (setting === 'fact') {
+      factFilter = e.target.value;
     } else if (setting === 'quarters') popLayer.showQuarters(e.target.checked);
     render();
   });

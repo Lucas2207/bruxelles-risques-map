@@ -110,7 +110,6 @@
   }
 
   // --- Eau du robinet : lien vers l'outil officiel de Vivaqua (pas de jeu de données ouvert) ---
-  const VIVAQUA = { fr: 'https://www.vivaqua.be/fr/durete-de-leau/', nl: 'https://www.vivaqua.be/nl/kwaliteit-van-het-water-in-uw-straat/', en: 'https://www.vivaqua.be/en/water-quality-on-your-street/' };
   const waterHtml = (r) => `<p class="note">${t('addressWaterText')}</p>`
     + `<p class="note">${t('addressWaterHint')} : <b>${r.pc}</b> · <b>${r.street}</b>${r.number ? ` · <b>${r.number}</b>` : ''}</p>`
     + `<p><a class="action link" href="${VIVAQUA[lang] || VIVAQUA.fr}" target="_blank" rel="noopener">${t('addressWaterLink')}</a></p>`;

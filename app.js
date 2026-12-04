@@ -235,3 +235,8 @@ function vsRegion(value, reference, digits = 0) {
   const arrow = gap > 0 ? '▲' : gap < 0 ? '▼' : '=';
   return `<span class="vs">${arrow} ${gap > 0 ? '+' : ''}${number(gap)} % · ${t('regionAvg')} : ${number(reference, digits)}</span>`;
 }
+
+// Outil officiel de Vivaqua (qualité de l'eau du robinet par rue) et codes postaux des communes
+const VIVAQUA = { fr: 'https://www.vivaqua.be/fr/durete-de-leau/', nl: 'https://www.vivaqua.be/nl/kwaliteit-van-het-water-in-uw-straat/', en: 'https://www.vivaqua.be/en/water-quality-on-your-street/' };
+const POSTCODES = { 21001: '1070', 21002: '1160', 21003: '1082', 21004: '1000, 1020, 1120, 1130', 21005: '1040', 21006: '1140', 21007: '1190', 21008: '1083', 21009: '1050',
+  21010: '1090', 21011: '1081', 21012: '1080', 21013: '1060', 21014: '1210', 21015: '1030', 21016: '1180', 21017: '1170', 21018: '1200', 21019: '1150' };

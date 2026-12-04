@@ -279,3 +279,4 @@ body.country-open #commune-card { display: none; }
 .address-popup .pick { all: unset; cursor: pointer; text-align: left; color: var(--accent); }
 .address-popup .pick:hover { text-decoration: underline; }
 .address-popup .pick[aria-pressed="true"] { font-weight: 700; text-decoration: underline; }
+.indicators li[hidden] { display: none; }
