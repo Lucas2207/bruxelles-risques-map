@@ -7,6 +7,7 @@
   const marker = L.layerGroup().addTo(map);
   let found = [];
   let areas = {};
+  let crimeFilter = 'all';
   const highlight = L.layerGroup().addTo(map);
   // Contour du territoire dont la section est ouverte (quartier par défaut)
   function outline(part) {
@@ -36,10 +37,10 @@
       const rows = Object.keys(crimeData.indicateurs).map((key) => {
         const rate = (record[key][i] / residents) * 1000;
         const gap = Math.round((rate / region.rate[key] - 1) * 100);
-        return `<tr><td><button type="button" class="pick" data-indicator="${key}" aria-pressed="false" title="${t('addressShowLayer')}">${t(`ind_${key}`)}</button></td><td>${number(rate, rate < 1 ? 2 : rate < 10 ? 1 : 0)}</td><td>${number(region.rate[key], region.rate[key] < 1 ? 2 : region.rate[key] < 10 ? 1 : 0)}</td>`
+        return `<tr data-row="${key}"${crimeFilter !== 'all' && crimeFilter !== key ? ' hidden' : ''}><td><button type="button" class="pick" data-indicator="${key}" aria-pressed="false" title="${t('addressShowLayer')}">${t(`ind_${key}`)}</button></td><td>${number(rate, rate < 1 ? 2 : rate < 10 ? 1 : 0)}</td><td>${number(region.rate[key], region.rate[key] < 1 ? 2 : region.rate[key] < 10 ? 1 : 0)}</td>`
           + `<td class="vs">${gap > 0 ? '▲ +' : gap < 0 ? '▼ ' : '= '}${number(gap)} %</td></tr>`;
       }).join('');
-      html += `<p class="sub">${t('addressCrime')} (${region.crimeYear}), ${t('addressPer1000')}</p><p class="note">${t('addressPickHint')}</p><table class="series"><tr><th></th><th>${communeName(p)}</th><th>${t('regionAvg')}</th><th></th></tr>${rows}</table>`;
+      html += `<p class="sub">${t('addressCrime')} (${region.crimeYear}), ${t('addressPer1000')}</p><select data-crime-filter aria-label="${t('addressFactChoice')}"><option value="all">${t('addressAllFacts')}</option>${Object.keys(crimeData.indicateurs).map((key) => `<option value="${key}"${key === crimeFilter ? ' selected' : ''}>${t(`ind_${key}`)}</option>`).join('')}</select><p class="note">${t('addressPickHint')}</p><table class="series"><tr><th></th><th>${communeName(p)}</th><th>${t('regionAvg')}</th><th></th></tr>${rows}</table>`;
     }
     return html;
   }
@@ -198,6 +199,12 @@
       console.error(error);
       say(t('addressError'));
     }
+  });
+  // Menu : un seul type de fait, ou tous
+  document.addEventListener('change', (e) => {
+    if (!e.target.matches?.('.address-popup [data-crime-filter]')) return;
+    crimeFilter = e.target.value;
+    e.target.closest('.address-popup').querySelectorAll('tr[data-row]').forEach((row) => { row.hidden = crimeFilter !== 'all' && row.dataset.row !== crimeFilter; });
   });
   // Section ouverte : son territoire est mis en évidence sur la carte
   document.addEventListener('toggle', (e) => {
