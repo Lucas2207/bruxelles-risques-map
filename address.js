@@ -65,7 +65,7 @@
     const buttons = `<div class="row">${commune ? `<button type="button" class="action" data-commune="${commune.properties.NISCODE}">${t('zoomCommune')}</button>` : ''}`
       + `${quarter ? compareButton(`q:${quarter.properties.code}`) : ''}</div>`;
     areas = { sector, quarter, commune: commune?.layer.feature };
-    return `<div class="address-popup"><b>${label(r)}</b>${rows}${buttons}<small>${t('regionAvgNote')}<br>${t('addressSource')}</small></div>`;
+    return `<div class="address-popup"><b>${label(r)}</b>${r.estimated ? `<p class="note">${t('addressEstimated')}</p>` : ''}${rows}${buttons}<small>${t('regionAvgNote')}<br>${t('addressSource')}</small></div>`;
   }
 
   async function show(r) {
@@ -157,15 +157,26 @@
     if (!number) return { results: streets.slice(0, 8).map((entry) => ({ ...resultFor(entry, json.echelle, Math.floor(entry.list.length / 2)), label: `${lang === 'nl' ? entry.nl : entry.fr}, ${entry.pc} ${lang === 'nl' ? entry.m[1] : entry.m[0]}`, street: true })) };
     const exact = streets.map((entry) => ({ entry, index: entry.list.indexOf(number) })).filter((x) => x.index >= 0);
     if (exact.length) return { results: exact.map((x) => resultFor(x.entry, json.echelle, x.index)) };
-    // Numéro absent du registre : numéros existants les plus proches
+    // Numéro absent du registre : position estimée entre les numéros voisins (signalée), puis numéros existants les plus proches
     const wanted = numeric(number);
     const near = [];
+    const estimates = [];
     streets.forEach((entry) => {
+      const numbers = entry.list.map((n, index) => ({ index, value: numeric(n) })).filter((x) => x.value > 0);
+      const lower = numbers.filter((x) => x.value < wanted).sort((x, y) => y.value - x.value)[0];
+      const upper = numbers.filter((x) => x.value > wanted).sort((x, y) => x.value - y.value)[0];
+      if (lower && upper && upper.value - lower.value <= 6) {
+        const a = pointOf(entry, json.echelle, lower.index);
+        const c = pointOf(entry, json.echelle, upper.index);
+        const name = lang === 'nl' ? entry.nl : entry.fr;
+        estimates.push({ lat: (a[0] + c[0]) / 2, lon: (a[1] + c[1]) / 2, estimated: true,
+          label: `${name} ${number}, ${entry.pc} ${lang === 'nl' ? entry.m[1] : entry.m[0]}` });
+      }
       entry.list.map((n, index) => ({ index, gap: Math.abs(numeric(n) - wanted) + (numeric(n) % 2 === wanted % 2 ? 0 : 0.5) }))
         .sort((x, y) => x.gap - y.gap).slice(0, 3).forEach(({ index, gap }) => near.push({ ...resultFor(entry, json.echelle, index), gap }));
     });
     near.sort((x, y) => x.gap - y.gap);
-    return { missing: number, results: near.slice(0, 6) };
+    return { missing: number, results: [...estimates, ...near.slice(0, 6 - Math.min(estimates.length, 3))] };
   }
 
   form.addEventListener('submit', async (e) => {
@@ -181,7 +192,7 @@
       if (!found.length) { say(t('addressNone')); return; }
       if (!outcome.missing && found.length === 1) { show(found[0]); return; }
       say(outcome.missing ? t('addressMissing').replace('{n}', outcome.missing) : t('addressChoose'));
-      results.innerHTML = found.slice(0, 8).map((r, i) => `<li><button type="button" class="action" data-i="${i}">${label(r)}</button></li>`).join('');
+      results.innerHTML = found.slice(0, 8).map((r, i) => `<li><button type="button" class="action" data-i="${i}">${label(r)}${r.estimated ? ` (${t('addressEstimate')})` : ''}</button></li>`).join('');
       results.hidden = false;
     } catch (error) {
       console.error(error);
