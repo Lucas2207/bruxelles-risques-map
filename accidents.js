@@ -11,7 +11,7 @@
   const legend = document.getElementById('accidents-legend');
   map.createPane('accidents').style.zIndex = 396;
   map.createPane('zaca').style.zIndex = 394;
-  const renderer = L.canvas({ padding: 0.3, pane: 'accidents' });
+  const renderer = L.canvas({ padding: 0.3, pane: 'accidents', tolerance: 4 });
   let points = null;
   let layer = null;
   let zaca = null;
@@ -40,11 +40,44 @@
     legend.innerHTML = [[3, 'accidentsLight'], [2, 'accidentsSeriousShort'], [1, 'accidentsFatalShort']]
       .map(([k, key]) => `<span class="dot-item"><i class="dot" style="background:${SEVERITY_COLORS[k]}"></i>${t(key)}</span>`).join('');
   }
-  // Points plus petits quand on dézoome, pour que la carte reste lisible
-  const SIZE = { 3: 2.5, 2: 3.5, 1: 4.5 };
-  const radius = (severity) => SIZE[severity] * Math.min(1, Math.max(0.3, (map.getZoom() - 9) / 5));
-  map.on('zoomend', () => { if (layer) layer.eachLayer((m) => m.setRadius(radius(m.options.severity))); });
-  function removePoints() { if (layer) { map.removeLayer(layer); layer = null; } }
+  // Un cercle par lieu : les accidents au même point sont regroupés, la taille suit leur nombre et la couleur la gravité la plus forte
+  const radius = (count, severity) => {
+    const zoomFactor = Math.min(1, Math.max(0.4, (map.getZoom() - 9) / 5));
+    return Math.min(16, 1.6 + 0.9 * Math.sqrt(count) + (severity === 1 ? 1 : 0)) * zoomFactor;
+  };
+  function group(list) {
+    const places = new Map();
+    list.forEach((p) => {
+      const key = `${p[0]},${p[1]}`;
+      const place = places.get(key) || { lat: p[1], lng: p[0], count: 0, severity: 3, serious: 0, fatal: 0 };
+      place.count += 1;
+      if (p[3] <= 2) place.serious += 1;
+      if (p[3] === 1) place.fatal += 1;
+      place.severity = Math.min(place.severity, p[3]);
+      places.set(key, place);
+    });
+    return [...places.values()];
+  }
+  const tooltip = (g) => `${g.count} ${t(g.count > 1 ? 'accidentsPlural' : 'accidentsSingular')}${g.serious ? ` · ${g.serious} ${t('accidentsSeriousWord')}` : ''}${g.fatal ? ` · ${g.fatal} ${t('accidentsFatalWord')}` : ''}`;
+  let places = [];
+  let circles = [];
+  const labels = L.layerGroup();
+  function drawLabels() {
+    labels.clearLayers();
+    if (!layer) return;
+    const zoom = map.getZoom();
+    const minimum = zoom >= 16 ? 2 : zoom >= 15 ? 3 : zoom >= 14 ? 6 : zoom >= 13 ? 12 : 25;
+    const bounds = map.getBounds().pad(0.1);
+    circles.forEach((c) => {
+      if (c.group.count >= minimum && bounds.contains(c.getLatLng())) {
+        labels.addLayer(L.marker(c.getLatLng(), { pane: 'accidentLabels', interactive: false, icon: L.divIcon({ className: 'accident-count', html: `<span>${c.group.count}</span>`, iconSize: [30, 20] }) }));
+      }
+    });
+  }
+  map.createPane('accidentLabels').style.zIndex = 397;
+  map.on('zoomend', () => { circles.forEach((c) => c.setRadius(radius(c.group.count, c.group.severity))); });
+  map.on('zoomend moveend', drawLabels);
+  function removePoints() { if (layer) { map.removeLayer(layer); layer = null; } labels.clearLayers(); map.removeLayer(labels); circles = []; }
   function render() {
     removePoints();
     options.hidden = !toggleBox.checked;
@@ -52,8 +85,17 @@
     ready.then(() => {
       if (!toggleBox.checked) return;
       const list = filtered();
-      layer = L.layerGroup(list.map((p) => L.circleMarker([p[1], p[0]], { renderer, radius: radius(p[3]), color: SEVERITY_COLORS[p[3]], fillColor: SEVERITY_COLORS[p[3]], fillOpacity: 0.55, weight: 0.5, opacity: 0.8, interactive: false, severity: p[3] }))).addTo(map);
-      summary.textContent = `${number(list.length)} ${t('accidentsCount')}`;
+      places = group(list);
+      circles = places.map((g) => {
+        const c = L.circleMarker([g.lat, g.lng], { renderer, radius: radius(g.count, g.severity), color: SEVERITY_COLORS[g.severity], fillColor: SEVERITY_COLORS[g.severity], fillOpacity: 0.55, weight: 1, opacity: 0.9 });
+        c.group = g;
+        c.bindTooltip(() => tooltip(g));
+        return c;
+      });
+      layer = L.layerGroup(circles).addTo(map);
+      labels.addTo(map);
+      drawLabels();
+      summary.textContent = `${number(list.length)} ${t('accidentsCount')} · ${number(places.length)} ${t('accidentsPlaces')}`;
       if (map.getZoom() < 11 && !selectedCommune) map.setView([50.85, 4.37], 12);
     }).catch(console.error);
   }

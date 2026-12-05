@@ -312,3 +312,5 @@ body.country-open #commune-card { display: none; }
 .dots { display: flex; flex-direction: column; gap: 3px; margin: 4px 0; font-size: 12px; }
 .dots .dot-item { display: flex; align-items: center; gap: 6px; }
 .dots .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
+.accident-count { pointer-events: none; }
+.accident-count span { display: block; width: 30px; line-height: 20px; text-align: center; font: 600 11px system-ui, sans-serif; color: #fff; text-shadow: 0 0 3px #000, 0 0 2px #000; }
