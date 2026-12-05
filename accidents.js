@@ -1,6 +1,6 @@
 // Accidents de la route avec blessés ou morts (Statbel / police fédérale, géolocalisés, 2017-2024) + zones à concentration d'accidents (Bruxelles Mobilité)
 (() => {
-  const SEVERITY_COLORS = { 1: '#7f1d1d', 2: '#e8590c', 3: '#f2b134' };
+  const SEVERITY_COLORS = { 1: '#d00000', 2: '#ff5a00', 3: '#ffb000' };
   const toggleBox = checkbox('show-accidents');
   const options = document.getElementById('accidents-options');
   const severitySelect = document.getElementById('accidents-severity');
@@ -58,7 +58,7 @@
     });
     return [...places.values()];
   }
-  const tooltip = (g) => `${g.count} ${t(g.count > 1 ? 'accidentsPlural' : 'accidentsSingular')}${g.serious ? ` · ${g.serious} ${t('accidentsSeriousWord')}` : ''}${g.fatal ? ` · ${g.fatal} ${t('accidentsFatalWord')}` : ''}`;
+  const tooltip = (g) => `${g.count} ${t(g.count > 1 ? 'accidentsPlural' : 'accidentsSingular')}${g.serious ? ` · ${g.serious} ${t(g.serious > 1 ? 'accidentsSeriousWord' : 'accidentsSeriousWord1')}` : ''}${g.fatal ? ` · ${g.fatal} ${t(g.fatal > 1 ? 'accidentsFatalWord' : 'accidentsFatalWord1')}` : ''}`;
   let places = [];
   let circles = [];
   const labels = L.layerGroup();
@@ -87,7 +87,7 @@
       const list = filtered();
       places = group(list);
       circles = places.map((g) => {
-        const c = L.circleMarker([g.lat, g.lng], { renderer, radius: radius(g.count, g.severity), color: SEVERITY_COLORS[g.severity], fillColor: SEVERITY_COLORS[g.severity], fillOpacity: 0.55, weight: 1, opacity: 0.9 });
+        const c = L.circleMarker([g.lat, g.lng], { renderer, radius: radius(g.count, g.severity), color: SEVERITY_COLORS[g.severity], fillColor: SEVERITY_COLORS[g.severity], fillOpacity: 0.8, weight: 1, opacity: 1 });
         c.group = g;
         c.bindTooltip(() => tooltip(g));
         return c;
