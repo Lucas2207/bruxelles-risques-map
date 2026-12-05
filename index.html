@@ -49,14 +49,13 @@
         <label><input type="checkbox" id="show-names" checked> <span data-i18n="names"></span></label>
         <label><input type="checkbox" id="show-police"> <span data-i18n="police"></span></label>
       </details>
-
       <details>
         <summary data-i18n="communes"></summary>
         <select id="commune-select" data-i18n-aria="chooseCommune"></select>
         <input id="search" type="search" data-i18n-placeholder="search">
         <ul id="communes-list"></ul>
       </details>
-
+      <h3 class="group" data-i18n="groupNeighbourhood"></h3>
       <details open>
         <summary data-i18n="population"></summary>
         <label><input type="checkbox" id="show-pop" disabled> <span data-i18n="popDensity"></span></label>
@@ -74,21 +73,7 @@
           <p class="note" id="pop-note" data-i18n="quarterNote" hidden></p>
         </div>
       </details>
-
-      <details open>
-        <summary data-i18n="transport"></summary>
-        <label><input type="checkbox" id="show-hubs"> <span data-i18n="hubs"></span></label>
-        <label><input type="checkbox" id="net-metro"> <span data-i18n="net_metro"></span></label>
-        <label><input type="checkbox" id="net-tram"> <span data-i18n="net_tram"></span></label>
-        <label><input type="checkbox" id="net-bus"> <span data-i18n="net_bus"></span></label>
-        <label><input type="checkbox" id="net-delijn"> <span data-i18n="net_delijn"></span></label>
-        <label><input type="checkbox" id="net-tec"> <span data-i18n="net_tec"></span></label>
-        <label><input type="checkbox" id="show-stops"> <span data-i18n="stops"></span></label>
-        <select id="line-select" data-i18n-aria="oneLine"></select>
-        <p class="note" data-i18n="stopsNote"></p>
-        <p class="note" id="transport-note"></p>
-      </details>
-
+      <h3 class="group" data-i18n="groupSafety"></h3>
       <details open>
         <summary data-i18n="crime"></summary>
         <label><input type="checkbox" id="show-crime" disabled> <span data-i18n="crimeByCommune"></span></label>
@@ -104,38 +89,8 @@
           <p class="note" data-i18n="crimeNote"></p>
         </div>
       </details>
-
+      <h3 class="group" data-i18n="groupEnvironment"></h3>
       <details>
-        <summary data-i18n="naturalRisks"></summary>
-        <label><input type="checkbox" id="chk-flood25"> <span data-i18n="flood25"></span></label>
-        <label><input type="checkbox" id="chk-flood100"> <span data-i18n="flood100"></span></label>
-        <label><input type="checkbox" id="chk-flood1000"> <span data-i18n="flood1000"></span></label>
-        <p class="note" data-i18n="floodNote"></p>
-        <label><input type="checkbox" id="chk-quake"> <span data-i18n="quake"></span></label>
-        <select id="quake-min" hidden data-i18n-aria="minMagnitude">
-          <option value="3" selected>M ≥ 3</option>
-          <option value="4">M ≥ 4</option>
-          <option value="5">M ≥ 5</option>
-        </select>
-        <p class="note" data-i18n="quakeNote"></p>
-      </details>
-
-      <details>
-        <summary data-i18n="industrialRisks"></summary>
-        <label><input type="checkbox" id="chk-seveso"> <span data-i18n="seveso"></span></label>
-        <label><input type="checkbox" id="chk-seveso-zones"> <span data-i18n="sevesoZones"></span></label>
-        <label><input type="checkbox" id="chk-power"> <span data-i18n="power"></span></label>
-        <label><input type="checkbox" id="chk-subs"> <span data-i18n="subs"></span></label>
-        <label><input type="checkbox" id="chk-lines"> <span data-i18n="lines"></span></label>
-        <label><input type="checkbox" id="chk-water"> <span data-i18n="waterSites"></span></label>
-        <label><input type="checkbox" id="chk-nuclear"> <span data-i18n="nuclear"></span></label>
-        <label><input type="checkbox" id="chk-nuclear-zones"> <span data-i18n="nuclearZones"></span></label>
-        <label><input type="checkbox" id="chk-nuclear-ext"> <span data-i18n="nuclearExt"></span></label>
-        <button type="button" id="see-belgium" class="action" data-i18n="seeBelgium"></button>
-        <p class="note" data-i18n="industrialNote"></p>
-      </details>
-
-      <details open>
         <summary data-i18n="air"></summary>
         <label><input type="checkbox" id="show-air"> <span data-i18n="airLayer"></span></label>
         <div id="air-options" hidden>
@@ -164,7 +119,73 @@
           <p class="note" data-i18n="airNote"></p>
         </div>
       </details>
-
+      <details>
+        <summary data-i18n="noise"></summary>
+        <label><input type="checkbox" id="show-noise"> <span data-i18n="noiseLayer"></span></label>
+        <div id="noise-options" hidden>
+          <select id="noise-source">
+            <option value="multi"></option>
+            <option value="road"></option>
+            <option value="rail"></option>
+            <option value="air"></option>
+          </select>
+          <select id="noise-indicator">
+            <option value="lden"></option>
+            <option value="ln"></option>
+          </select>
+          <select id="noise-year"></select>
+          <p class="note" id="noise-info"></p>
+          <p class="note" data-i18n="noiseNote"></p>
+        </div>
+      </details>
+      <h3 class="group" data-i18n="groupRisks"></h3>
+      <details>
+        <summary data-i18n="naturalRisks"></summary>
+        <label><input type="checkbox" id="chk-flood25"> <span data-i18n="flood25"></span></label>
+        <label><input type="checkbox" id="chk-flood100"> <span data-i18n="flood100"></span></label>
+        <label><input type="checkbox" id="chk-flood1000"> <span data-i18n="flood1000"></span></label>
+        <p class="note" data-i18n="floodNote"></p>
+        <label><input type="checkbox" id="chk-quake"> <span data-i18n="quake"></span></label>
+        <select id="quake-min" hidden data-i18n-aria="minMagnitude">
+          <option value="3" selected>M ≥ 3</option>
+          <option value="4">M ≥ 4</option>
+          <option value="5">M ≥ 5</option>
+        </select>
+        <p class="note" data-i18n="quakeNote"></p>
+      </details>
+      <details>
+        <summary data-i18n="industrialRisks"></summary>
+        <label><input type="checkbox" id="chk-seveso"> <span data-i18n="seveso"></span></label>
+        <label><input type="checkbox" id="chk-seveso-zones"> <span data-i18n="sevesoZones"></span></label>
+        <p class="note" data-i18n="industrialNote"></p>
+      </details>
+      <h3 class="group" data-i18n="groupMove"></h3>
+      <details open>
+        <summary data-i18n="transport"></summary>
+        <label><input type="checkbox" id="show-hubs"> <span data-i18n="hubs"></span></label>
+        <label><input type="checkbox" id="net-metro"> <span data-i18n="net_metro"></span></label>
+        <label><input type="checkbox" id="net-tram"> <span data-i18n="net_tram"></span></label>
+        <label><input type="checkbox" id="net-bus"> <span data-i18n="net_bus"></span></label>
+        <label><input type="checkbox" id="net-delijn"> <span data-i18n="net_delijn"></span></label>
+        <label><input type="checkbox" id="net-tec"> <span data-i18n="net_tec"></span></label>
+        <label><input type="checkbox" id="show-stops"> <span data-i18n="stops"></span></label>
+        <select id="line-select" data-i18n-aria="oneLine"></select>
+        <p class="note" data-i18n="stopsNote"></p>
+        <p class="note" id="transport-note"></p>
+      </details>
+      <h3 class="group" data-i18n="groupCrisis"></h3>
+      <details>
+        <summary data-i18n="crisisSummary"></summary>
+        <label><input type="checkbox" id="chk-power"> <span data-i18n="power"></span></label>
+        <label><input type="checkbox" id="chk-subs"> <span data-i18n="subs"></span></label>
+        <label><input type="checkbox" id="chk-lines"> <span data-i18n="lines"></span></label>
+        <label><input type="checkbox" id="chk-water"> <span data-i18n="waterSites"></span></label>
+        <label><input type="checkbox" id="chk-nuclear"> <span data-i18n="nuclear"></span></label>
+        <label><input type="checkbox" id="chk-nuclear-zones"> <span data-i18n="nuclearZones"></span></label>
+        <label><input type="checkbox" id="chk-nuclear-ext"> <span data-i18n="nuclearExt"></span></label>
+        <button type="button" id="see-belgium" class="action" data-i18n="seeBelgium"></button>
+        <p class="note" data-i18n="crisisNote"></p>
+      </details>
       <details>
         <summary data-i18n="baseMap"></summary>
         <div id="base-controls"></div>
@@ -256,6 +277,7 @@
   <script src="population.js"></script>
   <script src="criminalite.js"></script>
   <script src="air.js"></script>
+  <script src="noise.js"></script>
   <script src="commune.js"></script>
   <script src="compare.js"></script>
   <script src="transport.js"></script>

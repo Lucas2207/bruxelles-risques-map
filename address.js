@@ -115,12 +115,59 @@
     + `<p><a class="action link" href="${VIVAQUA[lang] || VIVAQUA.fr}" target="_blank" rel="noopener">${t('addressWaterLink')}</a></p>`
     + pfasHtml();
 
+  // Bruit : tranche de décibels de la maille de 10 m (service WMS de Bruxelles Environnement)
+  function bandText(b) {
+    if (!b || b.lo === null || b.lo === undefined) return '—';
+    if (b.lo === 0) return `${t('noiseBelow')} ${number(b.hi)} dB`;
+    if (b.lo >= 75) return `${t('noiseAtLeast')} ${number(b.lo)} dB`;
+    return `${number(b.lo)}–${number(b.hi)} dB`;
+  }
+  function noiseHtml(noise) {
+    if (!noise || Object.values(noise).every((v) => !v || v.lo === null || v.lo === undefined)) return `<p class="note">${t('addressNoiseNone')}</p>`;
+    const rows = ['multi', 'road', 'rail', 'air'].map((k) => `<tr><td>${t(`noiseSource_${k}`)}</td><td>${bandText(noise[k])}</td><td>${noise[k]?.year ?? ''}</td></tr>`).join('');
+    return `<table class="series"><tr><th></th><th>Lden</th><th></th></tr>${rows}</table><p class="note">${t('noiseGuideNote')}</p>`;
+  }
+
+  // Résumé de tête : chaque ligne nomme le territoire auquel le chiffre s'applique (commune entière, quartier, adresse)
+  function gapBadge(value, reference) {
+    if (!reference) return '';
+    const gap = Math.round((value / reference - 1) * 100);
+    if (gap === 0) return `<span class="vs">= ${t('regionAvg')}</span>`;
+    return `<span class="vs"><span class="arrow ${gap > 0 ? 'up' : 'down'}">${gap > 0 ? '▲' : '▼'}</span> ${gap > 0 ? '+' : ''}${number(gap)} % ${t('summaryVsRegion')}</span>`;
+  }
+  function summaryHtml(commune, quarter, air, noise) {
+    const region = regionFigures();
+    const line = (label, scope, value) => `<div class="sum"><span>${label} <small>(${scope})</small></span><span>${value}</span></div>`;
+    let html = '';
+    if (commune && region && crimeData && population && population.annees.includes(region.crimeYear)) {
+      const p = commune.properties;
+      const rate = (crimeData.communes[p.NISCODE].total[region.crimeIndex] / getPopulation(p.NISCODE, region.crimeYear)) * 1000;
+      html += line(`${t('summaryCrime')} · ${communeName(p)}`, `${t('summaryWholeCommune')}, ${region.crimeYear}`, `${number(rate)} ${t('addressPer1000')} ${gapBadge(rate, region.rate.total)}`);
+    }
+    if (quarter && quarter.properties.code < 900 && quarter.properties.densite) {
+      const p = quarter.properties;
+      html += line(`${t('density')} · ${quarterName(p)}`, t('summaryQuarter'), `${number(Math.round(p.densite))} ${gapBadge(p.densite, region?.density)}`);
+    }
+    if (air?.grid) {
+      const { props, index, year } = air.grid;
+      const who = window.airApi.LEGAL.no2.who;
+      const v = props.no2[index];
+      html += line(`NO₂`, `${t('summaryAirCell')}, ${year}`, `${number(v, 1)} µg/m³ ${v > who ? `<span class="vs"><span class="arrow up">▲</span> ${t('summaryAboveWho')}</span>` : `<span class="vs"><span class="arrow down">▼</span> ${t('summaryBelowWho')}</span>`}`);
+    }
+    const road = noise?.road;
+    if (road && road.lo !== null && road.lo !== undefined) {
+      const mark = road.lo >= 55 ? `<span class="vs"><span class="arrow up">▲</span> ${t('summaryAboveWhoNoise')}</span>` : road.hi <= 50 ? `<span class="vs"><span class="arrow down">▼</span> ${t('summaryBelowWhoNoise')}</span>` : '';
+      html += line(t('summaryNoise'), `${t('summaryNoiseCell')}, ${road.year}`, `${bandText(road)} ${mark}`);
+    }
+    return html ? `<div class="summary"><p class="sub">${t('summaryTitle')}</p>${html}</div>` : '';
+  }
+
   async function popup(r, latlng) {
-    const [sectors, , air] = await Promise.all([sectorsReady(), quartersReady, airFor(latlng).catch((error) => { console.error(error); return null; })]);
+    const [sectors, , air, noise] = await Promise.all([sectorsReady(), quartersReady, airFor(latlng).catch((error) => { console.error(error); return null; }), window.noiseApi.at(latlng).catch((error) => { console.error(error); return null; })]);
     const commune = communes.find((c) => inFeature(latlng, c.layer.feature));
     const quarter = quartersData.features.find((f) => inFeature(latlng, f));
     const sector = sectors.features.find((f) => inFeature(latlng, f));
-    const open = { sector: false, quarter: false, commune: false, air: false, water: false };
+    const open = { sector: false, quarter: false, commune: false, air: false, noise: false, water: false };
     const part = (id, title, name, body) => `<details data-part="${id}"${open[id] ? ' open' : ''}><summary><b>${title}</b> : ${name}</summary>${body}</details>`;
     let rows = '';
     if (sector) {
@@ -134,11 +181,12 @@
     }
     if (commune) rows += part('commune', t('addressCommune'), communeName(commune.properties), communeStats(commune));
     rows += part('air', t('air'), '', airHtml(air)).replace(' : </summary>', '</summary>');
+    rows += part('noise', t('addressNoise'), '', noiseHtml(noise)).replace(' : </summary>', '</summary>');
     if (r.street) rows += part('water', t('addressWater'), '', waterHtml(r)).replace(' : </summary>', '</summary>');
     const buttons = `<div class="row">${commune ? `<button type="button" class="action" data-commune="${commune.properties.NISCODE}">${t('zoomCommune')}</button>` : ''}`
       + `${quarter ? compareButton(`q:${quarter.properties.code}`) : ''}</div>`;
     areas = { sector, quarter, commune: commune?.layer.feature };
-    return `<div class="address-popup"><b>${label(r)}</b>${r.estimated ? `<p class="note">${t('addressEstimated')}</p>` : ''}${rows}${buttons}<small>${t('regionAvgNote')}<br>${t('addressSource')}</small></div>`;
+    return `<div class="address-popup"><b>${label(r)}</b>${r.estimated ? `<p class="note">${t('addressEstimated')}</p>` : ''}${summaryHtml(commune, quarter, air, noise)}${rows}${buttons}<small>${t('regionAvgNote')}<br>${t('addressSource')}</small></div>`;
   }
 
   async function show(r) {

@@ -296,3 +296,15 @@ body.country-open #commune-card { display: none; }
 .compare-table td .arrow.down { color: #339af0; }
 
 .commune-card .sub { margin: 8px 0 2px; font-weight: 600; font-size: 12px; }
+
+.group { margin: 14px 0 2px; font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--accent); }
+
+.address-popup .summary { margin: 6px 0; padding: 6px 8px; background: rgba(120,130,150,.12); border-radius: 8px; }
+.address-popup .summary .sub { margin: 0 0 4px; }
+.address-popup .sum { display: flex; justify-content: space-between; gap: 8px; padding: 2px 0; align-items: baseline; }
+.address-popup .sum small { color: var(--muted); }
+.address-popup .sum span:last-child { text-align: right; }
+.vs .arrow.up { color: #ff4d4f; }
+.vs .arrow.down { color: #339af0; }
+
+.noise-legend { display: block; max-width: 140px; margin-top: 4px; background: #fff; border-radius: 4px; padding: 2px; }
