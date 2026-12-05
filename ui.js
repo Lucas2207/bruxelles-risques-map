@@ -43,7 +43,7 @@ const mapLegend = (() => {
         + (checkbox('show-police').checked ? Object.keys(POLICE_COLORS).map((code) => `<div><i class="swatch" style="height:10px;background:${policeColor(code)}55;border:2px solid ${policeColor(code)}"></i><span>${t('policeZone')} ${code}${contacts?.zones[code] ? ` – ${contacts.zones[code].nom[lang]}` : ''}</span></div>`).join('') : '')
         + (selectedCommune ? row('line-selected', 'legendSelected') : '')
         + row('fill-outside', 'legendOutside')
-        + (checkbox('show-names').checked ? `<div><i class="swatch natural">Aa</i><span>${t('legendNatural')}</span></div>` : '')
+        + `<div><i class="swatch natural">Aa</i><span>${t('legendNatural')}</span></div>`
         + (typeof transportLegend === 'function' ? transportLegend() : []).map(([color, label, kind = '']) => `<div><i class="swatch transport ${kind}" style="border-color:${color}"></i><span>${label}</span></div>`).join('')
         + (typeof riskLegend === 'function' ? riskLegend() : '')
         + (checkbox('show-hubs').checked ? `<div><i class="swatch hub-key">🚆︎</i><span>${t('station')}</span></div><div><i class="swatch hub-key">✈︎</i><span>${t('airport')}</span></div><div><i class="swatch hub-key">⚓︎</i><span>${t('portLegend')}</span></div>` : '')
@@ -62,7 +62,7 @@ const mapLegend = (() => {
   };
   control.addTo(map);
   render();
-  ['show-communes', 'show-police', 'show-names', 'show-pop', 'show-crime', 'pop-level', 'show-hubs'].forEach((id) => {
+  ['show-communes', 'show-police', 'show-pop', 'show-crime', 'pop-level', 'show-hubs'].forEach((id) => {
     document.getElementById(id).addEventListener('change', render);
   });
   onLanguage(render);

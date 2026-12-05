@@ -74,7 +74,6 @@ const quartersReady = getJson('quartiers.geojson').then((data) => { quartersData
 
   function render() {
     labelLayer.clearLayers();
-    if (!checkbox('show-names').checked) return;
     const bounds = map.getBounds();
     const placed = [];
     const hits = (b) => placed.some((a) => b.x < a.x + a.w && b.x + b.w > a.x && b.y < a.y + a.h && b.y + b.h > a.y);
@@ -110,7 +109,6 @@ const quartersReady = getJson('quartiers.geojson').then((data) => { quartersData
   }
 
   map.on('moveend zoomend', render);
-  checkbox('show-names').addEventListener('change', render);
   checkbox('show-hubs').addEventListener('change', render);
   onLanguage(render);
   onSelection(render);

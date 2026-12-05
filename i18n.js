@@ -166,6 +166,7 @@ const STRINGS = {
   addressAccidents: ['Accidents de la route', 'Verkeersongevallen', 'Road accidents'],
   addressAccidentsText: ['Accidents avec blessés ou morts dans un rayon de {r} m, 2017-2024 : {n}, dont {s} graves ou mortels.', 'Ongevallen met gewonden of doden binnen {r} m, 2017-2024: {n}, waarvan {s} ernstig of dodelijk.', 'Accidents with injuries or deaths within {r} m, 2017-2024: {n}, of which {s} serious or fatal.'],
   addressAccidentsNone: ['Aucun accident avec blessé enregistré dans un rayon de {r} m (2017-2024).', 'Geen ongeval met gewonden geregistreerd binnen {r} m (2017-2024).', 'No injury accident recorded within {r} m (2017-2024).'],
+  policeZones: ['Zones de police', 'Politiezones', 'Police zones'],
   noise: ['Bruit', 'Geluid', 'Noise'],
   noiseLayer: ['Carte du bruit (Bruxelles)', 'Geluidskaart (Brussel)', 'Noise map (Brussels)'],
   noiseSource_multi: ['Tous les bruits cumulés', 'Alle geluiden samen', 'All sources combined'],

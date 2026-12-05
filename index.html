@@ -43,11 +43,9 @@
         <button type="button" id="compare-open" class="action wide" data-i18n="compareTerritories"></button>
       </div>
 
-      <details open>
+      <details>
         <summary data-i18n="limits"></summary>
         <label><input type="checkbox" id="show-communes" checked> <span data-i18n="communes"></span></label>
-        <label><input type="checkbox" id="show-names" checked> <span data-i18n="names"></span></label>
-        <label><input type="checkbox" id="show-police"> <span data-i18n="police"></span></label>
       </details>
       <details>
         <summary data-i18n="communes"></summary>
@@ -56,7 +54,7 @@
         <ul id="communes-list"></ul>
       </details>
       <h3 class="group" data-i18n="groupNeighbourhood"></h3>
-      <details open>
+      <details>
         <summary data-i18n="population"></summary>
         <label><input type="checkbox" id="show-pop" disabled> <span data-i18n="popDensity"></span></label>
         <div id="pop-options" hidden>
@@ -73,8 +71,12 @@
           <p class="note" id="pop-note" data-i18n="quarterNote" hidden></p>
         </div>
       </details>
+      <details>
+        <summary data-i18n="policeZones"></summary>
+        <label><input type="checkbox" id="show-police"> <span data-i18n="police"></span></label>
+      </details>
       <h3 class="group" data-i18n="groupSafety"></h3>
-      <details open>
+      <details>
         <summary data-i18n="crime"></summary>
         <label><input type="checkbox" id="show-crime" disabled> <span data-i18n="crimeByCommune"></span></label>
         <div id="crime-options" hidden>
@@ -183,7 +185,7 @@
         <p class="note" data-i18n="industrialNote"></p>
       </details>
       <h3 class="group" data-i18n="groupMove"></h3>
-      <details open>
+      <details>
         <summary data-i18n="transport"></summary>
         <label><input type="checkbox" id="show-hubs"> <span data-i18n="hubs"></span></label>
         <label><input type="checkbox" id="net-metro"> <span data-i18n="net_metro"></span></label>
