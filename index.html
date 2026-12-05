@@ -129,8 +129,8 @@
           <p class="note" id="air-info"></p>
           <select id="air-year"></select>
           <select id="air-detail">
-            <option value="grid" data-i18n="airGrid"></option>
             <option value="street" data-i18n="airStreet"></option>
+            <option value="grid" data-i18n="airGrid"></option>
           </select>
           <p class="note" id="air-detail-note"></p>
           <select id="air-threshold">
@@ -162,6 +162,10 @@
           <p class="note" id="noise-info"></p>
           <p class="note" data-i18n="noiseNote"></p>
         </div>
+      </details>
+      <details>
+        <summary data-i18n="addressWater"></summary>
+        <div id="water-panel"></div>
       </details>
       <h3 class="group" data-i18n="groupRisks"></h3>
       <details>
@@ -304,6 +308,7 @@
   <script src="air.js"></script>
   <script src="noise.js"></script>
   <script src="accidents.js"></script>
+  <script src="water.js"></script>
   <script src="commune.js"></script>
   <script src="compare.js"></script>
   <script src="transport.js"></script>
