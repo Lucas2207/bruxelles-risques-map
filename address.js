@@ -163,11 +163,11 @@
   }
 
   async function popup(r, latlng) {
-    const [sectors, , air, noise] = await Promise.all([sectorsReady(), quartersReady, airFor(latlng).catch((error) => { console.error(error); return null; }), window.noiseApi.at(latlng).catch((error) => { console.error(error); return null; })]);
+    const [sectors, , air, noise, accidents] = await Promise.all([sectorsReady(), quartersReady, airFor(latlng).catch((error) => { console.error(error); return null; }), window.noiseApi.at(latlng).catch((error) => { console.error(error); return null; }), window.accidentsApi.near(latlng).catch((error) => { console.error(error); return null; })]);
     const commune = communes.find((c) => inFeature(latlng, c.layer.feature));
     const quarter = quartersData.features.find((f) => inFeature(latlng, f));
     const sector = sectors.features.find((f) => inFeature(latlng, f));
-    const open = { sector: false, quarter: false, commune: false, air: false, noise: false, water: false };
+    const open = { sector: false, quarter: false, commune: false, air: false, noise: false, accidents: false, water: false };
     const part = (id, title, name, body) => `<details data-part="${id}"${open[id] ? ' open' : ''}><summary><b>${title}</b> : ${name}</summary>${body}</details>`;
     let rows = '';
     if (sector) {
@@ -182,6 +182,7 @@
     if (commune) rows += part('commune', t('addressCommune'), communeName(commune.properties), communeStats(commune));
     rows += part('air', t('air'), '', airHtml(air)).replace(' : </summary>', '</summary>');
     rows += part('noise', t('addressNoise'), '', noiseHtml(noise)).replace(' : </summary>', '</summary>');
+    if (accidents) rows += part('accidents', t('addressAccidents'), '', `<p>${accidents.total ? t('addressAccidentsText').replace('{r}', accidents.radius).replace('{n}', number(accidents.total)).replace('{s}', number(accidents.serious)) : t('addressAccidentsNone').replace('{r}', accidents.radius)}</p><p class="note">${t('accidentsNote')}</p>`).replace(' : </summary>', '</summary>');
     if (r.street) rows += part('water', t('addressWater'), '', waterHtml(r)).replace(' : </summary>', '</summary>');
     const buttons = `<div class="row">${commune ? `<button type="button" class="action" data-commune="${commune.properties.NISCODE}">${t('zoomCommune')}</button>` : ''}`
       + `${quarter ? compareButton(`q:${quarter.properties.code}`) : ''}</div>`;

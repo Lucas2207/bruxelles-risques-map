@@ -89,6 +89,29 @@
           <p class="note" data-i18n="crimeNote"></p>
         </div>
       </details>
+      <details>
+        <summary data-i18n="accidents"></summary>
+        <label><input type="checkbox" id="show-accidents"> <span data-i18n="accidentsLayer"></span></label>
+        <div id="accidents-options" hidden>
+          <select id="accidents-severity">
+            <option value="3"></option>
+            <option value="2"></option>
+            <option value="1"></option>
+          </select>
+          <select id="accidents-users">
+            <option value="0"></option>
+            <option value="1"></option>
+            <option value="2"></option>
+            <option value="4"></option>
+          </select>
+          <select id="accidents-year"></select>
+          <p class="note" id="accidents-summary"></p>
+          <div id="accidents-legend" class="dots"></div>
+          <p class="note" data-i18n="accidentsNote"></p>
+        </div>
+        <label><input type="checkbox" id="show-zaca"> <span data-i18n="zacaLayer"></span></label>
+        <p class="note" data-i18n="zacaNote"></p>
+      </details>
       <h3 class="group" data-i18n="groupEnvironment"></h3>
       <details>
         <summary data-i18n="air"></summary>
@@ -278,6 +301,7 @@
   <script src="criminalite.js"></script>
   <script src="air.js"></script>
   <script src="noise.js"></script>
+  <script src="accidents.js"></script>
   <script src="commune.js"></script>
   <script src="compare.js"></script>
   <script src="transport.js"></script>

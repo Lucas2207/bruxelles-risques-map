@@ -308,3 +308,7 @@ body.country-open #commune-card { display: none; }
 .vs .arrow.down { color: #339af0; }
 
 .noise-legend { display: block; max-width: 140px; margin-top: 4px; background: #fff; border-radius: 4px; padding: 2px; }
+
+.dots { display: flex; flex-direction: column; gap: 3px; margin: 4px 0; font-size: 12px; }
+.dots .dot-item { display: flex; align-items: center; gap: 6px; }
+.dots .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
