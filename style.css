@@ -314,3 +314,7 @@ body.country-open #commune-card { display: none; }
 .dots .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
 .accident-count { pointer-events: none; }
 .accident-count span { display: block; width: 30px; line-height: 20px; text-align: center; font: 600 11px system-ui, sans-serif; color: #fff; text-shadow: 0 0 3px #000, 0 0 2px #000; }
+
+.map-label { transition: opacity .2s; }
+.label-fade-1 .map-label:not(.selected) { opacity: .55; }
+.label-fade-2 .map-label:not(.selected) { opacity: .28; }

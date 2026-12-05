@@ -108,6 +108,15 @@ const quartersReady = getJson('quartiers.geojson').then((data) => { quartersData
     });
   }
 
+  // En s'approchant (échelle 100 m, puis 50 m) les noms deviennent transparents pour ne pas cacher les couches
+  function fadeLabels() {
+    const zoom = map.getZoom();
+    const container = map.getContainer();
+    container.classList.toggle('label-fade-1', zoom >= 16 && zoom < 17);
+    container.classList.toggle('label-fade-2', zoom >= 17);
+  }
+  map.on('zoomend', fadeLabels);
+  fadeLabels();
   map.on('moveend zoomend', render);
   checkbox('show-hubs').addEventListener('change', render);
   onLanguage(render);
