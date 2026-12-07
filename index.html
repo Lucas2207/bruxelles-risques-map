@@ -167,6 +167,15 @@
         <summary data-i18n="addressWater"></summary>
         <div id="water-panel"></div>
       </details>
+      <details>
+        <summary data-i18n="pfasLayers"></summary>
+        <label><input type="checkbox" id="show-pfas-parcels"> <span data-i18n="pfasParcels"></span></label>
+        <label><input type="checkbox" id="show-pfas-water"> <span data-i18n="pfasWaterLayer"></span></label>
+        <label><input type="checkbox" id="show-pfas-soil"> <span data-i18n="pfasSoilLayer"></span></label>
+        <p class="note" id="pfas-status"></p>
+        <div class="dots" id="pfas-legend"></div>
+        <p class="note" data-i18n="pfasNote"></p>
+      </details>
       <h3 class="group" data-i18n="groupRisks"></h3>
       <details>
         <summary data-i18n="naturalRisks"></summary>
@@ -314,6 +323,7 @@
   <script src="noise.js"></script>
   <script src="accidents.js"></script>
   <script src="water.js"></script>
+  <script src="pfas.js"></script>
   <script src="commune.js"></script>
   <script src="compare.js"></script>
   <script src="transport.js"></script>
