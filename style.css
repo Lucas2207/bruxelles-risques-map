@@ -149,7 +149,16 @@ select, input[type="search"] { width: 100%; margin: 3px 0; padding: 5px 6px; bor
   .mobile-info .leaflet-popup-content { margin: 0; width: auto !important; }
   .mobile-info-close { position: sticky; top: 0; float: right; margin-right: -30px; width: 28px; height: 28px; border: 1px solid var(--line); border-radius: 6px; background: var(--field); color: var(--text); font-size: 16px; cursor: pointer; }
   #map .leaflet-popup { display: none; }
-  .compare-panel { left: 8px; right: 8px; top: 8px; width: auto; }
+  /* Comparaison : section sous la carte, comme les fiches ; un peu plus haute pour le tableau */
+  body:has(#compare:not([hidden])) #map { bottom: 52%; }
+  .compare-panel { left: 0; right: 0; top: auto; bottom: 0; width: auto; height: 52%; max-height: none; border-radius: 0; border-width: 1px 0 0;
+    box-shadow: 0 -2px 8px rgba(0,0,0,.15); background: #fff; backdrop-filter: none; }
+  :root[data-theme="dark"] .compare-panel { background: #1e1e25; }
+  /* Une fenêtre ouverte depuis la carte passe devant la comparaison ; tableau large : il défile au lieu de couper les noms */
+  .mobile-info { z-index: 1250; }
+  .compare-panel .compare-table { table-layout: auto; width: max-content; min-width: 100%; }
+  .compare-panel .compare-table th, .compare-panel .compare-table td { overflow-wrap: normal; white-space: nowrap; }
+  .compare-panel .compare-table th[scope="row"] { white-space: normal; min-width: 96px; max-width: 130px; }
   .legend { max-width: 200px; font-size: 10.5px; }
 }
 
@@ -333,3 +342,10 @@ body.country-open #commune-card { display: none; }
 .compare-table td.change .up { color: #ff4d4f; }
 .compare-table td.change .down { color: #339af0; }
 .compare-table thead th.change { border-top: 4px solid #9aa3b2; }
+
+/* Mobile, cartes côte à côte : une carte et ses chiffres l'un sous l'autre, la liste défile (sinon les chiffres sont écrasés) */
+@media (max-width: 700px) {
+  #cmp-grid, #cmp-grid[data-count] { overflow: auto; grid-auto-rows: max-content; align-content: start; }
+  .cmp-map { flex: none; height: 34vh; }
+  .cmp-info { max-height: 34vh; }
+}
