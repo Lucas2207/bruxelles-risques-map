@@ -128,7 +128,7 @@ function policeHtml(zoneCode) {
   if (!zone) return `${t('policeZone')} ${zoneCode}`;
   const tel = (n) => `<a href="tel:${n.replace(/\s/g, '').replace(/^0/, '+32')}">${n}</a>`;
   return `${t('policeZone')} ${zoneCode} – ${zone.nom[lang]}<br>${t('phone')} : ${tel(zone.telephone)}<br>`
-    + `${t('emergency')} : <a href="tel:${contacts.urgence}">${contacts.urgence}</a>`;
+    + `${t('emergency')} : <a href="tel:${contacts.urgence}">${contacts.urgence}</a> (${t('emergencyPolice')}) · <a href="tel:112">112</a> (${t('emergencyMedical')})`;
 }
 
 // Fenêtre d'un quartier : population, densité et superficie 2025 (Monitoring des Quartiers)
@@ -139,6 +139,7 @@ function quarterPopup(p) {
     : `${t('inhabitants')} (2025) : ${value(p.population)}<br>${t('density')} : ${value(p.densite)}<br>`;
   return `<b>${quarterName(p)}</b><br>${commune ? `${communeName(commune.properties)}<br>` : ''}${figures}`
     + `${t('area')} : ${number(p.superficie, 2)} km²<br>`
+    + `${stopsOf('quartiers', p.code) ? `${stopsLine(stopsOf('quartiers', p.code))}<br>` : ''}`
     + `${commune ? `${policeHtml(commune.properties.POLICEZONE)}<br>` : ''}<small>${t('srcQuarters')}</small><br>`
     + `<div class="row">${compareButton(`q:${p.code}`)}`
     + `${commune ? `<button type="button" class="action" data-commune="${commune.properties.NISCODE}">${t('zoomCommune')}</button>` : ''}</div>`;
@@ -274,3 +275,25 @@ const pfasHtml = () => `<p class="sub">${t('pfasTitle')}</p><p class="note">${t(
   + `<a href="${PFAS_LINKS.press}" target="_blank" rel="noopener">${t('pfasPress')}</a></p>`;
 const POSTCODES = { 21001: '1070', 21002: '1160', 21003: '1082', 21004: '1000, 1020, 1120, 1130', 21005: '1040', 21006: '1140', 21007: '1190', 21008: '1083', 21009: '1050',
   21010: '1090', 21011: '1081', 21012: '1080', 21013: '1060', 21014: '1210', 21015: '1030', 21016: '1180', 21017: '1170', 21018: '1200', 21019: '1150' };
+
+// Arrêts de transport par commune et par quartier (scripts/analyse_arrets.py)
+let stopStats = null;
+const stopsReady = getJson('transport/arrets_stats.json').then((d) => { stopStats = d; }).catch(console.error);
+const STOP_MODES = [['metro', 'stopsMetro'], ['tram', 'stopsTram'], ['bus', 'stopsBus'], ['train', 'stopsTrain']];
+const toStops = (v) => (v ? { total: v[0], metro: v[1], tram: v[2], bus: v[3], train: v[4], lignes: v[5] } : null);
+const stopsOf = (kind, code) => toStops(stopStats?.[kind]?.[code]);
+// Fiche de commune : arrêts par mode, densité au km² comparée à la Région
+function stopsHtml(s, km2) {
+  if (!s) return '';
+  const ref = toStops(stopStats.region);
+  const area = communes.reduce((sum, c) => sum + c.properties.AREA / 1e6, 0);
+  const row = (label, v) => `<dt>${label}</dt><dd>${number(v)}</dd>`;
+  return `<dl class="facts">${row(t('stopsAll'), s.total)}${STOP_MODES.map(([k, label]) => row(t(label), s[k])).join('')}${row(t('stopsLines'), s.lignes)}`
+    + `<dt>${t('stopsPerKm2')}</dt><dd>${number(s.total / km2, 1)}<br>${vsRegion(s.total / km2, ref.total / area, 1)}</dd></dl>`
+    + `<p class="note">${t('stopsMethod')}</p>`;
+}
+// Une ligne pour la fenêtre d'un quartier
+function stopsLine(s) {
+  const detail = STOP_MODES.filter(([k]) => s[k]).map(([k, label]) => `${t(label).toLowerCase()} : ${number(s[k])}`).join(', ');
+  return `${t('stopsAll')} : ${number(s.total)}${detail ? ` (${detail})` : ''}`;
+}

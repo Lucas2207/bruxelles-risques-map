@@ -4,7 +4,7 @@
   const highlight = L.layerGroup().addTo(map);
   let year = 2025;
   let metric = 'rate';
-  const open = { stats: false, crime: true, air: false, water: false, risks: false };
+  const open = { stats: false, crime: true, transport: false, air: false, water: false, risks: false };
   let factFilter = 'all';
 
   const current = () => communes.find((c) => c.properties.NISCODE === selectedCommune);
@@ -99,6 +99,7 @@
       + `<div class="row">${compareButton(`c:${p.NISCODE}`)}<button type="button" class="action" data-compare-years="c:${p.NISCODE}">${t('crimeOverYears')}</button><button type="button" class="action" data-close>${t('back')}</button></div>`
       + section('stats', t('statistics'), statsSection(p))
       + section('crime', t('crime'), crimeSection(p))
+      + section('transport', t('transportStops'), stopsHtml(stopsOf('communes', p.NISCODE), p.AREA / 1e6))
       + section('air', t('air'), airSection())
       + section('water', t('addressWater'), waterSection(p))
       + section('risks', t('risks'), risksSection(commune));
@@ -153,5 +154,5 @@
   document.addEventListener('air-ready', render);
   onSelection(() => { drawHighlight(); render(); });
   onLanguage(render);
-  Promise.all([crimeReady, populationReady, contactsReady]).then(render).catch(console.error);
+  Promise.all([crimeReady, populationReady, contactsReady, stopsReady]).then(render).catch(console.error);
 })();
