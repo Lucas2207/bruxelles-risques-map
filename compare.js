@@ -29,6 +29,7 @@ let pickTerritory = () => false; // remplacé ici ; appelé par les noms cliquab
     id: `c:${p.NISCODE}`, type: 'commune', code: p.NISCODE, name: () => communeName(p), feature: () => layer.feature,
     searchNames: [p.NAMEFRE, p.NAMEDUT, p.NAMEFRE === 'Bruxelles' ? 'Brussels' : ''],
     area: p.AREA / 1e6,
+    housing: () => housingOf('communes', p.NISCODE),
     popAt: (year) => (population.annees.includes(year) ? getPopulation(p.NISCODE, year) : null),
     crimeAt: (indicator, year) => (crimeData.annees.includes(year) ? crimeData.communes[p.NISCODE][indicator][crimeData.annees.indexOf(year)] : null),
   });
@@ -36,7 +37,7 @@ let pickTerritory = () => false; // remplacé ici ; appelé par les noms cliquab
     const p = feature.properties;
     return {
       id: `q:${p.code}`, type: 'quarter', code: p.code, name: () => quarterName(p), feature: () => feature, commune: communeOfQuarter(p),
-      searchNames: Object.values(p.noms), area: p.superficie, popAt: (year) => (year === BASE_YEAR ? p.population : null), density: p.densite,
+      searchNames: Object.values(p.noms), housing: () => housingOf('quartiers', p.code), area: p.superficie, popAt: (year) => (year === BASE_YEAR ? p.population : null), density: p.densite,
       crimeAt: () => null,
     };
   };
@@ -51,6 +52,7 @@ let pickTerritory = () => false; // remplacé ici ; appelé par les noms cliquab
   const regionTerritory = () => ({
     id: 'r', type: 'region', name: () => t('regionWhole'), searchNames: [t('regionWhole'), 'Brussels-Capital Region', 'Brussels Hoofdstedelijk Gewest', 'Region'],
     area: communes.reduce((sum, c) => sum + c.properties.AREA / 1e6, 0),
+    housing: () => housingOf('region'),
     popAt: (year) => (population.annees.includes(year) ? communes.reduce((sum, c) => sum + getPopulation(c.properties.NISCODE, year), 0) : null),
     crimeAt: (indicator, year) => (crimeData.annees.includes(year)
       ? communes.reduce((sum, c) => sum + crimeData.communes[c.properties.NISCODE][indicator][crimeData.annees.indexOf(year)], 0) : null),
@@ -101,6 +103,14 @@ let pickTerritory = () => false; // remplacé ici ; appelé par les noms cliquab
       list.push({ group: t('crime') });
       Object.keys(crimeData.indicateurs).forEach((key) => list.push({ label: t(`ind_${key}`), values: all.map((c) => crimeValue(c, key)), crime: true, vs: state.metric !== 'count', trend: true }));
     }
+    // Logement : une seule année par indicateur ; dans le temps, seulement dans la colonne du recensement 2021
+    if (housingData && cols.some((c) => c.territory.type !== 'sector')) {
+      const housingAt = (c, key) => (state.mode === 'time' && c.year !== HOUSING_YEAR ? null : housingValue(key, c.territory.housing?.()));
+      list.push({ group: t('housing'), plain: true });
+      Object.entries(HOUSING_INDICATORS).forEach(([key, ind]) => list.push({
+        label: `${t(`hind_${key}`)} (${ind.year})`, values: all.map((c) => housingAt(c, key)), digits: ind.pct ? 1 : ind.digits,
+      }));
+    }
     return list;
   }
 
@@ -141,7 +151,7 @@ let pickTerritory = () => false; // remplacé ici ; appelé par les noms cliquab
       return ref && i > 0 && r.vs ? gapArrow(v, r.values[0]) : '';
     };
     const body = rows(cols, ref).map((r) => {
-      if (r.group) return `<tr class="group"><th colspan="${cols.length + (ref ? 2 : 1) + (trend ? 1 : 0)}">${r.group} ${metricSelect()}</th></tr>`;
+      if (r.group) return `<tr class="group"><th colspan="${cols.length + (ref ? 2 : 1) + (trend ? 1 : 0)}">${r.group}${r.plain ? '' : ` ${metricSelect()}`}</th></tr>`;
       return `<tr><th scope="row">${r.label}</th>${r.values.map((v, i) => `<td${ref && i === 0 ? ' class="ref"' : ''}>${arrow(r, v, i)}${show(v, r.crime ? crimeDigits(v) : r.digits)}</td>`).join('')}`
         + `${trend ? `<td class="change">${r.trend ? change(r.values[0], r.values[r.values.length - 1]) : ''}</td>` : ''}</tr>`;
     }).join('');
@@ -475,5 +485,5 @@ let pickTerritory = () => false; // remplacé ici ; appelé par les noms cliquab
   window.addEventListener('resize', () => maps.forEach((m) => m.invalidateSize()));
 
   onLanguage(() => { if (!side.hidden) buildSide(); render(); });
-  Promise.all([crimeReady, quartersReady, populationReady]).then(() => render()).catch(console.error);
+  Promise.all([crimeReady, quartersReady, populationReady, housingReady]).then(() => render()).catch(console.error);
 })();

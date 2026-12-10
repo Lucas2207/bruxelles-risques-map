@@ -140,8 +140,8 @@ function quarterPopup(p) {
   return `<b>${quarterName(p)}</b><br>${commune ? `${communeName(commune.properties)}<br>` : ''}${figures}`
     + `${t('area')} : ${number(p.superficie, 2)} km²<br>`
     + `${stopsOf('quartiers', p.code) ? `${stopsLine(stopsOf('quartiers', p.code))}<br>` : ''}`
-    + housingLines(p.code)
     + `${commune ? `${policeHtml(commune.properties.POLICEZONE)}<br>` : ''}<small>${t('srcQuarters')}</small><br>`
+    + (typeof housingDetails === 'function' ? housingDetails(p.code) : '')
     + `<div class="row">${compareButton(`q:${p.code}`)}`
     + `${commune ? `<button type="button" class="action" data-commune="${commune.properties.NISCODE}">${t('zoomCommune')}</button>` : ''}</div>`;
 }

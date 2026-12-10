@@ -73,7 +73,15 @@
       </details>
       <details>
         <summary data-i18n="housing"></summary>
-        <div id="housing-panel"></div>
+        <label><input type="checkbox" id="show-housing" disabled> <span data-i18n="housingLayer"></span></label>
+        <div id="housing-options" hidden>
+          <select id="housing-level">
+            <option value="communes" data-i18n="housingByCommune"></option>
+            <option value="quartiers" data-i18n="byQuarter"></option>
+          </select>
+          <select id="housing-indicator" data-i18n-aria="housing"></select>
+          <p class="note" data-i18n="housingMapNote"></p>
+        </div>
       </details>
       <details>
         <summary data-i18n="policeZones"></summary>

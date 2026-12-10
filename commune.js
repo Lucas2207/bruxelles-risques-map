@@ -98,7 +98,7 @@
       + `<p class="police">${policeHtml(p.POLICEZONE)}</p>`
       + `<div class="row">${compareButton(`c:${p.NISCODE}`)}<button type="button" class="action" data-compare-years="c:${p.NISCODE}">${t('crimeOverYears')}</button><button type="button" class="action" data-close>${t('back')}</button></div>`
       + section('stats', t('statistics'), statsSection(p))
-      + section('housing', t('housing'), housingHtml(p.NISCODE))
+      + section('housing', t('housing'), housingData ? housingHtml(housingOf('communes', p.NISCODE)) : '')
       + section('crime', t('crime'), crimeSection(p))
       + section('transport', t('transportStops'), stopsHtml(stopsOf('communes', p.NISCODE), p.AREA / 1e6))
       + section('air', t('air'), airSection())
