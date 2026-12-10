@@ -349,3 +349,8 @@ body.country-open #commune-card { display: none; }
   .cmp-map { flex: none; height: 34vh; }
   .cmp-info { max-height: 34vh; }
 }
+
+/* Logement : tableaux nombre / part / Région */
+.commune-card h4 { margin: 10px 0 2px; }
+table.housing td:first-child { text-align: left; }
+table.housing td:not(:first-child) { white-space: nowrap; }
