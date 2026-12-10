@@ -354,3 +354,5 @@ body.country-open #commune-card { display: none; }
 .commune-card h4 { margin: 10px 0 2px; }
 table.housing td:first-child { text-align: left; }
 table.housing td:not(:first-child) { white-space: nowrap; }
+#housing-panel .facts small { white-space: normal; }
+#housing-panel table.housing { width: 100%; }

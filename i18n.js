@@ -387,6 +387,7 @@ const STRINGS = {
   emergencyPolice: ['police', 'politie', 'police'],
   emergencyMedical: ['ambulance, pompiers', 'ambulance, brandweer', 'ambulance, fire brigade'],
   housing: ['Logement', 'Huisvesting', 'Housing'],
+  housingPick: ['Choisissez une commune pour voir ses chiffres.', 'Kies een gemeente om haar cijfers te zien.', 'Pick a municipality to see its figures.'],
   housingTotal: ['Logements (recensement 2021)', 'Woningen (census 2021)', 'Dwellings (2021 census)'],
   housingCount: ['Nombre', 'Aantal', 'Number'],
   housingType: ['Type de logement', 'Woningtype', 'Dwelling type'],
