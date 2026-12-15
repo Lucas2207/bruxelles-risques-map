@@ -26,6 +26,9 @@ const HOUSING_INDICATORS = {
   oneRoom: { value: fromCounts((h) => share(h.pieces[0], sumOf(h.pieces))), pct: true, year: 2021, communesOnly: true },
   old: { value: fromCounts((h) => share(h.periodes[0], sumOf(h.periodes))), pct: true, year: 2021, communesOnly: true },
   recent: { value: fromCounts((h) => share(h.periodes[4], sumOf(h.periodes))), pct: true, year: 2021, communesOnly: true },
+  // Certificats PEB (Bruxelles Environnement) : pas un échantillon représentatif ; classes non publiées pour la Région
+  pebFG: { value: (h) => (h.peb ? h.peb[5] + h.peb[6] : null), pct: true, year: 2025, communesOnly: true },
+  pebCover: { value: (h) => h.peb_couvert ?? null, pct: true, year: 2025, communesOnly: true },
 };
 const housingValue = (key, h) => (h ? HOUSING_INDICATORS[key].value(h) ?? null : null);
 const housingText = (key, v) => {
@@ -54,7 +57,10 @@ function housingHtml(h) {
     + `<td class="ref">${housingPercent(share(ref.loues_social, sumOf(ref.types)))}</td></tr>`
     + block(`${t('housingRooms')} (2021)`, ['1', '2', '3', '4', '5', t('housingSixPlus'), t('housingUnknown')], rooms(h.pieces), rooms(ref.pieces))
     + block(`${t('housingPeriod')} (2021)`, [t('housingBefore1945'), '1946–1960', '1961–1980', '1981–2000', t('housingSince2001'), t('housingUnknown')], h.periodes, ref.periodes)
-    + '</table><p>'
+    + `<tr class="group"><th colspan="4">${t('housingPeb')} (2025)</th></tr>`
+    + h.peb.map((v, i) => `<tr><th scope="row">${t('housingPebClass')} ${'ABCDEFG'[i]}</th><td></td><td>${housingPercent(v)}</td><td class="ref"></td></tr>`).join('')
+    + `<tr><th scope="row">${t('housingPebCover')}</th><td></td><td>${housingPercent(h.peb_couvert)}</td><td class="ref">${housingPercent(ref.peb_couvert)}</td></tr>`
+    + `</table><p class="note">${t('housingPebNote')}</p><p>`
     + line('rooms', `${t('hind_rooms')}`)
     + line('social', `${t('housingSocialRate')} (2025)`)
     + line('garden', `${t('housingGarden')} (2001)`)
