@@ -4,7 +4,7 @@
   const highlight = L.layerGroup().addTo(map);
   let year = 2025;
   let metric = 'rate';
-  const open = { stats: false, housing: false, crime: false, transport: false, air: false, water: false, risks: false };
+  const open = { stats: false, housing: false, peb: false, crime: false, transport: false, air: false, water: false, risks: false };
   let factFilter = 'all';
 
   const current = () => communes.find((c) => c.properties.NISCODE === selectedCommune);
@@ -99,6 +99,7 @@
       + `<div class="row">${compareButton(`c:${p.NISCODE}`)}<button type="button" class="action" data-compare-years="c:${p.NISCODE}">${t('crimeOverYears')}</button><button type="button" class="action" data-close>${t('back')}</button></div>`
       + section('stats', t('statistics'), statsSection(p))
       + section('housing', t('housing'), housingData ? housingHtml(housingOf('communes', p.NISCODE)) : '')
+      + section('peb', t('peb'), housingData ? pebHtml(housingOf('communes', p.NISCODE)) : '')
       + section('crime', t('crime'), crimeSection(p))
       + section('transport', t('transportStops'), stopsHtml(stopsOf('communes', p.NISCODE), p.AREA / 1e6))
       + section('air', t('air'), airSection())

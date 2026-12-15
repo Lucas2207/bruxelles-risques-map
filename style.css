@@ -363,3 +363,10 @@ body.country-open #commune-card { display: none; }
 .leaflet-housing-pane { mix-blend-mode: multiply; }
 :root[data-theme="dark"] .leaflet-housing-pane { mix-blend-mode: normal; opacity: .62; }
 .housing td { white-space: nowrap; }
+
+/* PEB : barres A → G, comme le DPE de la carte de Paris */
+.peb-bars { width: 100%; border-collapse: collapse; margin: 4px 0 6px; font-size: 12px; }
+.peb-bars th, .peb-bars td { padding: 1px 4px; text-align: right; font-weight: 400; white-space: nowrap; }
+.peb-bars .bar { width: 70%; text-align: left; }
+.peb-bars .bar i { display: block; height: 10px; border-radius: 2px; min-width: 1px; }
+.peb-letter { display: inline-block; width: 18px; text-align: center; border-radius: 3px; color: #111; font-weight: 700; }

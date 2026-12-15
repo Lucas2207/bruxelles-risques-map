@@ -111,6 +111,14 @@ let pickTerritory = () => false; // remplacé ici ; appelé par les noms cliquab
         label: `${t(`hind_${key}`)} (${ind.year})`, values: all.map((c) => housingAt(c, key)), digits: ind.pct ? 1 : ind.digits,
       }));
     }
+    // Certificats PEB : par commune (classes non publiées pour la Région) ; dans le temps, seulement dans la dernière colonne
+    if (housingData && cols.some((c) => !SINGLE.includes(c.territory.type))) {
+      const last = Math.max(...cols.map((c) => c.year));
+      list.push({ group: t('peb'), plain: true });
+      Object.keys(PEB_INDICATORS).forEach((key) => list.push({
+        label: `${t(`hind_${key}`)} (2025)`, values: all.map((c) => (state.mode === 'time' && c.year !== last ? null : pebValue(key, c.territory.housing?.()))), digits: 1,
+      }));
+    }
     return list;
   }
 

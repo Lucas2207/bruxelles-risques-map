@@ -26,9 +26,6 @@ const HOUSING_INDICATORS = {
   oneRoom: { value: fromCounts((h) => share(h.pieces[0], sumOf(h.pieces))), pct: true, year: 2021, communesOnly: true },
   old: { value: fromCounts((h) => share(h.periodes[0], sumOf(h.periodes))), pct: true, year: 2021, communesOnly: true },
   recent: { value: fromCounts((h) => share(h.periodes[4], sumOf(h.periodes))), pct: true, year: 2021, communesOnly: true },
-  // Certificats PEB (Bruxelles Environnement) : pas un échantillon représentatif ; classes non publiées pour la Région
-  pebFG: { value: (h) => (h.peb ? h.peb[5] + h.peb[6] : null), pct: true, year: 2025, communesOnly: true },
-  pebCover: { value: (h) => h.peb_couvert ?? null, pct: true, year: 2025, communesOnly: true },
 };
 const housingValue = (key, h) => (h ? HOUSING_INDICATORS[key].value(h) ?? null : null);
 const housingText = (key, v) => {
@@ -57,10 +54,7 @@ function housingHtml(h) {
     + `<td class="ref">${housingPercent(share(ref.loues_social, sumOf(ref.types)))}</td></tr>`
     + block(`${t('housingRooms')} (2021)`, ['1', '2', '3', '4', '5', t('housingSixPlus'), t('housingUnknown')], rooms(h.pieces), rooms(ref.pieces))
     + block(`${t('housingPeriod')} (2021)`, [t('housingBefore1945'), '1946–1960', '1961–1980', '1981–2000', t('housingSince2001'), t('housingUnknown')], h.periodes, ref.periodes)
-    + `<tr class="group"><th colspan="4">${t('housingPeb')} (2025)</th></tr>`
-    + h.peb.map((v, i) => `<tr><th scope="row">${t('housingPebClass')} ${'ABCDEFG'[i]}</th><td></td><td>${housingPercent(v)}</td><td class="ref"></td></tr>`).join('')
-    + `<tr><th scope="row">${t('housingPebCover')}</th><td></td><td>${housingPercent(h.peb_couvert)}</td><td class="ref">${housingPercent(ref.peb_couvert)}</td></tr>`
-    + `</table><p class="note">${t('housingPebNote')}</p><p>`
+    + '</table><p>'
     + line('rooms', `${t('hind_rooms')}`)
     + line('social', `${t('housingSocialRate')} (2025)`)
     + line('garden', `${t('housingGarden')} (2001)`)
@@ -84,25 +78,28 @@ function housingDetails(code) {
 }
 
 // ---- Couche de carte -------------------------------------------------------------------------
-(() => {
+// Une couche colorée par section (logement, PEB) : { id, indicators, value(level, code, key), text(key, v), colors(key), tooFew }
+function choroplethLayer(cfg) {
   // Violet de plus en plus foncé et opaque : les valeurs basses laissent voir les rues, les fortes ressortent
   const COLORS = ['rgba(188,189,220,0.08)', 'rgba(158,154,200,0.18)', 'rgba(128,125,186,0.28)', 'rgba(106,81,163,0.37)',
     'rgba(84,39,143,0.45)', 'rgba(74,20,134,0.52)', 'rgba(63,0,125,0.60)'];
   const NO_DATA = 'rgba(156,163,175,0.30)';
-  const toggleBox = checkbox('show-housing');
-  const options = document.getElementById('housing-options');
-  const levelSelect = document.getElementById('housing-level');
-  const indicatorSelect = document.getElementById('housing-indicator');
-  const OTHERS = ['show-pop', 'show-crime', 'show-air', 'show-noise'];
+  const toggleBox = checkbox(`show-${cfg.id}`);
+  const options = document.getElementById(`${cfg.id}-options`);
+  const levelSelect = document.getElementById(`${cfg.id}-level`); // absent : par commune seulement
+  const indicatorSelect = document.getElementById(`${cfg.id}-indicator`);
+  const level = () => levelSelect?.value || 'communes';
+  const OTHERS = ['show-pop', 'show-crime', 'show-air', 'show-noise', 'show-housing', 'show-peb'].filter((id) => id !== `show-${cfg.id}`);
   // Comme à Londres : un calque à part, fondu avec le fond de carte (style.css) pour garder rues et noms lisibles
-  map.createPane('housing').style.zIndex = 394;
+  const palette = () => cfg.colors?.(indicatorSelect.value) || COLORS;
+  if (!map.getPane('housing')) map.createPane('housing').style.zIndex = 394;
   let zones = null;
   let outlines = null;
 
   // Pièces et époque de construction : publiées ici par commune seulement
   const fillIndicators = () => {
-    const keys = Object.keys(HOUSING_INDICATORS).filter((k) => levelSelect.value === 'communes' || !HOUSING_INDICATORS[k].communesOnly);
-    const current = keys.includes(indicatorSelect.value) ? indicatorSelect.value : 'social';
+    const keys = Object.keys(cfg.indicators).filter((k) => level() === 'communes' || !cfg.indicators[k].communesOnly);
+    const current = keys.includes(indicatorSelect.value) ? indicatorSelect.value : cfg.initial;
     indicatorSelect.innerHTML = keys.map((key) => `<option value="${key}">${t(`hind_${key}`)}</option>`).join('');
     indicatorSelect.value = current;
   };
@@ -111,13 +108,13 @@ function housingDetails(code) {
     const all = values.filter((v) => v !== null).sort((a, b) => a - b);
     return [...new Set(Array.from({ length: classes - 1 }, (_, i) => all[Math.floor(((i + 1) / classes) * (all.length - 1))]))];
   };
-  const colorFor = (v, limits) => (v === null ? NO_DATA : COLORS[Math.round((limits.filter((l) => v > l).length / limits.length) * (COLORS.length - 1))]);
+  const colorFor = (v, limits) => (v === null ? NO_DATA : palette()[Math.round((limits.filter((l) => v > l).length / limits.length) * (palette().length - 1))]);
   const legend = (key, limits, where) => {
-    const text = (v) => housingText(key, v).replace('≈ ', '');
+    const text = (v) => cfg.text(key, v).replace('≈ ', '');
     const entries = [...limits, null].map((high, i) => [colorFor(i === 0 ? -Infinity : limits[i - 1] + 1e-9, limits),
       i === 0 ? `≤ ${text(high)}` : high === null ? `> ${text(limits[i - 1])}` : `${text(limits[i - 1])} – ${text(high)}`]);
-    entries.push([NO_DATA, t('housingTooFew')]);
-    mapLegend.setTheme(`${t(`hind_${key}`)}<br>${where}, ${HOUSING_INDICATORS[key].year}`, entries);
+    if (cfg.tooFew) entries.push([NO_DATA, t(cfg.tooFew)]);
+    mapLegend.setTheme(`${t(`hind_${key}`)}<br>${where}, ${cfg.indicators[key].year}`, entries);
   };
 
   function remove() {
@@ -133,22 +130,22 @@ function housingDetails(code) {
     if (!OTHERS.some((id) => checkbox(id).checked)) mapLegend.setTheme();
     if (!toggleBox.checked) return;
     const key = indicatorSelect.value;
-    const level = levelSelect.value;
+    const chosen = level();
     await Promise.all([housingReady, quartersReady]);
-    if (!toggleBox.checked || levelSelect.value !== level || indicatorSelect.value !== key || !communesLayer) return;
-    const byCommune = level === 'communes';
+    if (!toggleBox.checked || level() !== chosen || indicatorSelect.value !== key || !communesLayer) return;
+    const byCommune = chosen === 'communes';
     const codeOf = (p) => (byCommune ? p.NISCODE : p.code);
-    const valueOf = (p) => housingValue(key, housingOf(level, codeOf(p)));
+    const valueOf = (p) => cfg.value(chosen, codeOf(p), key);
     const shown = byCommune ? communes.map((c) => c.layer.feature)
       : quartersData.features.filter((f) => !selectedCommune || communeOfQuarter(f.properties) === selectedCommune);
-    const limits = quantiles(shown.map((f) => valueOf(f.properties)), byCommune ? 5 : COLORS.length);
+    const limits = quantiles(shown.map((f) => valueOf(f.properties)), byCommune ? 5 : palette().length);
     remove();
     zones = L.geoJSON({ type: 'FeatureCollection', features: shown }, {
       pane: 'housing',
-      style: (f) => ({ color: 'rgba(63,0,125,0.55)', weight: byCommune ? 1.2 : 0.8, fillOpacity: 1, fillColor: colorFor(valueOf(f.properties), limits) }),
+      style: (f) => ({ color: 'rgba(55,65,81,0.55)', weight: byCommune ? 1.2 : 0.8, fillOpacity: 1, fillColor: colorFor(valueOf(f.properties), limits) }),
       onEachFeature: (f, layer) => {
         const p = f.properties;
-        layer.bindTooltip(() => `<b>${byCommune ? communeName(p) : quarterName(p)}</b><br>${t(`hind_${key}`)} : ${housingText(key, valueOf(p))}`, { sticky: true });
+        layer.bindTooltip(() => `<b>${byCommune ? communeName(p) : quarterName(p)}</b><br>${t(`hind_${key}`)} : ${cfg.text(key, valueOf(p))}`, { sticky: true });
         if (byCommune) layer.on('click', () => selectCommune(p.NISCODE));
         else layer.bindPopup(() => quarterPopup(p), { maxWidth: 360 });
       },
@@ -170,10 +167,14 @@ function housingDetails(code) {
     options.hidden = true;
     remove();
   }));
-  levelSelect.addEventListener('change', () => { fillIndicators(); render().catch(console.error); });
+  levelSelect?.addEventListener('change', () => { fillIndicators(); render().catch(console.error); });
   indicatorSelect.addEventListener('change', () => render().catch(console.error));
   onLanguage(() => { fillIndicators(); if (toggleBox.checked) render().catch(console.error); });
-  onSelection(() => { if (toggleBox.checked && levelSelect.value !== 'communes') render().catch(console.error); });
+  onSelection(() => { if (toggleBox.checked && level() !== 'communes') render().catch(console.error); });
   fillIndicators();
   housingReady.then(() => { toggleBox.disabled = false; }).catch(console.error);
-})();
+}
+choroplethLayer({
+  id: 'housing', indicators: HOUSING_INDICATORS, initial: 'social', tooFew: 'housingTooFew', text: housingText,
+  value: (level, code, key) => housingValue(key, housingOf(level, code)),
+});
