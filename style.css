@@ -358,3 +358,7 @@ body.country-open #commune-card { display: none; }
 .housing .ref { color: var(--muted); }
 .housing-box summary { cursor: pointer; font-weight: 600; margin: 4px 0; }
 .leaflet-popup-content .housing-box { min-width: 260px; }
+
+/* Couche logement fondue avec le fond de carte, comme à Londres : rues et noms restent lisibles */
+.leaflet-housing-pane { mix-blend-mode: multiply; }
+:root[data-theme="dark"] .leaflet-housing-pane { mix-blend-mode: normal; opacity: .62; }

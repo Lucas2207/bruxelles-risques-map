@@ -88,8 +88,10 @@ function housingDetails(code) {
   const levelSelect = document.getElementById('housing-level');
   const indicatorSelect = document.getElementById('housing-indicator');
   const OTHERS = ['show-pop', 'show-crime', 'show-air', 'show-noise'];
-  let zones = null; // quartiers
-  let coloredCommunes = false;
+  // Comme à Londres : un calque à part, fondu avec le fond de carte (style.css) pour garder rues et noms lisibles
+  map.createPane('housing').style.zIndex = 394;
+  let zones = null;
+  let outlines = null;
 
   // Pièces et époque de construction : publiées ici par commune seulement
   const fillIndicators = () => {
@@ -112,51 +114,43 @@ function housingDetails(code) {
     mapLegend.setTheme(`${t(`hind_${key}`)}<br>${where}, ${HOUSING_INDICATORS[key].year}`, entries);
   };
 
-  const removeZones = () => { if (zones) { map.removeLayer(zones); zones = null; } };
-
-  function clear() {
-    removeZones();
-    if (coloredCommunes) {
-      coloredCommunes = false;
-      if (!checkbox('show-pop').checked && !checkbox('show-crime').checked) { styleFor = () => COMMUNE_STYLE; refreshCommunes(); }
-    }
-    if (!OTHERS.some((id) => checkbox(id).checked)) mapLegend.setTheme();
+  function remove() {
+    if (zones) map.removeLayer(zones);
+    if (outlines) map.removeLayer(outlines);
+    zones = null;
+    outlines = null;
   }
 
   async function render() {
     options.hidden = !toggleBox.checked;
-    clear();
+    remove();
+    if (!OTHERS.some((id) => checkbox(id).checked)) mapLegend.setTheme();
     if (!toggleBox.checked) return;
-    await housingReady;
-    if (!toggleBox.checked || !communesLayer) return;
     const key = indicatorSelect.value;
     const level = levelSelect.value;
-    if (level === 'communes') {
-      const valueOf = (p) => housingValue(key, housingOf('communes', p.NISCODE));
-      const limits = quantiles(communes.map((c) => valueOf(c.properties)), 5);
-      removeZones();
-      styleFor = (feature) => ({ ...COMMUNE_STYLE, fillOpacity: 1, fillColor: colorFor(valueOf(feature.properties), limits) });
-      coloredCommunes = true;
-      if (!checkbox('show-communes').checked) checkbox('show-communes').click();
-      refreshCommunes();
-      legend(key, limits, t('perCommune'));
-      return;
-    }
-    await quartersReady;
-    if (!toggleBox.checked || levelSelect.value !== level || indicatorSelect.value !== key) return;
-    const valueOf = (p) => housingValue(key, housingOf('quartiers', p.code));
-    const shown = quartersData.features.filter((f) => !selectedCommune || communeOfQuarter(f.properties) === selectedCommune);
-    const limits = quantiles(shown.map((f) => valueOf(f.properties)), COLORS.length);
-    removeZones();
+    await Promise.all([housingReady, quartersReady]);
+    if (!toggleBox.checked || levelSelect.value !== level || indicatorSelect.value !== key || !communesLayer) return;
+    const byCommune = level === 'communes';
+    const codeOf = (p) => (byCommune ? p.NISCODE : p.code);
+    const valueOf = (p) => housingValue(key, housingOf(level, codeOf(p)));
+    const shown = byCommune ? communes.map((c) => c.layer.feature)
+      : quartersData.features.filter((f) => !selectedCommune || communeOfQuarter(f.properties) === selectedCommune);
+    const limits = quantiles(shown.map((f) => valueOf(f.properties)), byCommune ? 5 : COLORS.length);
+    remove();
     zones = L.geoJSON({ type: 'FeatureCollection', features: shown }, {
-      pane: 'quarters',
-      style: (f) => ({ color: 'rgba(63,0,125,0.45)', weight: 0.8, fillOpacity: 1, fillColor: colorFor(valueOf(f.properties), limits) }),
+      pane: 'housing',
+      style: (f) => ({ color: 'rgba(63,0,125,0.55)', weight: byCommune ? 1.2 : 0.8, fillOpacity: 1, fillColor: colorFor(valueOf(f.properties), limits) }),
       onEachFeature: (f, layer) => {
-        layer.bindTooltip(() => `<b>${quarterName(f.properties)}</b><br>${t(`hind_${key}`)} : ${housingText(key, valueOf(f.properties))}`, { sticky: true });
-        layer.bindPopup(() => quarterPopup(f.properties), { maxWidth: 360 });
+        const p = f.properties;
+        layer.bindTooltip(() => `<b>${byCommune ? communeName(p) : quarterName(p)}</b><br>${t(`hind_${key}`)} : ${housingText(key, valueOf(p))}`, { sticky: true });
+        if (byCommune) layer.on('click', () => selectCommune(p.NISCODE));
+        else layer.bindPopup(() => quarterPopup(p), { maxWidth: 360 });
       },
     }).addTo(map);
-    legend(key, limits, t('perQuarter'));
+    if (!byCommune) {
+      outlines = L.geoJSON(communesLayer.toGeoJSON(), { pane: 'housing', interactive: false, style: { color: '#111827', weight: 1.6, fill: false } }).addTo(map);
+    }
+    legend(key, limits, t(byCommune ? 'perCommune' : 'perQuarter'));
   }
 
   toggleBox.addEventListener('change', () => {
@@ -168,10 +162,7 @@ function housingDetails(code) {
     if (!e.target.checked || !toggleBox.checked) return;
     toggleBox.checked = false;
     options.hidden = true;
-    removeZones();
-    // Population et criminalité recolorent elles-mêmes les communes ; l'air et le bruit ont leur propre calque
-    if (coloredCommunes && (id === 'show-air' || id === 'show-noise')) { styleFor = () => COMMUNE_STYLE; refreshCommunes(); }
-    coloredCommunes = false;
+    remove();
   }));
   levelSelect.addEventListener('change', () => { fillIndicators(); render().catch(console.error); });
   indicatorSelect.addEventListener('change', () => render().catch(console.error));
