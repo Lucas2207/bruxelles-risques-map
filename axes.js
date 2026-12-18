@@ -70,7 +70,7 @@
       airports.forEach((f) => {
         const [lon, lat] = f.geometry.coordinates;
         const military = f.properties.type === 'militaire';
-        L.circleMarker([lat, lon], { pane: 'axes', renderer, radius: 7, color: '#fff', weight: 1.5, fillColor: military ? '#4b5320' : '#0369a1', fillOpacity: 1 })
+        L.circleMarker([lat, lon], { pane: 'axes', renderer, radius: 7, color: '#fff', weight: 1.5, fillColor: military ? '#38bdf8' : '#1e3a8a', fillOpacity: 1 })
           .bindPopup(() => `<b>${escapeHtml(f.properties.names[lang] || f.properties.names.fr)}</b><br>${t(military ? 'axes_military' : 'axes_civil')}`).addTo(group);
       });
     }
@@ -80,7 +80,7 @@
     const line = (key, color) => `<span><i style="display:inline-block;width:16px;height:3px;background:${color};vertical-align:middle"></i> ${t(`axes_${key}`)}</span>`;
     const dot = (key, color) => `<span><i class="dot" style="background:${color}"></i> ${t(`axes_${key}`)}</span>`;
     document.getElementById('axes-legend').innerHTML = Object.entries(STYLES).map(([key, s]) => line(key, s.color)).join(' ')
-      + dot('civil', '#0369a1') + dot('military', '#4b5320');
+      + dot('civil', '#1e3a8a') + dot('military', '#38bdf8');
     document.getElementById('axes-exits').innerHTML = `<p class="note"><b>${t('axesExits')}</b><br>${EXITS.map(([ref, where]) => `${ref} : ${where}`).join('<br>')}</p>`;
   }
 
