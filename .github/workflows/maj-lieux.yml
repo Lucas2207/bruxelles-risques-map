@@ -1,4 +1,4 @@
-# Mise à jour automatique des écoles et commerces alimentaires. Modèle conservé dans le dépôt source ; build_site.py
+# Mise à jour automatique des écoles, commerces alimentaires, stations-service et bornes. Modèle conservé dans le dépôt source ; build_site.py
 # le copie dans le dépôt du site, où il tourne une fois par mois.
 name: Mise à jour des écoles et commerces
 on:
@@ -28,7 +28,7 @@ jobs:
           git diff --quiet -- data/processed && exit 0
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add data/processed/ecoles.json data/processed/commerces.json
+          git add data/processed/ecoles.json data/processed/commerces.json data/processed/stations.json
           git commit -m 'Écoles et commerces : mise à jour automatique'
           git pull --rebase
           git push

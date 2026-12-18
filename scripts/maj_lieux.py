@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Écoles et commerces alimentaires de la Région, avec leur nombre par quartier, commune et Région.
+"""Écoles, commerces alimentaires, stations-service et bornes de recharge de la Région, avec leur nombre par quartier, commune et Région.
 
 Sources, retéléchargées à chaque lancement :
   écoles (maternel à secondaire) : Bruxelles Mobilité, WFS bm_other:schools (CC0)
-  enseignement supérieur et commerces alimentaires : OpenStreetMap, extrait « Belgique » de Geofabrik (ODbL, environ
+  enseignement supérieur, commerces, stations-service et bornes : OpenStreetMap, extrait « Belgique » de Geofabrik (ODbL, environ
   700 Mo, lu avec pyosmium : pip install osmium). OSM_FILE=fichier.osm.pbf : lire un extrait déjà là.
-Sorties : data/processed/ecoles.json et commerces.json. Au moindre problème (source injoignable ou chute de plus de
+Sorties : data/processed/ecoles.json, commerces.json et stations.json. Au moindre problème (source injoignable ou chute de plus de
 10 % du nombre d'éléments), les anciens fichiers sont gardés et le script sort en erreur.
 
 Lancé chaque mois par GitHub Actions dans le dépôt du site (automatisation/maj-lieux.yml).
@@ -29,6 +29,8 @@ WFS = ("https://data.mobility.brussels/geoserver/bm_other/wfs?service=WFS&versio
 EXTRACT = "https://download.geofabrik.de/europe/belgium-latest.osm.pbf"
 SHOPS = ["supermarket", "convenience", "bakery", "butcher", "greengrocer"]
 MIN_RATIO = 0.9
+ENERGY = ["fuel", "charging_station"]
+FUELS = {"diesel": "diesel", "octane_95": "95", "e10": "E10", "octane_98": "98", "lpg": "LPG", "cng": "CNG", "adblue": "AdBlue"}
 # Classés « université » ou « college » dans OpenStreetMap sans être des écoles : cours pour adultes, centre de formation,
 # académies savantes. Vérifiés un par un.
 NOT_SCHOOLS = {
@@ -123,7 +125,7 @@ def centre(locations):
 
 
 def openstreetmap(path):
-    """(lon, lat, étiquettes) des commerces alimentaires et de l'enseignement supérieur situés dans la Région."""
+    """(lon, lat, étiquettes) des objets cherchés (commerces, supérieur, stations, bornes) situés dans la Région."""
     import osmium  # seulement ici : le reste du script n'a besoin que de la bibliothèque standard
 
     communes = list(territories("communes", "NISCODE").values())
@@ -132,7 +134,7 @@ def openstreetmap(path):
     keys = osmium.filter.KeyFilter("shop", "amenity")
     for obj in osmium.FileProcessor(path).with_areas(keys).with_filter(keys):
         shop, amenity = obj.tags.get("shop"), obj.tags.get("amenity")
-        if shop not in SHOPS and amenity not in ("university", "college"):
+        if shop not in SHOPS and amenity not in ("university", "college", *ENERGY):
             continue
         if obj.is_node():
             points = [(obj.location.lon, obj.location.lat)]
@@ -178,11 +180,27 @@ def shops(osm):
                   for lon, lat, tags in osm if tags.get("shop") in SHOPS)
 
 
+def stations(osm):
+    """[lon, lat, nom, type (rang dans ENERGY), adresse, carburants renseignés ou nombre de places de recharge, accès]
+    Bornes privées et bornes réservées aux vélos écartées."""
+    points = []
+    for lon, lat, tags in osm:
+        kind = tags.get("amenity")
+        if kind not in ENERGY or tags.get("access") in ("private", "no") or (kind == "charging_station" and tags.get("motorcar") == "no"):
+            continue
+        detail = (", ".join(label for key, label in FUELS.items() if tags.get(f"fuel:{key}") == "yes") if kind == "fuel"
+                  else tags.get("capacity", ""))
+        points.append([lon, lat, tags.get("name") or tags.get("brand") or tags.get("operator") or "", ENERGY.index(kind),
+                       street(tags.get("addr:street"), tags.get("addr:housenumber")), detail, tags.get("access", "")])
+    return sorted(points)
+
+
 def main():
     osm = list(openstreetmap(download()))
     sets = {
         "ecoles": (schools(osm), [lambda p, bit=bit: bool(p[3] & bit) for bit in (1, 2, 4, 8)]),
         "commerces": (shops(osm), [lambda p, kind=kind: p[3] == kind for kind in range(len(SHOPS))]),
+        "stations": (stations(osm), [lambda p, kind=kind: p[3] == kind for kind in range(len(ENERGY))]),
     }
     results = {}
     for name, (points, columns) in sets.items():

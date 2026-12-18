@@ -115,7 +115,7 @@ let pickTerritory = () => false; // remplacé ici ; appelé par les noms cliquab
     if (cols.some((c) => c.territory.type !== 'sector')) {
       const last = Math.max(...cols.map((c) => c.year));
       const levelOf = { commune: 'communes', quarter: 'quartiers', region: 'region' };
-      ['ecoles', 'commerces'].filter((name) => places[name]).forEach((name) => {
+      PLACE_SETS.filter((name) => places[name]).forEach((name) => {
         list.push({ group: t(`${name}Title`), plain: true });
         PLACE_KINDS[name].forEach((kind, i) => list.push({
           label: placeLabel(name, kind), digits: 0,

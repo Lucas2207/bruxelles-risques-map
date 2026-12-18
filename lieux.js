@@ -1,15 +1,17 @@
-// Écoles et commerces alimentaires : points sur la carte, nombre par commune ou quartier, fiches, fenêtres de quartier.
+// Écoles, commerces alimentaires, stations-service et bornes : points sur la carte, nombre par commune ou quartier, fiches, fenêtres de quartier.
 // Données : scripts/maj_lieux.py (ecoles.json, commerces.json), rafraîchies chaque mois dans le dépôt du site.
 const places = {};
-const placesReady = Promise.all(['ecoles', 'commerces'].map((name) => getJson(`${name}.json`).then((d) => { places[name] = d; })))
+const PLACE_SETS = ['ecoles', 'commerces', 'stations'];
+const placesReady = Promise.all(PLACE_SETS.map((name) => getJson(`${name}.json`).then((d) => { places[name] = d; })))
   .catch(console.error);
 
 // Colonnes des décomptes : [total, …] dans l'ordre de maj_lieux.py
 const PLACE_KINDS = {
   ecoles: ['all', 'mat', 'pri', 'sec', 'sup'],
   commerces: ['all', 'super', 'conv', 'bakery', 'butcher', 'green'],
+  stations: ['all', 'fuel', 'charge'],
 };
-const PLACE_COLORS = { ecoles: ['#7c3aed', '#f59e0b', '#2563eb', '#059669', '#dc2626'], commerces: ['#374151', '#dc2626', '#2563eb', '#d97706', '#9d174d', '#15803d'] };
+const PLACE_COLORS = { ecoles: ['#7c3aed', '#f59e0b', '#2563eb', '#059669', '#dc2626'], commerces: ['#374151', '#dc2626', '#2563eb', '#d97706', '#9d174d', '#15803d'], stations: ['#374151', '#ea580c', '#16a34a'] };
 const placeLabel = (name, kind) => t(`place_${name}_${kind}`);
 const placeCounts = (name, level, code) => {
   const d = places[name];
@@ -21,7 +23,7 @@ const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt
 
 // Fiche de commune : nombre par catégorie, avec le total de la Région
 function placesHtml(code) {
-  return ['ecoles', 'commerces'].map((name) => {
+  return PLACE_SETS.map((name) => {
     const counts = placeCounts(name, 'communes', code);
     if (!counts) return '';
     const region = places[name].region;
@@ -34,7 +36,7 @@ function placesHtml(code) {
 
 // Fenêtre d'un quartier : deux lignes
 function placeLines(code) {
-  return ['ecoles', 'commerces'].map((name) => {
+  return PLACE_SETS.map((name) => {
     const counts = placeCounts(name, 'quartiers', code);
     if (!counts) return '';
     const detail = PLACE_KINDS[name].slice(1).map((kind, i) => (counts[i + 1] ? `${placeLabel(name, kind).toLowerCase()} : ${number(counts[i + 1])}` : '')).filter(Boolean).join(', ');
@@ -45,6 +47,12 @@ function placeLines(code) {
 // ---- Points --------------------------------------------------------------------------------------
 // ecoles : [lon, lat, nom, niveaux (bits), langue, spécialisé, adresse] ; commerces : [lon, lat, nom, type, adresse]
 function placePopup(name, p) {
+  if (name === 'stations') {
+    const kind = placeLabel(name, PLACE_KINDS.stations[p[3] + 1]);
+    const detail = p[5] ? `<br>${t(p[3] ? 'stationsSpaces' : 'stationsFuels')} : ${escapeHtml(p[5])}` : '';
+    return `<b>${escapeHtml(p[2] || kind)}</b><br>${kind}${detail}${p[6] === 'customers' ? `<br>${t('stationsCustomers')}` : ''}`
+      + `${p[4] ? `<br>${escapeHtml(p[4])}` : ''}<br><small>${t('commercesSource')} ${placeDate(name)}</small>`;
+  }
   if (name === 'commerces') {
     return `<b>${escapeHtml(p[2] || placeLabel(name, PLACE_KINDS.commerces[p[3] + 1]))}</b><br>${placeLabel(name, PLACE_KINDS.commerces[p[3] + 1])}`
       + `${p[4] ? `<br>${escapeHtml(p[4])}` : ''}<br><small>${t('commercesSource')} ${placeDate(name)}</small>`;
@@ -54,7 +62,7 @@ function placePopup(name, p) {
     + `${p[6] ? `<br>${escapeHtml(p[6])}` : ''}<br><small>${p[3] === 8 ? t('higherSource') : t('ecolesSource')} ${placeDate(name)}</small>`;
 }
 
-['ecoles', 'commerces'].forEach((name) => {
+PLACE_SETS.forEach((name) => {
   const box = checkbox(`show-${name}`);
   const options = document.getElementById(`${name}-options`);
   const select = document.getElementById(`${name}-kind`);
@@ -64,7 +72,7 @@ function placePopup(name, p) {
   const renderer = L.svg({ pane: name });
   const group = L.layerGroup().addTo(map);
   // Rang (1…n) de la catégorie d'un point, pour le filtre et la couleur (école : son niveau le plus élevé)
-  const ranks = (p) => (name === 'commerces' ? [p[3] + 1] : [1, 2, 4, 8].map((bit, i) => (p[3] & bit ? i + 1 : 0)).filter(Boolean));
+  const ranks = (p) => (name !== 'ecoles' ? [p[3] + 1] : [1, 2, 4, 8].map((bit, i) => (p[3] & bit ? i + 1 : 0)).filter(Boolean));
 
   function fill() {
     const current = select.value || '0';
@@ -94,7 +102,7 @@ function placePopup(name, p) {
 });
 
 // ---- Nombre par commune ou quartier (même couche colorée que le logement) ---------------------------
-['ecoles', 'commerces'].forEach((name) => {
+PLACE_SETS.forEach((name) => {
   const column = (key) => Number(key.split('_')[1]);
   const indicators = Object.fromEntries(PLACE_KINDS[name].map((kind, i) => [`${name}_${i}`, { get year() { return places[name]?.maj.slice(0, 4); } }]));
   choroplethLayer({

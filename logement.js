@@ -89,7 +89,7 @@ function choroplethLayer(cfg) {
   const levelSelect = document.getElementById(`${cfg.id}-level`); // absent : par commune seulement
   const indicatorSelect = document.getElementById(`${cfg.id}-indicator`);
   const level = () => levelSelect?.value || 'communes';
-  const OTHERS = ['show-pop', 'show-crime', 'show-air', 'show-noise', 'show-housing', 'show-peb', 'show-ecolesq', 'show-commercesq'].filter((id) => id !== `show-${cfg.id}`);
+  const OTHERS = ['show-pop', 'show-crime', 'show-air', 'show-noise', 'show-housing', 'show-peb', 'show-ecolesq', 'show-commercesq', 'show-stationsq'].filter((id) => id !== `show-${cfg.id}`);
   // Comme à Londres : un calque à part, fondu avec le fond de carte (style.css) pour garder rues et noms lisibles
   const palette = () => cfg.colors?.(indicatorSelect.value) || COLORS;
   if (!map.getPane('housing')) map.createPane('housing').style.zIndex = 394;

@@ -127,6 +127,23 @@
         </div>
       </details>
       <details>
+        <summary data-i18n="stationsTitle"></summary>
+        <label><input type="checkbox" id="show-stations" disabled> <span data-i18n="stationsPoints"></span></label>
+        <div id="stations-options" hidden>
+          <select id="stations-kind" data-i18n-aria="stationsTitle"></select>
+          <div id="stations-legend" class="dots"></div>
+          <p class="note" id="stations-date"></p>
+        </div>
+        <label><input type="checkbox" id="show-stationsq" disabled> <span data-i18n="stationsCount"></span></label>
+        <div id="stationsq-options" hidden>
+          <select id="stationsq-level">
+            <option value="quartiers" data-i18n="byQuarter"></option>
+            <option value="communes" data-i18n="housingByCommune"></option>
+          </select>
+          <select id="stationsq-indicator" data-i18n-aria="stationsTitle"></select>
+        </div>
+      </details>
+      <details>
         <summary data-i18n="policeZones"></summary>
         <label><input type="checkbox" id="show-police"> <span data-i18n="police"></span></label>
       </details>
