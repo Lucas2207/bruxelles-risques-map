@@ -1,0 +1,63 @@
+// Axes de transport (préparation, secours, ravitaillement) : autoroutes, voies rapides, routes principales, grandes lignes de
+// train et aérodromes civils ou militaires. Données : scripts/maj_lieux.py (transport/axes.json), rafraîchies chaque mois.
+(() => {
+  const STYLES = {
+    motorway: { color: '#dc2626', weight: 3.5 },
+    trunk: { color: '#f59e0b', weight: 2.5 },
+    primary: { color: '#d97706', weight: 1.6 },
+    rail: { color: '#6d28d9', weight: 2.2, dashArray: '7 4' },
+  };
+  // Grandes sorties depuis Bruxelles : directions indicatives, à partir des numéros européens
+  const EXITS = [['E19 ↑', 'Antwerpen · Rotterdam'], ['E19 ↓', 'Mons · Paris'], ['E40 ←', 'Gent · Oostende'], ['E40 →', 'Leuven · Liège · Aachen'],
+    ['E411', 'Namur · Luxembourg'], ['E429', 'Tournai · Lille'], ['A12', 'Antwerpen']];
+  const boxes = ['roads', 'rail', 'air'].map((key) => [key, checkbox(`show-axes-${key}`)]);
+  const [roads, rail, air] = boxes.map(([, box]) => box);
+  map.createPane('axes').style.zIndex = 397;
+  const renderer = L.svg({ pane: 'axes' });
+  const group = L.layerGroup().addTo(map);
+  let data;
+  let airports;
+  const load = () => {
+    data = data || Promise.all([getJson('transport/axes.json'), getJson('transport/aeroports_be.geojson')])
+      .then(([axes, fields]) => { airports = fields.features.filter((f) => f.properties.type !== 'aérodrome'); return axes; });
+    return data;
+  };
+  const refOf = (p) => [p.ref, p.int_ref].filter(Boolean).join(' · ').replace(/;/g, ', ');
+
+  async function render() {
+    const on = boxes.some(([, box]) => box.checked);
+    document.getElementById('axes-options').hidden = !on;
+    group.clearLayers();
+    if (!on) return;
+    const axes = await load();
+    group.clearLayers();
+    const shown = (kind) => (kind === 'rail' ? rail.checked : roads.checked);
+    L.geoJSON({ type: 'FeatureCollection', features: axes.features.filter((f) => shown(f.properties.kind)) }, {
+      renderer,
+      style: (f) => ({ ...STYLES[f.properties.kind], opacity: 0.85 }),
+      onEachFeature: (f, layer) => layer.bindPopup(() => `<b>${escapeHtml(refOf(f.properties) || t(`axes_${f.properties.kind}`))}</b><br>${t(`axes_${f.properties.kind}`)}`
+        + `<br><small>${t('commercesSource')} ${new Date(axes.maj).toLocaleDateString(LOCALES[lang], { day: 'numeric', month: 'long', year: 'numeric' })}</small>`),
+    }).addTo(group);
+    if (air.checked) {
+      airports.forEach((f) => {
+        const [lon, lat] = f.geometry.coordinates;
+        const military = f.properties.type === 'militaire';
+        L.circleMarker([lat, lon], { pane: 'axes', renderer, radius: 7, color: '#fff', weight: 1.5, fillColor: military ? '#4b5320' : '#0369a1', fillOpacity: 1 })
+          .bindPopup(() => `<b>${escapeHtml(f.properties.names[lang] || f.properties.names.fr)}</b><br>${t(military ? 'axes_military' : 'axes_civil')}`).addTo(group);
+      });
+    }
+  }
+
+  function writeLegend() {
+    const line = (key, color) => `<span><i style="display:inline-block;width:16px;height:3px;background:${color};vertical-align:middle"></i> ${t(`axes_${key}`)}</span>`;
+    const dot = (key, color) => `<span><i class="dot" style="background:${color}"></i> ${t(`axes_${key}`)}</span>`;
+    document.getElementById('axes-legend').innerHTML = Object.entries(STYLES).map(([key, s]) => line(key, s.color)).join(' ')
+      + dot('civil', '#0369a1') + dot('military', '#4b5320');
+    document.getElementById('axes-exits').innerHTML = `<p class="note"><b>${t('axesExits')}</b><br>${EXITS.map(([ref, where]) => `${ref} : ${where}`).join('<br>')}</p>`;
+  }
+
+  boxes.forEach(([, box]) => box.addEventListener('change', () => render().catch(console.error)));
+  document.getElementById('axes-country').addEventListener('click', () => map.fitBounds([[49.5, 2.55], [51.5, 6.4]]));
+  onLanguage(() => { writeLegend(); render().catch(console.error); });
+  writeLegend();
+})();

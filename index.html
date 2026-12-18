@@ -271,6 +271,18 @@
       </details>
       <h3 class="group" data-i18n="groupMove"></h3>
       <details>
+        <summary data-i18n="axesTitle"></summary>
+        <label><input type="checkbox" id="show-axes-roads"> <span data-i18n="axesRoads"></span></label>
+        <label><input type="checkbox" id="show-axes-rail"> <span data-i18n="axesRail"></span></label>
+        <label><input type="checkbox" id="show-axes-air"> <span data-i18n="axesAir"></span></label>
+        <div id="axes-options" hidden>
+          <div id="axes-legend" class="dots"></div>
+          <button type="button" id="axes-country" class="action" data-i18n="axesCountry"></button>
+          <div id="axes-exits"></div>
+          <p class="note" data-i18n="axesNote"></p>
+        </div>
+      </details>
+      <details>
         <summary data-i18n="transport"></summary>
         <label><input type="checkbox" id="show-hubs"> <span data-i18n="hubs"></span></label>
         <label><input type="checkbox" id="net-metro"> <span data-i18n="net_metro"></span></label>
@@ -400,6 +412,7 @@
   <script src="peb.js"></script>
   <script src="lieux.js"></script>
   <script src="commune.js"></script>
+  <script src="axes.js"></script>
   <script src="compare.js"></script>
   <script src="transport.js"></script>
   <script src="risques.js"></script>

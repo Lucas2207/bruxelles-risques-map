@@ -5,7 +5,8 @@ Sources, retéléchargées à chaque lancement :
   écoles (maternel à secondaire) : Bruxelles Mobilité, WFS bm_other:schools (CC0)
   enseignement supérieur, commerces, stations-service et bornes : OpenStreetMap, extrait « Belgique » de Geofabrik (ODbL, environ
   700 Mo, lu avec pyosmium : pip install osmium). OSM_FILE=fichier.osm.pbf : lire un extrait déjà là.
-Sorties : data/processed/ecoles.json, commerces.json et stations.json. Au moindre problème (source injoignable ou chute de plus de
+Sorties : data/processed/ecoles.json, commerces.json, stations.json et transport/axes.json (autoroutes, voies rapides et
+grandes lignes de train de Belgique, routes principales de la Région). Au moindre problème (source injoignable ou chute de plus de
 10 % du nombre d'éléments), les anciens fichiers sont gardés et le script sort en erreur.
 
 Lancé chaque mois par GitHub Actions dans le dépôt du site (automatisation/maj-lieux.yml).
@@ -195,8 +196,90 @@ def stations(osm):
     return sorted(points)
 
 
+ROADS = ["motorway", "trunk", "primary", "rail"]
+TOLERANCE = 0.0003  # simplification des tracés, en degrés (environ 25 m)
+
+
+def simplify(line):
+    """Douglas-Peucker : garde les points qui s'écartent de plus de TOLERANCE de la corde."""
+    keep, stack = {0, len(line) - 1}, [(0, len(line) - 1)]
+    while stack:
+        first, last = stack.pop()
+        (x1, y1), (x2, y2) = line[first], line[last]
+        length = ((x2 - x1) ** 2 + (y2 - y1) ** 2) ** 0.5
+        worst, index = 0, None
+        for i in range(first + 1, last):
+            x, y = line[i]
+            gap = abs((x2 - x1) * (y1 - y) - (x1 - x) * (y2 - y1)) / length if length else ((x - x1) ** 2 + (y - y1) ** 2) ** 0.5
+            if gap > worst:
+                worst, index = gap, i
+        if worst > TOLERANCE:
+            keep.add(index)
+            stack += [(first, index), (index, last)]
+    return [[round(line[i][0], 4), round(line[i][1], 4)] for i in sorted(keep)]
+
+
+def join(lines):
+    """Met bout à bout les tronçons qui se suivent, pour alléger le fichier."""
+    starts = {}
+    for i, line in enumerate(lines):
+        starts.setdefault(line[0], []).append(i)
+    ends = {line[-1] for line in lines}
+    used, out = set(), []
+    for i in sorted(range(len(lines)), key=lambda i: lines[i][0] in ends):
+        if i in used:
+            continue
+        used.add(i)
+        chain = list(lines[i])
+        while True:
+            following = next((j for j in starts.get(chain[-1], []) if j not in used), None)
+            if following is None:
+                break
+            used.add(following)
+            chain += lines[following][1:]
+        out.append(chain)
+    return out
+
+
+def axes(ways):
+    """ways : (étiquettes, [(lon, lat), …]). Regroupés par catégorie et numéro ; les routes principales hors Région sont écartées."""
+    communes = list(territories("communes", "NISCODE").values())
+    groups = {}
+    for tags, line in ways:
+        kind = tags.get("highway") or ("rail" if tags.get("railway") == "rail" and tags.get("usage") == "main" else None)
+        if kind not in ROADS or len(line) < 2:
+            continue
+        if kind == "primary" and not any(inside(*line[len(line) // 2], g) for g in communes):
+            continue
+        groups.setdefault((kind, tags.get("ref", ""), tags.get("int_ref", "")), []).append([tuple(p) for p in line])
+    features = [{"type": "Feature", "properties": {"kind": kind, "ref": ref, "int_ref": int_ref},
+                 "geometry": {"type": "MultiLineString", "coordinates": [simplify(c) for c in join(lines)]}}
+                for (kind, ref, int_ref), lines in sorted(groups.items())]
+    return {"type": "FeatureCollection", "maj": date.today().isoformat(), "features": features}
+
+
+def osm_ways(path):
+    import osmium
+
+    keys = osmium.filter.KeyFilter("highway", "railway")
+    for obj in osmium.FileProcessor(path).with_locations().with_filter(keys):
+        if obj.is_way():
+            tags = {tag.k: tag.v for tag in obj.tags}
+            if tags.get("highway") in ("motorway", "trunk", "primary") or (tags.get("railway") == "rail" and tags.get("usage") == "main"):
+                yield tags, [(n.location.lon, n.location.lat) for n in obj.nodes if n.location.valid()]
+
+
+def write_axes(data):
+    path = PROC / "transport/axes.json"
+    if path.exists():
+        before = len(json.loads(path.read_text(encoding="utf-8"))["features"])
+        assert len(data["features"]) >= before * MIN_RATIO, f"axes : {len(data['features'])} contre {before}, rien n'est écrit"
+    path.write_text(json.dumps(data, separators=(",", ":")), encoding="utf-8")
+
+
 def main():
-    osm = list(openstreetmap(download()))
+    extract = download()
+    osm = list(openstreetmap(extract))
     sets = {
         "ecoles": (schools(osm), [lambda p, bit=bit: bool(p[3] & bit) for bit in (1, 2, 4, 8)]),
         "commerces": (shops(osm), [lambda p, kind=kind: p[3] == kind for kind in range(len(SHOPS))]),
@@ -208,6 +291,7 @@ def main():
         before = len(json.loads(path.read_text(encoding="utf-8"))["points"]) if path.exists() else 0
         assert points and len(points) >= before * MIN_RATIO, f"{name} : {len(points)} éléments contre {before}, rien n'est écrit"
         results[path] = {"maj": date.today().isoformat(), "points": points, **count(points, columns)}
+    write_axes(axes(osm_ways(extract)))
     for path, result in results.items():
         path.write_text(json.dumps(result, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         print(path.name, "Région :", result["region"])
