@@ -26,6 +26,7 @@
           <button type="button" data-lang="en" lang="en">EN</button>
           <button type="button" data-lang="nl" lang="nl">NL</button>
         </div>
+        <button type="button" id="reset" data-i18n="reset"></button>
         <button id="theme-toggle" class="theme-switch" type="button" role="switch" aria-checked="false" aria-label="Dark mode">
           <span class="track-icon sun" aria-hidden="true">☀︎</span>
           <span class="track-icon moon" aria-hidden="true">☾</span>
@@ -124,23 +125,6 @@
             <option value="communes" data-i18n="housingByCommune"></option>
           </select>
           <select id="commercesq-indicator" data-i18n-aria="commercesTitle"></select>
-        </div>
-      </details>
-      <details>
-        <summary data-i18n="stationsTitle"></summary>
-        <label><input type="checkbox" id="show-stations" disabled> <span data-i18n="stationsPoints"></span></label>
-        <div id="stations-options" hidden>
-          <select id="stations-kind" data-i18n-aria="stationsTitle"></select>
-          <div id="stations-legend" class="dots"></div>
-          <p class="note" id="stations-date"></p>
-        </div>
-        <label><input type="checkbox" id="show-stationsq" disabled> <span data-i18n="stationsCount"></span></label>
-        <div id="stationsq-options" hidden>
-          <select id="stationsq-level">
-            <option value="quartiers" data-i18n="byQuarter"></option>
-            <option value="communes" data-i18n="housingByCommune"></option>
-          </select>
-          <select id="stationsq-indicator" data-i18n-aria="stationsTitle"></select>
         </div>
       </details>
       <details>
@@ -271,19 +255,6 @@
       </details>
       <h3 class="group" data-i18n="groupMove"></h3>
       <details>
-        <summary data-i18n="axesTitle"></summary>
-        <label><input type="checkbox" id="show-axes-roads"> <span data-i18n="axesRoads"></span></label>
-        <label><input type="checkbox" id="show-axes-rail"> <span data-i18n="axesRail"></span></label>
-        <label><input type="checkbox" id="show-axes-air"> <span data-i18n="axesAir"></span></label>
-        <div id="axes-options" hidden>
-          <div id="axes-legend" class="dots"></div>
-          <button type="button" id="axes-country" class="action" data-i18n="axesCountry"></button>
-          <div id="axes-trains"></div>
-          <div id="axes-exits"></div>
-          <p class="note" data-i18n="axesNote"></p>
-        </div>
-      </details>
-      <details>
         <summary data-i18n="transport"></summary>
         <label><input type="checkbox" id="show-hubs"> <span data-i18n="hubs"></span></label>
         <label><input type="checkbox" id="net-metro"> <span data-i18n="net_metro"></span></label>
@@ -297,6 +268,36 @@
         <p class="note" id="transport-note"></p>
       </details>
       <h3 class="group" data-i18n="groupCrisis"></h3>
+      <details>
+        <summary data-i18n="axesTitle"></summary>
+        <label><input type="checkbox" id="show-axes-roads"> <span data-i18n="axesRoads"></span></label>
+        <label><input type="checkbox" id="show-axes-rail"> <span data-i18n="axesRail"></span></label>
+        <label><input type="checkbox" id="show-axes-air"> <span data-i18n="axesAir"></span></label>
+        <div id="axes-options" hidden>
+          <div id="axes-legend" class="dots"></div>
+          <button type="button" id="axes-country" class="action" data-i18n="axesCountry"></button>
+          <div id="axes-trains"></div>
+          <div id="axes-exits"></div>
+          <p class="note" data-i18n="axesNote"></p>
+        </div>
+      </details>
+      <details>
+        <summary data-i18n="stationsTitle"></summary>
+        <label><input type="checkbox" id="supply-fuel" disabled> <span data-i18n="place_stations_fuel"></span></label>
+        <label><input type="checkbox" id="supply-ev" disabled> <span data-i18n="evPoints"></span></label>
+        <div id="stations-options" hidden>
+          <div id="stations-legend" class="dots"></div>
+          <p class="note" id="stations-date"></p>
+        </div>
+        <label><input type="checkbox" id="show-stationsq" disabled> <span data-i18n="stationsCount"></span></label>
+        <div id="stationsq-options" hidden>
+          <select id="stationsq-level">
+            <option value="quartiers" data-i18n="byQuarter"></option>
+            <option value="communes" data-i18n="housingByCommune"></option>
+          </select>
+          <select id="stationsq-indicator" data-i18n-aria="stationsTitle"></select>
+        </div>
+      </details>
       <details>
         <summary data-i18n="crisisSummary"></summary>
         <label><input type="checkbox" id="chk-power"> <span data-i18n="power"></span></label>
@@ -336,7 +337,6 @@
         <p class="note" data-i18n="disclaimer"></p>
       </details>
 
-      <button type="button" id="reset" data-i18n="reset"></button>
     </div>
   </aside>
 

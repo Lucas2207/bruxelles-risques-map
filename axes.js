@@ -48,6 +48,9 @@
   }
   const directionsHtml = (p) => directions(p).map(([ref, a, b]) => `<b>${ref}</b><br>→ ${t('axesTowards')} ${a}<br>→ ${t('axesTowards')} ${b}`).join('<br>');
 
+  // Icônes, tailles et couleurs de la carte de Londres (style.css, .hub.airport)
+  const PLANES = { civil: ['civil', 28, 'axes_civil'], militaire: ['militaire', 25, 'axes_military'], 'aérodrome': ['aerodrome', 16, 'axes_aerodrome'] };
+  const PLANE_COLORS = { civil: '#b3261e', militaire: '#5b6236', aerodrome: '#c26a1b' };
   const boxes = ['roads', 'rail', 'air'].map((key) => [key, checkbox(`show-axes-${key}`)]);
   const [roads, rail, air] = boxes.map(([, box]) => box);
   map.createPane('axes').style.zIndex = 397;
@@ -57,8 +60,14 @@
   let airports;
   let trains;
   const load = () => {
-    data = data || Promise.all([getJson('transport/axes.json'), getJson('transport/aeroports_be.geojson'), getJson('transport/trains.json')])
-      .then(([axes, fields, services]) => { trains = services; airports = fields.features.filter((f) => f.properties.type !== 'aérodrome'); return axes; });
+    data = data || Promise.all([getJson('transport/axes.json'), getJson('transport/aeroports_be.geojson'), getJson('transport/trains.json'), getJson('transport/pistes.json')])
+      .then(([axes, fields, services, runways]) => {
+        trains = services;
+        // Règle de la carte de Londres : les petits terrains en herbe n'ont pas d'intérêt pour l'acheminement
+        airports = fields.features.map((f) => ({ ...f, runway: runways[f.properties.icao] }))
+          .filter((f) => f.properties.type !== 'aérodrome' || (f.runway && f.runway[0] >= 800 && f.runway[1] === 'dur'));
+        return axes;
+      });
     return data;
   };
   const refOf = (p) => [p.ref, p.int_ref].filter(Boolean).join(' · ').replace(/;/g, ', ');
@@ -91,18 +100,21 @@
     if (air.checked) {
       airports.forEach((f) => {
         const [lon, lat] = f.geometry.coordinates;
-        const military = f.properties.type === 'militaire';
-        L.circleMarker([lat, lon], { pane: 'axes', renderer, radius: 7, color: '#fff', weight: 1.5, fillColor: military ? '#38bdf8' : '#1e3a8a', fillOpacity: 1 })
-          .bindPopup(() => `<b>${escapeHtml(f.properties.names[lang] || f.properties.names.fr)}</b><br>${t(military ? 'axes_military' : 'axes_civil')}`).addTo(group);
+        const [cls, size, label] = PLANES[f.properties.type];
+        const name = f.properties.names[lang] || f.properties.names.fr;
+        L.marker([lat, lon], { title: name, zIndexOffset: 400, icon: L.divIcon({ className: `hub airport ${cls}`, iconSize: [size, size], html: '<span>✈︎</span>' }) })
+          .bindPopup(() => `<b>${escapeHtml(name)}</b>${f.properties.icao ? ` (${f.properties.icao})` : ''}<br>${t(label)}`
+            + `${f.runway ? `<br>${t('runway')} : ${number(f.runway[0])} m${f.runway[1] ? ` (${t(`surface_${f.runway[1]}`)})` : ''}<br><small>${t('axesRunwayNote')}</small>` : ''}`)
+          .addTo(group);
       });
     }
   }
 
   function writeLegend() {
     const line = (key, color) => `<span><i style="display:inline-block;width:16px;height:3px;background:${color};vertical-align:middle"></i> ${t(`axes_${key}`)}</span>`;
-    const dot = (key, color) => `<span><i class="dot" style="background:${color}"></i> ${t(`axes_${key}`)}</span>`;
+    const plane = ([cls, , label]) => `<span><i class="dot" style="background:${PLANE_COLORS[cls]}"></i> ✈︎ ${t(label)}</span>`;
     document.getElementById('axes-legend').innerHTML = Object.entries(STYLES).map(([key, s]) => line(key, s.color)).join(' ')
-      + dot('civil', '#1e3a8a') + dot('military', '#38bdf8');
+      + Object.values(PLANES).map(plane).join(' ');
     document.getElementById('axes-exits').innerHTML = `<p class="note"><b>${t('axesExits')}</b><br>${EXITS.map(([ref, where]) => `${ref} : ${where}`).join('<br>')}</p>`;
   }
 

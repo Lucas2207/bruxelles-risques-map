@@ -63,7 +63,8 @@ function placePopup(name, p) {
 }
 
 PLACE_SETS.forEach((name) => {
-  const box = checkbox(`show-${name}`);
+  // Ravitaillement : une case par catégorie (comme à Londres) ; écoles et commerces : une case et un filtre
+  const boxes = name === 'stations' ? [checkbox('supply-fuel'), checkbox('supply-ev')] : [checkbox(`show-${name}`)];
   const options = document.getElementById(`${name}-options`);
   const select = document.getElementById(`${name}-kind`);
   const legend = document.getElementById(`${name}-legend`);
@@ -75,30 +76,32 @@ PLACE_SETS.forEach((name) => {
   const ranks = (p) => (name !== 'ecoles' ? [p[3] + 1] : [1, 2, 4, 8].map((bit, i) => (p[3] & bit ? i + 1 : 0)).filter(Boolean));
 
   function fill() {
-    const current = select.value || '0';
-    select.innerHTML = PLACE_KINDS[name].map((kind, i) => `<option value="${i}"${String(i) === current ? ' selected' : ''}>${placeLabel(name, kind)}</option>`).join('');
+    const current = select?.value || '0';
+    if (select) select.innerHTML = PLACE_KINDS[name].map((kind, i) => `<option value="${i}"${String(i) === current ? ' selected' : ''}>${placeLabel(name, kind)}</option>`).join('');
     legend.innerHTML = PLACE_KINDS[name].slice(1).map((kind, i) => `<span><i class="dot" style="background:${PLACE_COLORS[name][i + 1]}"></i> ${placeLabel(name, kind)}</span>`).join(' ');
     note.textContent = places[name] ? `${t(`${name}Note`)} ${t('placeUpdated')} ${placeDate(name)}.` : '';
   }
 
   function render() {
-    options.hidden = !box.checked;
+    const on = boxes.some((b) => b.checked);
+    options.hidden = !on;
     group.clearLayers();
-    if (!box.checked || !places[name]) return;
-    const chosen = Number(select.value);
+    if (!on || !places[name]) return;
+    const chosen = select ? Number(select.value) : 0;
     places[name].points.forEach((p) => {
       const own = ranks(p);
       if (chosen && !own.includes(chosen)) return;
+      if (name === 'stations' && !boxes[p[3]].checked) return;
       const rank = chosen || own[own.length - 1] || 0;
       L.circleMarker([p[1], p[0]], { pane: name, renderer, radius: 4.5, color: '#fff', weight: 1, fillColor: PLACE_COLORS[name][rank], fillOpacity: 0.95, bubblingMouseEvents: false })
         .bindPopup(() => placePopup(name, p)).addTo(group);
     });
   }
 
-  box.addEventListener('change', render);
-  select.addEventListener('change', render);
+  boxes.forEach((b) => b.addEventListener('change', render));
+  select?.addEventListener('change', render);
   onLanguage(() => { fill(); render(); });
-  placesReady.then(() => { fill(); box.disabled = false; render(); });
+  placesReady.then(() => { fill(); boxes.forEach((b) => { b.disabled = false; }); render(); });
 });
 
 // ---- Nombre par commune ou quartier (même couche colorée que le logement) ---------------------------
