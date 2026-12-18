@@ -6,7 +6,8 @@ Sources, retéléchargées à chaque lancement :
   enseignement supérieur, commerces, stations-service et bornes : OpenStreetMap, extrait « Belgique » de Geofabrik (ODbL, environ
   700 Mo, lu avec pyosmium : pip install osmium). OSM_FILE=fichier.osm.pbf : lire un extrait déjà là.
 Sorties : data/processed/ecoles.json, commerces.json, stations.json et transport/axes.json (autoroutes, voies rapides et
-grandes lignes de train de Belgique, routes principales de la Région). Au moindre problème (source injoignable ou chute de plus de
+grandes lignes de train de Belgique, routes principales de la Région), transport/trains.json (départ et terminus des trains
+passant par la Région). Au moindre problème (source injoignable ou chute de plus de
 10 % du nombre d'éléments), les anciens fichiers sont gardés et le script sort en erreur.
 
 Lancé chaque mois par GitHub Actions dans le dépôt du site (automatisation/maj-lieux.yml).
@@ -277,6 +278,36 @@ def write_axes(data):
     path.write_text(json.dumps(data, separators=(",", ":")), encoding="utf-8")
 
 
+def trains(relations):
+    """Services ferroviaires (étiquettes de relations route=train) : [service, numéro, départ, terminus], sans doublon."""
+    rows = {(t.get("service", ""), t.get("ref", ""), t["from"], t["to"]) for t in relations if t.get("from") and t.get("to")}
+    return {"maj": date.today().isoformat(), "trains": sorted(map(list, rows))}
+
+
+def osm_trains(path):
+    """Étiquettes des relations route=train qui empruntent une voie située dans la Région."""
+    import osmium
+
+    communes = list(territories("communes", "NISCODE").values())
+    rails = set()
+    for obj in osmium.FileProcessor(path).with_locations().with_filter(osmium.filter.KeyFilter("railway")):
+        if obj.is_way() and obj.tags.get("railway") == "rail":
+            points = [(n.location.lon, n.location.lat) for n in obj.nodes if n.location.valid()]
+            if points and any(inside(*points[len(points) // 2], g) for g in communes):
+                rails.add(obj.id)
+    for obj in osmium.FileProcessor(path).with_filter(osmium.filter.KeyFilter("route")):
+        if obj.is_relation() and obj.tags.get("route") == "train" and any(m.type == "w" and m.ref in rails for m in obj.members):
+            yield {tag.k: tag.v for tag in obj.tags}
+
+
+def write_trains(data):
+    path = PROC / "transport/trains.json"
+    before = len(json.loads(path.read_text(encoding="utf-8"))["trains"]) if path.exists() else 0
+    # L'extrait Belgique ne contient pas toujours les longs parcours en entier : seuil plus large que pour les lieux
+    assert data["trains"] and len(data["trains"]) >= before * 0.7, f"trains : {len(data['trains'])} contre {before}, rien n'est écrit"
+    path.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
+
 def main():
     extract = download()
     osm = list(openstreetmap(extract))
@@ -292,6 +323,7 @@ def main():
         assert points and len(points) >= before * MIN_RATIO, f"{name} : {len(points)} éléments contre {before}, rien n'est écrit"
         results[path] = {"maj": date.today().isoformat(), "points": points, **count(points, columns)}
     write_axes(axes(osm_ways(extract)))
+    write_trains(trains(osm_trains(extract)))
     for path, result in results.items():
         path.write_text(json.dumps(result, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         print(path.name, "Région :", result["region"])

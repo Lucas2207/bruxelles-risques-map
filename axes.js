@@ -10,6 +10,27 @@
   // Grandes sorties depuis Bruxelles : directions indicatives, à partir des numéros européens
   const EXITS = [['E19 ↑', 'Antwerpen · Rotterdam'], ['E19 ↓', 'Mons · Paris'], ['E40 ←', 'Gent · Oostende'], ['E40 →', 'Leuven · Liège · Aachen'],
     ['E411', 'Namur · Luxembourg'], ['E429', 'Tournai · Lille'], ['A12', 'Antwerpen']];
+  // Pays des terminus étrangers connus ; les autres terminus des trains intérieurs sont en Belgique
+  const ABROAD = [[/London/, 'uk'], [/Amsterdam|Rotterdam|Lelystad/, 'nl'], [/Paris|Marne-la-Vallée|Strasbourg|Nice|Nantes|Perpignan|Lyon/, 'fr'],
+    [/Frankfurt|Dortmund|Köln/, 'de'], [/Luxembourg/, 'lu'], [/Praha/, 'cz'], [/Milano/, 'it']];
+  const CITY = [[/London.*/, 'London'], [/Frankfurt.*/, 'Frankfurt'], [/Paris.*/, 'Paris'], [/Marne.*/, 'Marne-la-Vallée'], [/Lyon.*/, 'Lyon'],
+    [/Nice.*/, 'Nice'], [/(Amsterdam|Rotterdam|Lelystad).*/, '$1'], [/Praha.*/, 'Praha'], [/Milano.*/, 'Milano'], [/Antwerpen.*/, 'Antwerpen'],
+    [/Charleroi.*/, 'Charleroi'], [/Gent.*/, 'Gent'], [/Liège.*/, 'Liège']];
+  const inBrussels = (name) => /Bru(xelles|ssel(?!s Airport))|Schaarbeek/.test(name);
+  function destinations(trains) {
+    const found = {};
+    trains.forEach(([service, , from, to]) => {
+      [from, to].filter((name) => !inBrussels(name)).forEach((name) => {
+        const abroad = ABROAD.find(([pattern]) => pattern.test(name));
+        const country = abroad ? abroad[1] : ['international', 'high_speed', 'night'].includes(service) ? 'other' : 'be';
+        const [pattern, short] = CITY.find(([p]) => p.test(name)) || [];
+        (found[country] = found[country] || new Set()).add(pattern ? name.replace(pattern, short) : name);
+      });
+    });
+    return ['uk', 'fr', 'nl', 'de', 'lu', 'cz', 'it', 'other', 'be'].filter((c) => found[c])
+      .map((c) => `<b>${t(`country_${c}`)}</b> : ${[...found[c]].sort().map(escapeHtml).join(', ')}`).join('<br>');
+  }
+
   const boxes = ['roads', 'rail', 'air'].map((key) => [key, checkbox(`show-axes-${key}`)]);
   const [roads, rail, air] = boxes.map(([, box]) => box);
   map.createPane('axes').style.zIndex = 397;
@@ -17,9 +38,10 @@
   const group = L.layerGroup().addTo(map);
   let data;
   let airports;
+  let trains;
   const load = () => {
-    data = data || Promise.all([getJson('transport/axes.json'), getJson('transport/aeroports_be.geojson')])
-      .then(([axes, fields]) => { airports = fields.features.filter((f) => f.properties.type !== 'aérodrome'); return axes; });
+    data = data || Promise.all([getJson('transport/axes.json'), getJson('transport/aeroports_be.geojson'), getJson('transport/trains.json')])
+      .then(([axes, fields, services]) => { trains = services; airports = fields.features.filter((f) => f.properties.type !== 'aérodrome'); return axes; });
     return data;
   };
   const refOf = (p) => [p.ref, p.int_ref].filter(Boolean).join(' · ').replace(/;/g, ', ');
@@ -28,8 +50,14 @@
     const on = boxes.some(([, box]) => box.checked);
     document.getElementById('axes-options').hidden = !on;
     group.clearLayers();
+    const list = document.getElementById('axes-trains');
+    list.innerHTML = '';
     if (!on) return;
     const axes = await load();
+    if (rail.checked) {
+      list.innerHTML = `<p class="note"><b>${t('axesTrains')}</b><br>${destinations(trains.trains)}<br><small>${t('axesTrainsNote')} ${new Date(trains.maj)
+        .toLocaleDateString(LOCALES[lang], { day: 'numeric', month: 'long', year: 'numeric' })}.</small></p>`;
+    }
     group.clearLayers();
     const shown = (kind) => (kind === 'rail' ? rail.checked : roads.checked);
     L.geoJSON({ type: 'FeatureCollection', features: axes.features.filter((f) => shown(f.properties.kind)) }, {
