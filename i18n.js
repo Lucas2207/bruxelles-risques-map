@@ -494,6 +494,8 @@ const STRINGS = {
   country_it: ['Italie', 'Italië', 'Italy'],
   country_other: ['Autres', 'Andere', 'Other'],
   country_be: ['Belgique', 'België', 'Belgium'],
+  axesTowards: ['vers', 'richting', 'towards'],
+  axesDirNote: ["Directions indicatives : extrémités de l'axe, pas forcément de ce tronçon.", 'Richtingen indicatief: uiteinden van de as, niet noodzakelijk van dit stuk.', 'Indicative directions: ends of the whole route, not necessarily of this section.'],
   housingTotal: ['Logements', 'Woningen', 'Dwellings'],
   housingCount: ['Nombre', 'Aantal', 'Number'],
   housingType: ['Type de logement', 'Woningtype', 'Dwelling type'],

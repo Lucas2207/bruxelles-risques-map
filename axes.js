@@ -31,6 +31,23 @@
       .map((c) => `<b>${t(`country_${c}`)}</b> : ${[...found[c]].sort().map(escapeHtml).join(', ')}`).join('<br>');
   }
 
+  // Les deux directions de chaque autoroute (indicatif, d'après les numéros européens)
+  const MOTORWAYS = {
+    E19: ['Antwerpen · Breda', 'Mons · Paris'], E40: ['Gent · Brugge · Calais', 'Leuven · Liège · Aachen'], E411: ['Bruxelles', 'Namur · Arlon · Luxembourg'],
+    E42: ['Tournai · Lille', 'Charleroi · Namur · Liège'], E25: ['Maastricht', 'Liège · Bastogne · Arlon'], E17: ['Antwerpen', 'Gent · Kortrijk · Lille'],
+    E313: ['Antwerpen', 'Hasselt · Liège'], E314: ['Leuven', 'Genk · Aachen'], E34: ['Antwerpen', 'Turnhout · Eindhoven'], E403: ['Brugge', 'Kortrijk · Tournai'],
+    E429: ['Bruxelles', 'Tournai · Lille'], A12: ['Antwerpen', 'Bruxelles'], E420: ['Nivelles', 'Charleroi · Reims'],
+  };
+  // Les deux extrémités des lignes de train : OpenStreetMap (relations route=railway, 2026-12-18) ; L1, L2, L25, L27 et L50 à la main
+  const LINES = {"242000": ["Creil","Jeumont"],"L03": ["Bruxelles-Midi","Bruxelles-Nord"],"L1": ["Bruxelles-Midi","Lille · Paris · London"],"L112": ["Marchienne-au-Pont","La Louvière-Centre"],"L117": ["Braine-le-Comte","Luttre"],"L12": ["Antwerpen-Centraal","Essen (frontière)"],"L123": ["Geraardsbergen","Enghien"],"L124": ["Charleroi-Central","Bruxelles-Midi"],"L124A": ["Luttre","Charleroi-Central"],"L125": ["Liège-Guillemins","Namur"],"L130": ["Namur","Charleroi-Central"],"L130B": ["Namur","Flawinne"],"L139": ["Leuven","Ottignies"],"L161": ["Schaerbeek","Namur"],"L162": ["Namur","Sterpenich (frontière)"],"L165": ["Libramont","Athus"],"L2": ["Leuven","Liège"],"L21": ["Landen","Hasselt"],"L21A": ["Hasselt","Genk-Goederen-Museumlijn"],"L25": ["Bruxelles-Nord","Antwerpen"],"L27": ["Bruxelles-Nord","Antwerpen"],"L34": ["Liège-Guillemins","Hasselt"],"L35": ["Hasselt","Leuven"],"L36": ["Bruxelles-Nord","Liège-Guillemins"],"L36N": ["Bruxelles-Nord","Leuven"],"L37": ["Liège-Guillemins","Hergenrath (frontière)"],"L40": ["Froidmont","Visé (frontière)"],"L42": ["Rivage","Gouvy (frontière)"],"L50": ["Bruxelles-Midi","Gent"],"L50A": ["Bruxelles-Midi","Oostende"],"L50C": ["Bruxelles-Midi","Denderleeuw"],"L51": ["Brugge","Blankenberge"],"L53": ["Schellebelle","Leuven"],"L55": ["Wondelgem","Zelzate (frontière)"],"L57": ["Dendermonde","Lokeren"],"L60": ["Jette","Dendermonde"],"L66": ["Brugge","Kortrijk"],"L75": ["Gent-Sint-Pieters","Mouscron (frontière)"],"L75A": ["Mouscron","Froyennes"],"L78": ["Saint-Ghislain","Tournai"],"L86": ["De Pinte","Ronse"],"L90": ["Denderleeuw","Ath"],"L90C": ["Ath","Jurbise"],"L94": ["Halle","Blandain (frontière)"],"L96": ["Bruxelles-Midi","Quévy (frontière)"],"L96E": ["Lot","Halle"],"L96N": ["Bruxelles-Midi","Halle"],"L97": ["Mons","Quiévrain"]};
+  // [[numéro, départ, arrivée]] pour un tronçon (un tronçon peut porter plusieurs numéros)
+  function directions(p) {
+    const names = `${p.ref};${p.int_ref}`.split(';').map((r) => r.replace(/\s|\./g, '')).filter(Boolean);
+    const table = p.kind === 'rail' ? LINES : p.kind === 'primary' ? {} : MOTORWAYS;
+    return [...new Set(names)].filter((r) => table[r]).map((r) => [r, ...table[r]]);
+  }
+  const directionsHtml = (p) => directions(p).map(([ref, a, b]) => `<b>${ref}</b><br>→ ${t('axesTowards')} ${a}<br>→ ${t('axesTowards')} ${b}`).join('<br>');
+
   const boxes = ['roads', 'rail', 'air'].map((key) => [key, checkbox(`show-axes-${key}`)]);
   const [roads, rail, air] = boxes.map(([, box]) => box);
   map.createPane('axes').style.zIndex = 397;
@@ -63,8 +80,13 @@
     L.geoJSON({ type: 'FeatureCollection', features: axes.features.filter((f) => shown(f.properties.kind)) }, {
       renderer,
       style: (f) => ({ ...STYLES[f.properties.kind], opacity: 0.85 }),
-      onEachFeature: (f, layer) => layer.bindPopup(() => `<b>${escapeHtml(refOf(f.properties) || t(`axes_${f.properties.kind}`))}</b><br>${t(`axes_${f.properties.kind}`)}`
-        + `<br><small>${t('commercesSource')} ${new Date(axes.maj).toLocaleDateString(LOCALES[lang], { day: 'numeric', month: 'long', year: 'numeric' })}</small>`),
+      onEachFeature: (f, layer) => {
+        const p = f.properties;
+        if (directions(p).length) layer.bindTooltip(() => directionsHtml(p), { sticky: true });
+        layer.bindPopup(() => `<b>${escapeHtml(refOf(p) || t(`axes_${p.kind}`))}</b><br>${t(`axes_${p.kind}`)}`
+          + `${directions(p).length ? `<br>${directionsHtml(p)}<br><small>${t('axesDirNote')}</small>` : ''}`
+          + `<br><small>${t('commercesSource')} ${new Date(axes.maj).toLocaleDateString(LOCALES[lang], { day: 'numeric', month: 'long', year: 'numeric' })}</small>`);
+      },
     }).addTo(group);
     if (air.checked) {
       airports.forEach((f) => {
