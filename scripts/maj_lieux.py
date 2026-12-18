@@ -3,7 +3,8 @@
 
 Sources, retéléchargées à chaque lancement :
   écoles (maternel à secondaire) : Bruxelles Mobilité, WFS bm_other:schools (CC0)
-  enseignement supérieur et commerces alimentaires : OpenStreetMap, API Overpass (ODbL)
+  enseignement supérieur et commerces alimentaires : OpenStreetMap, extrait « Belgique » de Geofabrik (ODbL, environ
+  700 Mo, lu avec pyosmium : pip install osmium). OSM_FILE=fichier.osm.pbf : lire un extrait déjà là.
 Sorties : data/processed/ecoles.json et commerces.json. Au moindre problème (source injoignable ou chute de plus de
 10 % du nombre d'éléments), les anciens fichiers sont gardés et le script sort en erreur.
 
@@ -12,18 +13,20 @@ Lancé chaque mois par GitHub Actions dans le dépôt du site (automatisation/ma
 """
 import http.client
 import json
+import os
+import shutil
 import time
 import urllib.parse
 import urllib.request
 from datetime import date
 from pathlib import Path
 
-PROC = Path(__file__).resolve().parent.parent / "data/processed"
+ROOT = Path(__file__).resolve().parent.parent
+PROC = ROOT / "data/processed"
 AGENT = {"User-Agent": "open-data-map-build/1.0"}
 WFS = ("https://data.mobility.brussels/geoserver/bm_other/wfs?service=WFS&version=2.0.0&request=GetFeature"
        "&typeName=bm_other:schools&outputFormat=application/json&srsName=EPSG:4326")
-OVERPASS = "https://overpass-api.de/api/interpreter"
-AREA = '[out:json][timeout:120];area["ISO3166-2"="BE-BRU"]->.r;'
+EXTRACT = "https://download.geofabrik.de/europe/belgium-latest.osm.pbf"
 SHOPS = ["supermarket", "convenience", "bakery", "butcher", "greengrocer"]
 MIN_RATIO = 0.9
 # Classés « université » ou « college » dans OpenStreetMap sans être des écoles : cours pour adultes, centre de formation,
@@ -37,26 +40,21 @@ NOT_SCHOOLS = {
 }
 
 
-def fetch(url, data=None, tries=6):
+def fetch(urls, data=None, tries=6):
+    """JSON de la première adresse qui répond, en les essayant à tour de rôle."""
     for attempt in range(tries):
+        url = urls[attempt % len(urls)]
         try:
             request = urllib.request.Request(url, data=data, headers=AGENT)
-            with urllib.request.urlopen(request, timeout=200) as response:
-                return json.load(response)
-        except (OSError, ValueError, http.client.HTTPException) as error:
-            print(f"essai {attempt + 1} : {error}")
+            with urllib.request.urlopen(request, timeout=90) as response:
+                result = json.load(response)
+            assert not result.get("remark"), result["remark"]  # réponse tronquée
+            return result
+        except (OSError, ValueError, AssertionError, http.client.HTTPException) as error:
+            print(f"essai {attempt + 1}, {urllib.parse.urlsplit(url).netloc} : {error}", flush=True)
             if attempt == tries - 1:
                 raise
-            time.sleep(60 * (attempt + 1))
-
-
-def overpass(selector):
-    query = f"{AREA}nwr{selector}(area.r);out center tags;"
-    result = fetch(OVERPASS, urllib.parse.urlencode({"data": query}).encode())
-    assert not result.get("remark"), result["remark"]  # réponse tronquée
-    for element in result["elements"]:
-        where = element.get("center", element)
-        yield round(where["lon"], 5), round(where["lat"], 5), element["tags"]
+            time.sleep(20 * (attempt + 1))
 
 
 def inside(x, y, geometry):
@@ -99,10 +97,62 @@ def street(*parts):
     return " ".join(p.strip() for p in parts if p and p.strip())
 
 
-def schools():
+def download():
+    if os.environ.get("OSM_FILE"):
+        return os.environ["OSM_FILE"]
+    path = ROOT / "data/raw/osm/belgium-latest.osm.pbf"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(EXTRACT, headers=AGENT), timeout=90) as response, open(path, "wb") as out:
+                shutil.copyfileobj(response, out, 1 << 20)
+                size = int(response.headers["Content-Length"])
+            assert path.stat().st_size == size, f"extrait incomplet : {path.stat().st_size} octets sur {size}"
+            return str(path)
+        except (OSError, AssertionError, http.client.HTTPException) as error:
+            print(f"essai {attempt + 1}, extrait Geofabrik : {error}", flush=True)
+            if attempt == 2:
+                raise
+            time.sleep(60)
+
+
+def centre(locations):
+    """Centre du rectangle englobant, comme « out center » d'Overpass."""
+    lons, lats = zip(*locations)
+    return round((min(lons) + max(lons)) / 2, 5), round((min(lats) + max(lats)) / 2, 5)
+
+
+def openstreetmap(path):
+    """(lon, lat, étiquettes) des commerces alimentaires et de l'enseignement supérieur situés dans la Région."""
+    import osmium  # seulement ici : le reste du script n'a besoin que de la bibliothèque standard
+
+    communes = list(territories("communes", "NISCODE").values())
+    xs, ys = zip(*(p[:2] for g in communes for poly in (g["coordinates"] if g["type"] == "MultiPolygon" else [g["coordinates"]])
+                   for p in poly[0]))
+    keys = osmium.filter.KeyFilter("shop", "amenity")
+    for obj in osmium.FileProcessor(path).with_areas(keys).with_filter(keys):
+        shop, amenity = obj.tags.get("shop"), obj.tags.get("amenity")
+        if shop not in SHOPS and amenity not in ("university", "college"):
+            continue
+        if obj.is_node():
+            points = [(obj.location.lon, obj.location.lat)]
+        elif obj.is_way():
+            points = [(n.location.lon, n.location.lat) for n in obj.nodes if n.location.valid()]
+        elif obj.is_area() and not obj.from_way():  # relations ; les chemins fermés sont déjà vus comme chemins
+            points = [(n.lon, n.lat) for ring in obj.outer_rings() for n in ring]
+        else:
+            continue
+        if not points:
+            continue
+        lon, lat = centre(points)
+        if min(xs) <= lon <= max(xs) and min(ys) <= lat <= max(ys) and any(inside(lon, lat, g) for g in communes):
+            yield lon, lat, {tag.k: tag.v for tag in obj.tags}
+
+
+def schools(osm):
     """[lon, lat, nom, niveaux (1 maternel, 2 primaire, 4 secondaire, 8 supérieur), langue, spécialisé, adresse]"""
     points = []
-    for feature in fetch(WFS)["features"]:
+    for feature in fetch([WFS])["features"]:
         p = feature["properties"]
         lon, lat = feature["geometry"]["coordinates"][:2]
         levels = 1 * bool(p["level_maternal"]) + 2 * bool(p["level_primary"]) + 4 * bool(p["level_secondary"])
@@ -110,25 +160,29 @@ def schools():
         points.append([round(lon, 5), round(lat, 5), p["school_name"].strip(), levels, p["language"] or "",
                        int("spécialisé" in kind or "buitengewoon" in kind), street(p.get("road_fr"), p.get("housenr"))])
     seen = set()  # supérieur : un nom une seule fois par campus (environ 300 m)
-    for lon, lat, tags in overpass('["amenity"~"^(university|college)$"]["name"]'):
-        key = (tags["name"], round(lon / 0.004), round(lat / 0.003))
-        if key not in seen and tags["name"] not in NOT_SCHOOLS:
+    for lon, lat, tags in osm:
+        name = tags.get("name")
+        if tags.get("amenity") not in ("university", "college") or not name or name in NOT_SCHOOLS:
+            continue
+        key = (name, round(lon / 0.004), round(lat / 0.003))
+        if key not in seen:
             seen.add(key)
-            points.append([lon, lat, tags["name"], 8, "", 0, street(tags.get("addr:street"), tags.get("addr:housenumber"))])
+            points.append([lon, lat, name, 8, "", 0, street(tags.get("addr:street"), tags.get("addr:housenumber"))])
     return sorted(points)
 
 
-def shops():
+def shops(osm):
     """[lon, lat, nom, type (rang dans SHOPS), adresse]"""
     return sorted([lon, lat, tags.get("name") or tags.get("brand") or "", SHOPS.index(tags["shop"]),
                    street(tags.get("addr:street"), tags.get("addr:housenumber"))]
-                  for lon, lat, tags in overpass(f'["shop"~"^({"|".join(SHOPS)})$"]'))
+                  for lon, lat, tags in osm if tags.get("shop") in SHOPS)
 
 
 def main():
+    osm = list(openstreetmap(download()))
     sets = {
-        "ecoles": (schools(), [lambda p, bit=bit: bool(p[3] & bit) for bit in (1, 2, 4, 8)]),
-        "commerces": (shops(), [lambda p, kind=kind: p[3] == kind for kind in range(len(SHOPS))]),
+        "ecoles": (schools(osm), [lambda p, bit=bit: bool(p[3] & bit) for bit in (1, 2, 4, 8)]),
+        "commerces": (shops(osm), [lambda p, kind=kind: p[3] == kind for kind in range(len(SHOPS))]),
     }
     results = {}
     for name, (points, columns) in sets.items():
