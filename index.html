@@ -93,6 +93,40 @@
         </div>
       </details>
       <details>
+        <summary data-i18n="ecolesTitle"></summary>
+        <label><input type="checkbox" id="show-ecoles" disabled> <span data-i18n="ecolesPoints"></span></label>
+        <div id="ecoles-options" hidden>
+          <select id="ecoles-kind" data-i18n-aria="ecolesTitle"></select>
+          <div id="ecoles-legend" class="dots"></div>
+          <p class="note" id="ecoles-date"></p>
+        </div>
+        <label><input type="checkbox" id="show-ecolesq" disabled> <span data-i18n="ecolesCount"></span></label>
+        <div id="ecolesq-options" hidden>
+          <select id="ecolesq-level">
+            <option value="quartiers" data-i18n="byQuarter"></option>
+            <option value="communes" data-i18n="housingByCommune"></option>
+          </select>
+          <select id="ecolesq-indicator" data-i18n-aria="ecolesTitle"></select>
+        </div>
+      </details>
+      <details>
+        <summary data-i18n="commercesTitle"></summary>
+        <label><input type="checkbox" id="show-commerces" disabled> <span data-i18n="commercesPoints"></span></label>
+        <div id="commerces-options" hidden>
+          <select id="commerces-kind" data-i18n-aria="commercesTitle"></select>
+          <div id="commerces-legend" class="dots"></div>
+          <p class="note" id="commerces-date"></p>
+        </div>
+        <label><input type="checkbox" id="show-commercesq" disabled> <span data-i18n="commercesCount"></span></label>
+        <div id="commercesq-options" hidden>
+          <select id="commercesq-level">
+            <option value="quartiers" data-i18n="byQuarter"></option>
+            <option value="communes" data-i18n="housingByCommune"></option>
+          </select>
+          <select id="commercesq-indicator" data-i18n-aria="commercesTitle"></select>
+        </div>
+      </details>
+      <details>
         <summary data-i18n="policeZones"></summary>
         <label><input type="checkbox" id="show-police"> <span data-i18n="police"></span></label>
       </details>
@@ -347,6 +381,7 @@
   <script src="pfas.js"></script>
   <script src="logement.js"></script>
   <script src="peb.js"></script>
+  <script src="lieux.js"></script>
   <script src="commune.js"></script>
   <script src="compare.js"></script>
   <script src="transport.js"></script>

@@ -111,6 +111,18 @@ let pickTerritory = () => false; // remplacé ici ; appelé par les noms cliquab
         label: `${t(`hind_${key}`)} (${ind.year})`, values: all.map((c) => housingAt(c, key)), digits: ind.pct ? 1 : ind.digits,
       }));
     }
+    // Écoles et commerces : état actuel ; dans le temps, seulement dans la dernière colonne. Pas de chiffre par secteur.
+    if (cols.some((c) => c.territory.type !== 'sector')) {
+      const last = Math.max(...cols.map((c) => c.year));
+      const levelOf = { commune: 'communes', quarter: 'quartiers', region: 'region' };
+      ['ecoles', 'commerces'].filter((name) => places[name]).forEach((name) => {
+        list.push({ group: t(`${name}Title`), plain: true });
+        PLACE_KINDS[name].forEach((kind, i) => list.push({
+          label: placeLabel(name, kind), digits: 0,
+          values: all.map((c) => (state.mode === 'time' && c.year !== last ? null : placeCounts(name, levelOf[c.territory.type], c.territory.code)?.[i] ?? null)),
+        }));
+      });
+    }
     // Certificats PEB : par commune (classes non publiées pour la Région) ; dans le temps, seulement dans la dernière colonne
     if (housingData && cols.some((c) => !SINGLE.includes(c.territory.type))) {
       const last = Math.max(...cols.map((c) => c.year));
@@ -493,5 +505,5 @@ let pickTerritory = () => false; // remplacé ici ; appelé par les noms cliquab
   window.addEventListener('resize', () => maps.forEach((m) => m.invalidateSize()));
 
   onLanguage(() => { if (!side.hidden) buildSide(); render(); });
-  Promise.all([crimeReady, quartersReady, populationReady, housingReady]).then(() => render()).catch(console.error);
+  Promise.all([crimeReady, quartersReady, populationReady, housingReady, placesReady]).then(() => render()).catch(console.error);
 })();

@@ -89,7 +89,7 @@ function choroplethLayer(cfg) {
   const levelSelect = document.getElementById(`${cfg.id}-level`); // absent : par commune seulement
   const indicatorSelect = document.getElementById(`${cfg.id}-indicator`);
   const level = () => levelSelect?.value || 'communes';
-  const OTHERS = ['show-pop', 'show-crime', 'show-air', 'show-noise', 'show-housing', 'show-peb'].filter((id) => id !== `show-${cfg.id}`);
+  const OTHERS = ['show-pop', 'show-crime', 'show-air', 'show-noise', 'show-housing', 'show-peb', 'show-ecolesq', 'show-commercesq'].filter((id) => id !== `show-${cfg.id}`);
   // Comme à Londres : un calque à part, fondu avec le fond de carte (style.css) pour garder rues et noms lisibles
   const palette = () => cfg.colors?.(indicatorSelect.value) || COLORS;
   if (!map.getPane('housing')) map.createPane('housing').style.zIndex = 394;
@@ -131,7 +131,7 @@ function choroplethLayer(cfg) {
     if (!toggleBox.checked) return;
     const key = indicatorSelect.value;
     const chosen = level();
-    await Promise.all([housingReady, quartersReady]);
+    await Promise.all([housingReady, quartersReady, typeof placesReady === 'undefined' ? null : placesReady]);
     if (!toggleBox.checked || level() !== chosen || indicatorSelect.value !== key || !communesLayer) return;
     const byCommune = chosen === 'communes';
     const codeOf = (p) => (byCommune ? p.NISCODE : p.code);
@@ -172,7 +172,7 @@ function choroplethLayer(cfg) {
   onLanguage(() => { fillIndicators(); if (toggleBox.checked) render().catch(console.error); });
   onSelection(() => { if (toggleBox.checked && level() !== 'communes') render().catch(console.error); });
   fillIndicators();
-  housingReady.then(() => { toggleBox.disabled = false; }).catch(console.error);
+  Promise.all([housingReady, typeof placesReady === 'undefined' ? null : placesReady]).then(() => { fillIndicators(); toggleBox.disabled = false; }).catch(console.error);
 }
 choroplethLayer({
   id: 'housing', indicators: HOUSING_INDICATORS, initial: 'social', tooFew: 'housingTooFew', text: housingText,

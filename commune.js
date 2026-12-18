@@ -4,7 +4,7 @@
   const highlight = L.layerGroup().addTo(map);
   let year = 2025;
   let metric = 'rate';
-  const open = { stats: false, housing: false, peb: false, crime: false, transport: false, air: false, water: false, risks: false };
+  const open = { stats: false, places: false, housing: false, peb: false, crime: false, transport: false, air: false, water: false, risks: false };
   let factFilter = 'all';
 
   const current = () => communes.find((c) => c.properties.NISCODE === selectedCommune);
@@ -98,6 +98,7 @@
       + `<p class="police">${policeHtml(p.POLICEZONE)}</p>`
       + `<div class="row">${compareButton(`c:${p.NISCODE}`)}<button type="button" class="action" data-compare-years="c:${p.NISCODE}">${t('crimeOverYears')}</button><button type="button" class="action" data-close>${t('back')}</button></div>`
       + section('stats', t('statistics'), statsSection(p))
+      + section('places', t('placesTitle'), placesHtml(p.NISCODE))
       + section('housing', t('housing'), housingData ? housingHtml(housingOf('communes', p.NISCODE)) : '')
       + section('peb', t('peb'), housingData ? pebHtml(housingOf('communes', p.NISCODE)) : '')
       + section('crime', t('crime'), crimeSection(p))
@@ -156,5 +157,5 @@
   document.addEventListener('air-ready', render);
   onSelection(() => { drawHighlight(); render(); });
   onLanguage(render);
-  Promise.all([crimeReady, populationReady, contactsReady, stopsReady, housingReady]).then(render).catch(console.error);
+  Promise.all([crimeReady, populationReady, contactsReady, stopsReady, housingReady, placesReady]).then(render).catch(console.error);
 })();
