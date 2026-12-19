@@ -4,7 +4,7 @@
   const highlight = L.layerGroup().addTo(map);
   let year = 2025;
   let metric = 'rate';
-  const open = { stats: false, places: false, housing: false, peb: false, crime: false, transport: false, air: false, water: false, risks: false };
+  const open = { stats: false, places: false, housing: false, peb: false, price: false, crime: false, transport: false, air: false, water: false, risks: false };
   let factFilter = 'all';
 
   const current = () => communes.find((c) => c.properties.NISCODE === selectedCommune);
@@ -101,6 +101,7 @@
       + section('places', t('placesTitle'), placesHtml(p.NISCODE))
       + section('housing', t('housing'), housingData ? housingHtml(housingOf('communes', p.NISCODE)) : '')
       + section('peb', t('peb'), housingData ? pebHtml(housingOf('communes', p.NISCODE)) : '')
+      + section('price', t('priceTitle'), priceData ? priceHtml(p.NISCODE) : '')
       + section('crime', t('crime'), crimeSection(p))
       + section('transport', t('transportStops'), stopsHtml(stopsOf('communes', p.NISCODE), p.AREA / 1e6))
       + section('air', t('air'), airSection())

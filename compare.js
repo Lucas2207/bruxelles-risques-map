@@ -131,6 +131,21 @@ let pickTerritory = () => false; // remplacé ici ; appelé par les noms cliquab
         label: `${t(`hind_${key}`)} (2025)`, values: all.map((c) => (state.mode === 'time' && c.year !== last ? null : pebValue(key, c.territory.housing?.()))), digits: 1,
       }));
     }
+    // Prix de vente : communes et Région sur 2016-2025, quartiers sur la seule année publiée
+    if (priceData && cols.some((c) => c.territory.type !== 'sector')) {
+      const last = Math.max(...cols.map((c) => c.year));
+      const at = (c, key) => {
+        const { type, code } = c.territory;
+        const year = state.mode === 'time' ? c.year : priceData.annees[priceData.annees.length - 1];
+        if (type === 'commune' || type === 'region') return communePrices(type === 'region' ? 'region' : code)?.[key][priceData.annees.indexOf(year)] ?? null;
+        if (type !== 'quarter' || key !== 'app' || (state.mode === 'time' && c.year !== last)) return null;
+        return quarterPrices(code)?.[1] ?? null;
+      };
+      list.push({ group: t('priceTitle'), plain: true });
+      [['app', 'priceFlatLabel'], ['mai', 'priceHouseLabel']].forEach(([key, label]) => list.push({
+        label: `${t(label)} (€)`, values: all.map((c) => at(c, key)), digits: 0,
+      }));
+    }
     return list;
   }
 

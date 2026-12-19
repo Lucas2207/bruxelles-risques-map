@@ -94,6 +94,18 @@
         </div>
       </details>
       <details>
+        <summary data-i18n="priceTitle"></summary>
+        <label><input type="checkbox" id="show-price" disabled> <span data-i18n="priceLayer"></span></label>
+        <div id="price-options" hidden>
+          <select id="price-level">
+            <option value="communes" data-i18n="housingByCommune"></option>
+            <option value="quartiers" data-i18n="byQuarter"></option>
+          </select>
+          <select id="price-indicator" data-i18n-aria="priceTitle"></select>
+          <p class="note" data-i18n="priceNote"></p>
+        </div>
+      </details>
+      <details>
         <summary data-i18n="ecolesTitle"></summary>
         <label><input type="checkbox" id="show-ecoles" disabled> <span data-i18n="ecolesPoints"></span></label>
         <div id="ecoles-options" hidden>
@@ -332,6 +344,7 @@
           <li><a href="https://irceline.be/en/documentation/open-data" target="_blank" rel="noopener" data-i18n="srcAir"></a></li>
           <li data-i18n="srcSeveso"></li>
           <li data-i18n="srcChem"></li>
+          <li data-i18n="srcPrice"></li>
           <li><a href="https://seveso.be" target="_blank" rel="noopener" data-i18n="srcSeveso2"></a></li>
           <li data-i18n="srcEnergy"></li>
           <li data-i18n="srcQuake"></li>
@@ -416,6 +429,7 @@
   <script src="pfas.js"></script>
   <script src="logement.js"></script>
   <script src="peb.js"></script>
+  <script src="prix.js"></script>
   <script src="lieux.js"></script>
   <script src="commune.js"></script>
   <script src="axes.js"></script>
