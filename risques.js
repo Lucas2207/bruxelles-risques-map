@@ -6,6 +6,8 @@ const riskApi = {};
 (() => {
   const BELGIUM = L.latLngBounds([49.45, 2.5], [51.6, 6.45]);
   const FLOOD = { 25: ['#08519c', 'T25'], 100: ['#3182bd', 'T100'], 1000: ['#9ecae1', 'T1000'] };
+  const CHEM = { chimie: '#7e22ce', surface: '#0f766e', incineration: '#c2410c' };
+  const NEARBY = { fuel: '#ca8a04', dryclean: '#db2777' };
   const LEVEL = { haut: '#c0392b', bas: '#f59e0b', inconnu: '#7f8c8d' };
   // Zones du plan d'urgence nucléaire : réflexe, évacuation, mise à l'abri et iode, extension
   const NUC = {
@@ -21,6 +23,7 @@ const riskApi = {};
     ['chk-flood25', 'naturalRisks', 'flood25'], ['chk-flood100', 'naturalRisks', 'flood100'], ['chk-flood1000', 'naturalRisks', 'flood1000'],
     ['chk-quake', 'naturalRisks', 'quake'],
     ['chk-seveso', 'industrialRisks', 'seveso'], ['chk-seveso-zones', 'industrialRisks', 'sevesoZones'],
+    ['chk-chem', 'industrialRisks', 'chemSites'], ['chk-fuel', 'industrialRisks', 'place_stations_fuel'], ['chk-dryclean', 'industrialRisks', 'dryCleaners'],
     ['chk-power', 'industrialRisks', 'power'], ['chk-subs', 'industrialRisks', 'subs'], ['chk-lines', 'industrialRisks', 'lines'], ['chk-water', 'industrialRisks', 'waterSites'],
     ['chk-nuclear', 'industrialRisks', 'nuclear'], ['chk-nuclear-zones', 'industrialRisks', 'nuclearZones'], ['chk-nuclear-ext', 'industrialRisks', 'nuclearExt'],
   ];
@@ -31,8 +34,12 @@ const riskApi = {};
 
   const files = {};
   const data = {};
+  // Les stations-service viennent du fichier de la couche « Carburant » (stations.json, type 0)
+  const fuelFeatures = (d) => d.points.filter((p) => p[3] === 0).map((p) => ({ geometry: { type: 'Point', coordinates: [p[0], p[1]] },
+    properties: { nom: p[2], adresse: p[4], carburants: p[5] } }));
   const load = (name) => {
-    files[name] = files[name] || getJson(`risques/${name}.geojson`).then((d) => { data[name] = d.features; return d.features; });
+    files[name] = files[name] || (name === 'fuel' ? getJson('stations.json').then(fuelFeatures) : getJson(`risques/${name}.geojson`).then((d) => d.features))
+      .then((features) => { data[name] = features; return features; });
     return files[name];
   };
   const layers = {};
@@ -48,7 +55,14 @@ const riskApi = {};
       + (r.arret ? `<tr><td colspan="4"><small>${t('outage2026')} ${day(r.arret.debut)} → ${day(r.arret.reprise)}. ${t('outageAfter')} ${day(r.arret.dernier_message)}. <a href="${p.arrets_source}" target="_blank" rel="noopener">Nord Pool UMM</a></small></td></tr>` : '')).join('')
     + `</table><small>${t('reactorNote')} <a href="${p.reacteurs_source}" target="_blank" rel="noopener">ENGIE Electrabel</a></small>`);
 
+  const siteDots = async (name, color, html) => L.layerGroup((await load(name)).map(({ geometry, properties: p }) => L.circleMarker(
+    [geometry.coordinates[1], geometry.coordinates[0]], { pane: 'riskMarkers', radius: 5.5, color: '#fff', weight: 1.2, fillColor: color(p), fillOpacity: 0.95 },
+  ).bindPopup(() => html(p))));
+
   const builders = {
+    chem: () => siteDots('chimie_sites', (p) => CHEM[p.kind], (p) => `<b>${p.nom}</b><br>${t(`chem_${p.kind}`)}<br>${t(`act_${p.activite}`)}<br>${row(t('address'), p.adresse)}`),
+    fuel: () => siteDots('fuel', () => NEARBY.fuel, (p) => `<b>${p.nom || t('near_fuel')}</b><br>${row(t('address'), p.adresse)}${p.carburants || ''}`),
+    dryclean: () => siteDots('pressings', () => NEARBY.dryclean, (p) => `<b>${p.nom || t('near_dryclean')}</b><br>${p.nom ? `${t('near_dryclean')}<br>` : ''}${row(t('address'), p.adresse)}`),
     async flood(level) {
       const features = (await load('inondations')).filter((f) => f.properties.class === FLOOD[level][1]);
       return L.geoJSON(features, { pane: 'riskAreas', interactive: false,
@@ -166,6 +180,9 @@ const riskApi = {};
       on('chk-quake') ? `<div><i class="swatch dot" style="background:rgba(42,161,152,.55);border-color:#0f4c5c"></i><span>${t('quakeLegend')}</span></div>` : '',
       on('chk-seveso') ? dot(LEVEL.haut, t('seuil_haut')) + dot(LEVEL.bas, t('seuil_bas')) : '',
       on('chk-seveso-zones') ? dot('rgba(192,57,43,.2)', t('sevesoZones'), 'fill') : '',
+      on('chk-chem') ? Object.entries(CHEM).map(([k, color]) => dot(color, t(`chem_${k}`))).join('') : '',
+      on('chk-fuel') ? dot(NEARBY.fuel, t('near_fuel')) : '',
+      on('chk-dryclean') ? dot(NEARBY.dryclean, t('near_dryclean')) : '',
       on('chk-power') ? sym('power', '⚡︎', t('power')) : '',
       on('chk-subs') ? dot(VOLT(380), '380 kV', 'sq') + dot(VOLT(220), '220 kV', 'sq') + dot(VOLT(150), '150 kV', 'sq') : '',
       on('chk-lines') ? `<div><i class="swatch line" style="background:${VOLT(380)}"></i><span>380 kV</span></div><div><i class="swatch line" style="background:${VOLT(220)}"></i><span>220 kV</span></div><div><i class="swatch line" style="background:${VOLT(150)}"></i><span>150 kV</span></div>` : '',
@@ -180,11 +197,13 @@ const riskApi = {};
   const count = (name, geometry, test) => (data[name] || []).filter((f) => inGeometry(f.geometry.coordinates, geometry) && test(f.properties)).length;
   riskApi.sectionHtml = (commune) => {
     const geometry = (commune.layer ? commune.layer.feature : commune).geometry;
-    load('seveso_sites').then(() => load('electricite')).then(() => { if (!riskApi.counted) { riskApi.counted = true; document.dispatchEvent(new Event('risks-changed')); } });
+    Promise.all(['seveso_sites', 'electricite', 'chimie_sites', 'fuel', 'pressings'].map(load)).then(() => { if (!riskApi.counted) { riskApi.counted = true; document.dispatchEvent(new Event('risks-changed')); } });
     const box = ([id, , label]) => `<label><input type="checkbox" data-risk="${id}"${checkbox(id).checked ? ' checked' : ''}> ${t(label)}</label>`;
-    const here = data.seveso_sites && data.electricite
+    const here = data.seveso_sites && data.electricite && data.chimie_sites && data.fuel && data.pressings
       ? `<p class="note">${t('sevesoIn')} : ${count('seveso_sites', geometry, () => true)} · ${t('subs')} : ${count('electricite', geometry, (p) => p.kind === 'poste')}`
-        + ` · ${t('power')} : ${count('electricite', geometry, (p) => p.kind === 'centrale')}</p>` : '';
+        + ` · ${t('power')} : ${count('electricite', geometry, (p) => p.kind === 'centrale')}`
+        + ` · ${t('chemShort')} : ${count('chimie_sites', geometry, () => true)} · ${t('place_stations_fuel')} : ${count('fuel', geometry, () => true)}`
+        + ` · ${t('dryCleaners')} : ${count('pressings', geometry, () => true)}</p>` : '';
     return `<p class="note">${t('riskScope')}</p>${here}<h4>${t('naturalRisks')}</h4>${DEFS.filter((d) => d[1] === 'naturalRisks').map(box).join('')}`
       + `<h4>${t('industrialRisks')}</h4>${DEFS.filter((d) => d[1] === 'industrialRisks').map(box).join('')}`;
   };

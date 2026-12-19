@@ -7,7 +7,7 @@ Sources, retéléchargées à chaque lancement :
   700 Mo, lu avec pyosmium : pip install osmium). OSM_FILE=fichier.osm.pbf : lire un extrait déjà là.
 Sorties : data/processed/ecoles.json, commerces.json, stations.json et transport/axes.json (autoroutes, voies rapides et
 grandes lignes de train de Belgique, routes principales de la Région), transport/trains.json (départ et terminus des trains
-passant par la Région). Au moindre problème (source injoignable ou chute de plus de
+passant par la Région), risques/pressings.geojson (nettoyage à sec). Au moindre problème (source injoignable ou chute de plus de
 10 % du nombre d'éléments), les anciens fichiers sont gardés et le script sort en erreur.
 
 Lancé chaque mois par GitHub Actions dans le dépôt du site (automatisation/maj-lieux.yml).
@@ -136,7 +136,7 @@ def openstreetmap(path):
     keys = osmium.filter.KeyFilter("shop", "amenity")
     for obj in osmium.FileProcessor(path).with_areas(keys).with_filter(keys):
         shop, amenity = obj.tags.get("shop"), obj.tags.get("amenity")
-        if shop not in SHOPS and amenity not in ("university", "college", *ENERGY):
+        if shop not in (*SHOPS, "dry_cleaning") and amenity not in ("university", "college", *ENERGY):
             continue
         if obj.is_node():
             points = [(obj.location.lon, obj.location.lat)]
@@ -180,6 +180,24 @@ def shops(osm):
     return sorted([lon, lat, tags.get("name") or tags.get("brand") or "", SHOPS.index(tags["shop"]),
                    street(tags.get("addr:street"), tags.get("addr:housenumber"))]
                   for lon, lat, tags in osm if tags.get("shop") in SHOPS)
+
+
+def dry_cleaners(osm):
+    """Pressings (solvants) en GeoJSON. Les laveries automatiques (shop=laundry : eau et lessive) ne sont pas reprises."""
+    features = [{"type": "Feature", "geometry": {"type": "Point", "coordinates": [lon, lat]},
+                 "properties": {"nom": tags.get("name") or tags.get("brand") or "",
+                                "adresse": street(tags.get("addr:street"), tags.get("addr:housenumber"))}}
+                for lon, lat, tags in osm if tags.get("shop") == "dry_cleaning"]
+    features.sort(key=lambda f: f["geometry"]["coordinates"])
+    return {"type": "FeatureCollection", "maj": date.today().isoformat(), "features": features}
+
+
+def write_dry_cleaners(data):
+    path = PROC / "risques/pressings.geojson"
+    before = len(json.loads(path.read_text(encoding="utf-8"))["features"]) if path.exists() else 0
+    # Une trentaine de points : seuil plus large que pour les autres lieux
+    assert data["features"] and len(data["features"]) >= before * 0.7, f"pressings : {len(data['features'])} contre {before}, rien n'est écrit"
+    path.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
 
 def stations(osm):
@@ -322,6 +340,7 @@ def main():
         before = len(json.loads(path.read_text(encoding="utf-8"))["points"]) if path.exists() else 0
         assert points and len(points) >= before * MIN_RATIO, f"{name} : {len(points)} éléments contre {before}, rien n'est écrit"
         results[path] = {"maj": date.today().isoformat(), "points": points, **count(points, columns)}
+    write_dry_cleaners(dry_cleaners(osm))
     write_axes(axes(osm_ways(extract)))
     write_trains(trains(osm_trains(extract)))
     for path, result in results.items():
