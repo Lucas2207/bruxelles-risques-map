@@ -1,4 +1,4 @@
-// Prix de vente médians : couche de carte, fiches et comparateur, sur le modèle de « Prix au m² » de Paris.
+// Prix de vente et loyers médians : couche de carte, fiches et comparateur, sur le modèle de « Prix au m² » de Paris.
 // Données : scripts/build_prix.py (prix.json). Communes : 2016-2025 ; quartiers : appartements, dernière année du Monitoring.
 let priceData;
 const priceReady = getJson('prix.json').then((json) => { priceData = json; return json; });
@@ -21,6 +21,8 @@ const priceYear = () => (priceLevel() === 'communes' ? lastOf(priceData?.annees)
 const PRICE_INDICATORS = {
   priceFlat: { text: euros, value: (level, code) => (level === 'communes' ? lastOf(communePrices(code)?.app) : quarterPrices(code)?.[1]) },
   priceSales: { text: (v) => number(v), value: (level, code) => (level === 'communes' ? lastOf(communePrices(code)?.app_n) : quarterPrices(code)?.[0]) },
+  rent: { communesOnly: true, text: euros, value: (level, code) => lastOf(communePrices(code)?.loyer) },
+  rentChange: { communesOnly: true, text: signed, value: (level, code) => changeOf(communePrices(code)?.loyer) },
   priceHouse: { communesOnly: true, text: euros, value: (level, code) => lastOf(communePrices(code)?.mai) },
   priceChange: { communesOnly: true, text: signed, value: (level, code) => changeOf(communePrices(code)?.app) },
 };
@@ -40,7 +42,16 @@ function priceHtml(code) {
     + `</table><p class="note">${t('priceSalesLabel')} (${year}) : ${number(lastOf(p.app_n))} ${t('priceFlats')}, ${number(lastOf(p.mai_n))} ${t('priceHouses')}</p>`
     + `<table class="housing"><tr><th></th><th>${t('priceFlatLabel')}</th><th>${t('priceHouseLabel')}</th></tr>`
     + priceData.annees.map((y, i) => `<tr><th scope="row">${y}</th><td>${p.app[i] ? euros(p.app[i]) : '—'}</td><td>${p.mai[i] ? euros(p.mai[i]) : '—'}</td></tr>`).join('')
-    + `</table><p class="note">${t('priceNote')}</p>`;
+    + `</table><p class="note">${t('priceNote')}</p>` + rentHtml(p);
+}
+
+// Loyer médian des appartements (baux enregistrés) : pas de médiane régionale publiée
+function rentHtml(p) {
+  if (!p.loyer) return '';
+  const change = changeOf(p.loyer);
+  return `<p class="sub">${t('rentTitle')}</p><table class="housing"><tr><th></th><th>${t('rentMonthly')}</th></tr>`
+    + priceData.annees_loyers.map((y, i) => `<tr><th scope="row">${y}</th><td>${p.loyer[i] ? euros(p.loyer[i]) : '—'}</td></tr>`).join('')
+    + `</table><p class="note">${change === null ? '' : `${t('hind_rentChange')} : ${signed(change)}. `}${t('rentNote')}</p>`;
 }
 
 // Bloc repliable pour la fenêtre d'un quartier

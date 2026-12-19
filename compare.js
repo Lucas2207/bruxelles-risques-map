@@ -145,6 +145,13 @@ let pickTerritory = () => false; // remplacé ici ; appelé par les noms cliquab
       [['app', 'priceFlatLabel'], ['mai', 'priceHouseLabel']].forEach(([key, label]) => list.push({
         label: `${t(label)} (€)`, values: all.map((c) => at(c, key)), digits: 0,
       }));
+      list.push({
+        label: `${t('hind_rent')} (€)`, digits: 0, values: all.map((c) => {
+          if (c.territory.type !== 'commune') return null;
+          const year = state.mode === 'time' ? c.year : priceData.annees_loyers[priceData.annees_loyers.length - 1];
+          return communePrices(c.territory.code)?.loyer[priceData.annees_loyers.indexOf(year)] ?? null;
+        }),
+      });
     }
     return list;
   }
